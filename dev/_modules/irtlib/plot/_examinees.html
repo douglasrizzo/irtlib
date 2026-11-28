@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>irtlib.plot._examinees &#8212; irtlib 0.1.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/irtlib.css?v=7e338c6b" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/irtlib/plot/_examinees';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/horizontal-light.svg" class="logo__image only-light" alt="irtlib 0.1.0 documentation - Home"/>
+    <img src="../../../_static/horizontal-dark.svg" class="logo__image only-dark pst-js-only" alt="irtlib 0.1.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../methods/index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../methods/index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">irtlib.plot._examinees</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for irtlib.plot._examinees</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Plots of examinees on the ability scale: their abilities, likelihoods, posteriors and standard errors."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.axes</span><span class="w"> </span><span class="kn">import</span> <span class="n">Axes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">FuncFormatter</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">irt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">response_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..ability</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbilityEstimates</span><span class="p">,</span> <span class="n">maximum_likelihood</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">ItemBank</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..irt</span><span class="w"> </span><span class="kn">import</span> <span class="n">THETA_MAX_EXTENDED</span><span class="p">,</span> <span class="n">THETA_MIN_EXTENDED</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..quadrature</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogPrior</span><span class="p">,</span> <span class="n">QuadratureGrid</span><span class="p">,</span> <span class="n">normal_log_prior</span><span class="p">,</span> <span class="n">posterior</span><span class="p">,</span> <span class="n">prior_masses</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">abilities</span><span class="p">,</span> <span class="n">as_bank</span><span class="p">,</span> <span class="n">prepare_axes</span>
+
+<span class="n">_LIKELIHOOD_THETAS</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">THETA_MIN_EXTENDED</span><span class="p">,</span> <span class="n">THETA_MAX_EXTENDED</span><span class="p">,</span> <span class="mi">481</span><span class="p">)</span>
+<span class="sd">"""The abilities a likelihood is drawn at: -6 to 6, 0.025 apart."""</span>
+<span class="n">_MARGIN</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="sd">"""How far the test's standard error curve reaches past the lowest and the highest estimate, in units of ability."""</span>
+<span class="n">_POINTS</span> <span class="o">=</span> <span class="mi">161</span>
+<span class="sd">"""The abilities the test's standard error curve is evaluated at."""</span>
+
+
+<div class="viewcode-block" id="item_person_map">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.item_person_map">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">item_person_map</span><span class="p">(</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot examinees' abilities above the axis and, below it, the abilities where the items inform most.</span>
+
+<span class="sd">  Both histograms share one :math:`\theta` scale and its bins, and each shows shares, so a bank and a population of</span>
+<span class="sd">  any sizes compare: the examinees' bars sum to 1 above the axis and the items' bars to 1 below it. An item sits at</span>
+<span class="sd">  ``ItemBank.max_info_thetas``, which is its difficulty for one- and two-parameter items.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: item_person_map</span>
+<span class="sd">      :caption: A 100-item bank against a population of 500 examinees.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.plot import item_person_map</span>
+
+<span class="sd">      theta = numpy.random.default_rng(1).normal(0, 1, 500)</span>
+<span class="sd">      item_person_map(ItemBank.generate(100, "3PL", rng=0), theta)</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items, as a bank or as an item matrix.</span>
+<span class="sd">  theta : array_like</span>
+<span class="sd">      The examinees' abilities, true or estimated, as finite numbers.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the plot is on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If ``theta`` holds values that are not real numbers, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` is not a valid item matrix, or ``theta`` is not a non-empty one-dimensional array of finite numbers,</span>
+<span class="sd">      before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">values</span> <span class="o">=</span> <span class="n">abilities</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+  <span class="n">locations</span> <span class="o">=</span> <span class="n">bank</span><span class="o">.</span><span class="n">max_info_thetas</span>
+  <span class="n">edges</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">histogram_bin_edges</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">values</span><span class="p">,</span> <span class="n">locations</span><span class="p">]),</span> <span class="n">bins</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+  <span class="n">examinees</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">edges</span><span class="p">)</span>
+  <span class="n">counts</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">histogram</span><span class="p">(</span><span class="n">locations</span><span class="p">,</span> <span class="n">edges</span><span class="p">)</span>
+  <span class="n">widths</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">edges</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">edges</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">examinees</span> <span class="o">/</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">widths</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"edge"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Examinees (</span><span class="si">{</span><span class="n">values</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">edges</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="n">counts</span> <span class="o">/</span> <span class="n">locations</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">widths</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"edge"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Items (</span><span class="si">{</span><span class="n">locations</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[</span><span class="s2">"bottom"</span><span class="p">]</span><span class="o">.</span><span class="n">get_edgecolor</span><span class="p">(),</span> <span class="n">linewidth</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[</span><span class="s2">"bottom"</span><span class="p">]</span><span class="o">.</span><span class="n">get_linewidth</span><span class="p">())</span>
+  <span class="c1"># The items' shares are drawn downwards, as negative heights, and labelled as the positive shares they are.</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">FuncFormatter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">share</span><span class="p">,</span> <span class="n">_</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">abs</span><span class="p">(</span><span class="n">share</span><span class="p">)</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\theta$"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Share of examinees (up) and items (down)"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper right"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="ability_histogram">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.ability_histogram">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">ability_histogram</span><span class="p">(</span>
+  <span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot how many examinees have each ability, as a histogram.</span>
+
+<span class="sd">  The bins are NumPy's ``"auto"`` bins of the abilities.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: ability_histogram</span>
+<span class="sd">      :caption: The abilities of 500 examinees.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib.plot import ability_histogram</span>
+
+<span class="sd">      ability_histogram(numpy.random.default_rng(1).normal(0, 1, 500))</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  theta : array_like</span>
+<span class="sd">      The examinees' abilities, true or estimated, as finite numbers.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The histogram's label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the histogram is on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If ``theta`` holds values that are not real numbers, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``theta`` is not a non-empty one-dimensional array of finite numbers, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">values</span> <span class="o">=</span> <span class="n">abilities</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\theta$"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Examinees"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="likelihood">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.likelihood">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">likelihood</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - the responses and items, the two abilities marked, and every plot's ax, title, label</span>
+  <span class="n">responses</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">estimate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">true_theta</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot the likelihood of one examinee's responses across abilities, relative to its maximum, with an estimate.</span>
+
+<span class="sd">  The curve is the likelihood of the responses to the items answered, divided by its maximum, from -6 to 6. A dashed</span>
+<span class="sd">  line in the curve's colour marks the estimate, and a dotted line the true ability. Responses whose likelihood is</span>
+<span class="sd">  highest at an infinity, such as all correct or all incorrect, rise to an edge of the range, where the maximum</span>
+<span class="sd">  likelihood estimate sits; the :doc:`/methods/ability/ml` page gives the estimate. A mark outside -6 to 6 widens the</span>
+<span class="sd">  axis past the curve.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: likelihood</span>
+<span class="sd">      :caption: The likelihood of one examinee's responses to 10 items.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.plot import likelihood</span>
+
+<span class="sd">      items = ItemBank.generate(10, "3PL", rng=0)</span>
+<span class="sd">      responses = draw_responses(numpy.array([0.7]), items.items, rng=0)[0]</span>
+<span class="sd">      likelihood(responses, items, true_theta=0.7)</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  responses : array_like</span>
+<span class="sd">      The examinee's responses, one per item: 1 or True for a correct response, 0 or False for an incorrect one, and</span>
+<span class="sd">      NaN for an item not answered.</span>
+<span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items, as a bank or as an item matrix, one per response.</span>
+<span class="sd">  estimate : float or None, optional</span>
+<span class="sd">      The estimate to mark, such as an EAP estimate or an adaptive test's final one. Default is None, which marks the</span>
+<span class="sd">      maximum likelihood estimate within -6 and 6.</span>
+<span class="sd">  true_theta : float or None, optional</span>
+<span class="sd">      The examinee's true ability, marked by a dotted line. Default is None, which marks none.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The curve's label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the curve is on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If the responses are neither Booleans, integers nor floats, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` is not a valid item matrix, ``responses`` does not hold one response per item, a response is not</span>
+<span class="sd">      0, 1 or NaN, no item is answered, or ``estimate`` or ``true_theta`` is not finite, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">row</span> <span class="o">=</span> <span class="n">_examinee</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">n_items</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">row</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"responses holds no answer; the likelihood of an examinee who answered no item is flat"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">marked</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="nb">float</span><span class="p">(</span><span class="n">maximum_likelihood</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="n">THETA_MIN_EXTENDED</span><span class="p">,</span> <span class="n">THETA_MAX_EXTENDED</span><span class="p">))</span><span class="o">.</span><span class="n">theta</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">estimate</span> <span class="ow">is</span> <span class="kc">None</span>
+    <span class="k">else</span> <span class="n">_finite</span><span class="p">(</span><span class="s2">"estimate"</span><span class="p">,</span> <span class="n">estimate</span><span class="p">)</span>
+  <span class="p">)</span>
+  <span class="n">true_theta</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">true_theta</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_finite</span><span class="p">(</span><span class="s2">"true_theta"</span><span class="p">,</span> <span class="n">true_theta</span><span class="p">)</span>
+  <span class="n">log_likelihood</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">log_likelihood</span><span class="p">(</span><span class="n">_LIKELIHOOD_THETAS</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="p">(</span><span class="n">line</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">_LIKELIHOOD_THETAS</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_likelihood</span> <span class="o">-</span> <span class="n">log_likelihood</span><span class="o">.</span><span class="n">max</span><span class="p">()),</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">marked</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">line</span><span class="o">.</span><span class="n">get_color</span><span class="p">(),</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">true_theta</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">true_theta</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[</span><span class="s2">"bottom"</span><span class="p">]</span><span class="o">.</span><span class="n">get_edgecolor</span><span class="p">(),</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\theta$"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Likelihood relative to its maximum"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="prior_posterior">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.prior_posterior">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">prior_posterior</span><span class="p">(</span>
+  <span class="n">responses</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">grid</span><span class="p">:</span> <span class="n">QuadratureGrid</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">log_prior</span><span class="p">:</span> <span class="n">LogPrior</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot the prior, the likelihood and the posterior of one examinee's responses, each as a density over a grid.</span>
+
+<span class="sd">  Each curve integrates to 1 over the grid's nodes, with their weights: the prior dotted, the likelihood dashed and</span>
+<span class="sd">  the posterior solid, each labelled. With no item answered, the likelihood is flat and the posterior is the prior.</span>
+<span class="sd">  The posterior is the one the :doc:`/methods/ability/eap` estimate is the mean of.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: prior_posterior</span>
+<span class="sd">      :caption: The posterior of one examinee after 2 and after 20 items: the likelihood comes to dominate the prior.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.plot import prior_posterior</span>
+
+<span class="sd">      items = ItemBank.generate(20, "3PL", rng=0)</span>
+<span class="sd">      responses = draw_responses(numpy.array([0.7]), items.items, rng=0)[0]</span>
+<span class="sd">      fig, (top, bottom) = plt.subplots(2, 1, sharex=True, layout="constrained")</span>
+<span class="sd">      prior_posterior(responses[:2], items.items[:2], ax=top, title="2 items")</span>
+<span class="sd">      prior_posterior(responses, items, ax=bottom, title="20 items")</span>
+<span class="sd">      top.label_outer()</span>
+<span class="sd">      bottom.set_xlim(-4, 4)</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  responses : array_like</span>
+<span class="sd">      The examinee's responses, one per item: 1 or True for a correct response, 0 or False for an incorrect one, and</span>
+<span class="sd">      NaN for an item not answered.</span>
+<span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items, as a bank or as an item matrix, one per response.</span>
+<span class="sd">  grid : irtlib.quadrature.QuadratureGrid or None, optional</span>
+<span class="sd">      The nodes the curves are computed at. Default is ``QuadratureGrid.uniform()``, 121 nodes on [-6, 6], the grid</span>
+<span class="sd">      of :py:func:`irtlib.ability.expected_a_posteriori`.</span>
+<span class="sd">  log_prior : irtlib.quadrature.LogPrior or None, optional</span>
+<span class="sd">      The prior's log-density. Default is ``normal_log_prior()``, the standard normal.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the curves are on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If the responses are neither Booleans, integers nor floats, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` is not a valid item matrix, ``responses`` does not hold one response per item, a response is not</span>
+<span class="sd">      0, 1 or NaN, or the log-prior is NaN or +inf at a node or has no mass on the grid, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">row</span> <span class="o">=</span> <span class="n">_examinee</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">n_items</span><span class="p">)</span>
+  <span class="n">grid</span> <span class="o">=</span> <span class="n">QuadratureGrid</span><span class="o">.</span><span class="n">uniform</span><span class="p">()</span> <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">grid</span>
+  <span class="n">log_prior</span> <span class="o">=</span> <span class="n">normal_log_prior</span><span class="p">()</span> <span class="k">if</span> <span class="n">log_prior</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">log_prior</span>
+  <span class="n">log_likelihood</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">log_likelihood</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">curves</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Prior"</span><span class="p">:</span> <span class="p">(</span><span class="n">prior_masses</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">log_prior</span><span class="p">),</span> <span class="s2">":"</span><span class="p">),</span>
+    <span class="s2">"Likelihood"</span><span class="p">:</span> <span class="p">(</span><span class="n">posterior</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">_flat_log_prior</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"--"</span><span class="p">),</span>
+    <span class="s2">"Posterior"</span><span class="p">:</span> <span class="p">(</span><span class="n">posterior</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">log_prior</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"-"</span><span class="p">),</span>
+  <span class="p">}</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">masses</span><span class="p">,</span> <span class="n">linestyle</span><span class="p">)</span> <span class="ow">in</span> <span class="n">curves</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">masses</span> <span class="o">/</span> <span class="n">grid</span><span class="o">.</span><span class="n">weights</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="n">linestyle</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\theta$"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Density"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="population_posterior">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.population_posterior">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">population_posterior</span><span class="p">(</span>
+  <span class="n">responses</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">grid</span><span class="p">:</span> <span class="n">QuadratureGrid</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">log_prior</span><span class="p">:</span> <span class="n">LogPrior</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot the mean of the examinees' posteriors over a grid against the prior, each as a density.</span>
+
+<span class="sd">  Each examinee's posterior is the one :py:func:`prior_posterior` draws, and every examinee counts once in the mean,</span>
+<span class="sd">  whatever the number of items answered. Both curves are scaled to integrate to 1 over the grid's nodes, with their</span>
+<span class="sd">  weights: the mean posterior solid and the prior dotted, each labelled for a legend.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: population_posterior</span>
+<span class="sd">      :caption: The mean posterior of 1,000 examinees of abilities drawn from N(0.5, 1.2²), against the N(0, 1) prior.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.plot import population_posterior</span>
+
+<span class="sd">      items = ItemBank.generate(30, "2PL", rng=0)</span>
+<span class="sd">      theta = numpy.random.default_rng(1).normal(0.5, 1.2, 1000)</span>
+<span class="sd">      population_posterior(draw_responses(theta, items.items, rng=2), items)</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  responses : array_like</span>
+<span class="sd">      The response matrix, one row per examinee and one column per item: 1 or True for a correct response, 0 or</span>
+<span class="sd">      False for an incorrect one, and NaN for a missing one.</span>
+<span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items, as a bank or as an item matrix, one per column of ``responses``.</span>
+<span class="sd">  grid : irtlib.quadrature.QuadratureGrid or None, optional</span>
+<span class="sd">      The nodes the posteriors are computed at, such as a calibration's ``grid``. Default is</span>
+<span class="sd">      ``QuadratureGrid.uniform()``, 121 nodes on [-6, 6], the grid of :py:func:`irtlib.ability.expected_a_posteriori`.</span>
+<span class="sd">  log_prior : irtlib.quadrature.LogPrior or None, optional</span>
+<span class="sd">      The prior's log-density. Default is ``normal_log_prior()``, the standard normal.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the curves are on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If the responses are neither Booleans, integers nor floats, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` is not a valid item matrix, ``responses`` is not a matrix with one column per item and at least</span>
+<span class="sd">      one row, a response is not 0, 1 or NaN, or the log-prior is NaN or +inf at a node or has no mass on the grid,</span>
+<span class="sd">      before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">grid</span> <span class="o">=</span> <span class="n">QuadratureGrid</span><span class="o">.</span><span class="n">uniform</span><span class="p">()</span> <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">grid</span>
+  <span class="n">log_prior</span> <span class="o">=</span> <span class="n">normal_log_prior</span><span class="p">()</span> <span class="k">if</span> <span class="n">log_prior</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">log_prior</span>
+  <span class="n">log_likelihood</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">log_likelihood</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">responses</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">log_likelihood</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"responses has no rows; pass the responses of at least one examinee"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">mean</span> <span class="o">=</span> <span class="n">posterior</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">log_prior</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+  <span class="n">prior</span> <span class="o">=</span> <span class="n">prior_masses</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">log_prior</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">mean</span> <span class="o">/</span> <span class="n">grid</span><span class="o">.</span><span class="n">weights</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Mean posterior"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">prior</span> <span class="o">/</span> <span class="n">grid</span><span class="o">.</span><span class="n">weights</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Prior"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\theta$"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Density"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="precision">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.precision">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">precision</span><span class="p">(</span>
+  <span class="n">estimates</span><span class="p">:</span> <span class="n">AbilityEstimates</span><span class="p">,</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">prior_sd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot each examinee's standard error against their estimate, with the standard error of the test.</span>
+
+<span class="sd">  Each examinee with a finite estimate and a finite standard error is an open circle; the others are left out. The</span>
+<span class="sd">  line is the standard error at each ability of an examinee who answered every item: the :doc:`/methods/ability/ml`</span>
+<span class="sd">  standard error or, with ``prior_sd``, the :doc:`/methods/ability/map` standard error under a normal prior of that</span>
+<span class="sd">  standard deviation. It spans the estimates and half a unit of ability past them on each side.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: precision</span>
+<span class="sd">      :caption: The standard errors of 500 examinees' EAP estimates on a 20-item test.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.ability import expected_a_posteriori</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.plot import precision</span>
+
+<span class="sd">      items = ItemBank.generate(20, "2PL", rng=0)</span>
+<span class="sd">      theta = numpy.random.default_rng(1).normal(0, 1, 500)</span>
+<span class="sd">      estimates = expected_a_posteriori(draw_responses(theta, items.items, rng=2), items.items)</span>
+<span class="sd">      precision(estimates, items, prior_sd=1.0, label="EAP")</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  estimates : irtlib.ability.AbilityEstimates</span>
+<span class="sd">      The examinees' estimates and their standard errors, from any of :py:mod:`irtlib.ability`'s estimators.</span>
+<span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items the estimates were computed from, as a bank or as an item matrix.</span>
+<span class="sd">  prior_sd : float or None, optional</span>
+<span class="sd">      The standard deviation of the normal prior the estimates were computed with, for MAP and EAP estimates only;</span>
+<span class="sd">      the line adds its precision to the test's information. Default is None, the line of maximum likelihood and</span>
+<span class="sd">      weighted likelihood estimates.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The circles' label, for a legend. Default is None, which labels them "Examinees".</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the plot is on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` is not a valid item matrix, ``prior_sd`` is not finite and positive, or no examinee has a finite</span>
+<span class="sd">      estimate and standard error, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">prior_sd</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">prior_sd</span><span class="p">)</span> <span class="ow">and</span> <span class="n">prior_sd</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"prior_sd is </span><span class="si">{</span><span class="n">prior_sd</span><span class="si">}</span><span class="s2">; it must be finite and positive"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">shown</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">estimates</span><span class="o">.</span><span class="n">theta</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">estimates</span><span class="o">.</span><span class="n">standard_errors</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">shown</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"no examinee has a finite estimate and standard error to plot"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">theta</span><span class="p">,</span> <span class="n">standard_errors</span> <span class="o">=</span> <span class="n">estimates</span><span class="o">.</span><span class="n">theta</span><span class="p">[</span><span class="n">shown</span><span class="p">],</span> <span class="n">estimates</span><span class="o">.</span><span class="n">standard_errors</span><span class="p">[</span><span class="n">shown</span><span class="p">]</span>
+  <span class="n">span</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">-</span> <span class="n">_MARGIN</span><span class="p">,</span> <span class="n">theta</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="n">_MARGIN</span><span class="p">,</span> <span class="n">_POINTS</span><span class="p">)</span>
+  <span class="n">prior_precision</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">prior_sd</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">prior_sd</span><span class="o">**-</span><span class="mi">2</span>
+  <span class="c1"># Far from every item the information underflows to 0, where the standard error is infinite and not drawn.</span>
+  <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+    <span class="n">test</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">irt</span><span class="o">.</span><span class="n">total_information</span><span class="p">(</span><span class="n">span</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">)</span> <span class="o">+</span> <span class="n">prior_precision</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="p">(</span><span class="n">circles</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">theta</span><span class="p">,</span> <span class="n">standard_errors</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">markerfacecolor</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Examinees"</span> <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">label</span>
+  <span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">span</span><span class="p">,</span> <span class="n">test</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">circles</span><span class="o">.</span><span class="n">get_color</span><span class="p">(),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Test"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\hat\theta$"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Standard error"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_examinee</span><span class="p">(</span><span class="n">responses</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="n">n_items</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return one examinee's responses as a one-row response matrix, after checking that there is one per item."""</span>
+  <span class="n">row</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">n_items</span><span class="p">,):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"responses has shape </span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">; it must hold one examinee's responses, one for each of the </span><span class="si">{</span><span class="n">n_items</span><span class="si">}</span><span class="s2"> items"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">response_matrix</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_finite</span><span class="p">(</span><span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return an ability as a float, after checking that it is finite; ``label`` names it in the message."""</span>
+  <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> is </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">; it must be a finite ability"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_flat_log_prior</span><span class="p">(</span><span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return a log prior density of 0 at every ability, under which the posterior is the normalized likelihood."""</span>
+  <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, Douglas De Rizzo Meneghetti.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

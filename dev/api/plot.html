@@ -44,6 +44,8 @@
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/plot';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="icon" href="../_static/favicon.svg"/>
@@ -464,7 +466,7 @@ each side of its peak. It is labelled with the item’s name for a legend. A box
 item’s name and parameters, to three significant digits. Both curves of an item go on two axes that share the
 ability axis, one call each, as the example shows.</p>
 <figure class="align-default" id="id1">
-<img alt="../_images/plot-1.svg" class="plot-directive" src="../_images/plot-1.svg" />
+<img alt="../_images/item_curve.svg" class="plot-directive" src="../_images/item_curve.svg" />
 <figcaption>
 <p><span class="caption-number">Fig. 1 </span><span class="caption-text">One item’s characteristic curve above and its information curve below. The dot marks the peak.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
@@ -527,6 +529,298 @@ only. Default is True.</p>
 </dd></dl>
 
 </section>
+<section id="examinees">
+<h2>Examinees<a class="headerlink" href="#examinees" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="irtlib.plot.item_person_map">
+<span class="sig-prename descclassname"><span class="pre">irtlib.plot.</span></span><span class="sig-name descname"><span class="pre">item_person_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bank.html#irtlib.ItemBank" title="irtlib.bank.ItemBank"><span class="pre">ItemBank</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a></span></span><a class="reference internal" href="../_modules/irtlib/plot/_examinees.html#item_person_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.plot.item_person_map" title="Link to this definition">#</a></dt>
+<dd><p>Plot examinees’ abilities above the axis and, below it, the abilities where the items inform most.</p>
+<p>Both histograms share one <span class="math notranslate nohighlight">\(\theta\)</span> scale and its bins, and each shows shares, so a bank and a population of
+any sizes compare: the examinees’ bars sum to 1 above the axis and the items’ bars to 1 below it. An item sits at
+<code class="docutils literal notranslate"><span class="pre">ItemBank.max_info_thetas</span></code>, which is its difficulty for one- and two-parameter items.</p>
+<figure class="align-default" id="id3">
+<img alt="../_images/item_person_map.svg" class="plot-directive" src="../_images/item_person_map.svg" />
+<figcaption>
+<p><span class="caption-number">Fig. 3 </span><span class="caption-text">A 100-item bank against a population of 500 examinees.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>items</strong><span class="classifier">irtlib.ItemBank or numpy.ndarray</span></dt><dd><p>The items, as a bank or as an item matrix.</p>
+</dd>
+<dt><strong>theta</strong><span class="classifier">array_like</span></dt><dd><p>The examinees’ abilities, true or estimated, as finite numbers.</p>
+</dd>
+<dt><strong>ax</strong><span class="classifier">matplotlib.axes.Axes or None, optional</span></dt><dd><p>The axes to draw on. Default is None, which draws on the axes of a new figure.</p>
+</dd>
+<dt><strong>title</strong><span class="classifier">str or None, optional</span></dt><dd><p>The plot title. Default is None, which sets none.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>matplotlib.axes.Axes</dt><dd><p>The axes the plot is on.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>TypeError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">theta</span></code> holds values that are not real numbers, before any figure is created.</p>
+</dd>
+<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">items</span></code> is not a valid item matrix, or <code class="docutils literal notranslate"><span class="pre">theta</span></code> is not a non-empty one-dimensional array of finite numbers,
+before any figure is created.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="irtlib.plot.ability_histogram">
+<span class="sig-prename descclassname"><span class="pre">irtlib.plot.</span></span><span class="sig-name descname"><span class="pre">ability_histogram</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">theta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a></span></span><a class="reference internal" href="../_modules/irtlib/plot/_examinees.html#ability_histogram"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.plot.ability_histogram" title="Link to this definition">#</a></dt>
+<dd><p>Plot how many examinees have each ability, as a histogram.</p>
+<p>The bins are NumPy’s <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> bins of the abilities.</p>
+<figure class="align-default" id="id5">
+<img alt="../_images/ability_histogram.svg" class="plot-directive" src="../_images/ability_histogram.svg" />
+<figcaption>
+<p><span class="caption-number">Fig. 5 </span><span class="caption-text">The abilities of 500 examinees.</span><a class="headerlink" href="#id5" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>theta</strong><span class="classifier">array_like</span></dt><dd><p>The examinees’ abilities, true or estimated, as finite numbers.</p>
+</dd>
+<dt><strong>ax</strong><span class="classifier">matplotlib.axes.Axes or None, optional</span></dt><dd><p>The axes to draw on. Default is None, which draws on the axes of a new figure.</p>
+</dd>
+<dt><strong>title</strong><span class="classifier">str or None, optional</span></dt><dd><p>The plot title. Default is None, which sets none.</p>
+</dd>
+<dt><strong>label</strong><span class="classifier">str or None, optional</span></dt><dd><p>The histogram’s label, for a legend. Default is None, which sets none.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>matplotlib.axes.Axes</dt><dd><p>The axes the histogram is on.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>TypeError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">theta</span></code> holds values that are not real numbers, before any figure is created.</p>
+</dd>
+<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">theta</span></code> is not a non-empty one-dimensional array of finite numbers, before any figure is created.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="irtlib.plot.likelihood">
+<span class="sig-prename descclassname"><span class="pre">irtlib.plot.</span></span><span class="sig-name descname"><span class="pre">likelihood</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bank.html#irtlib.ItemBank" title="irtlib.bank.ItemBank"><span class="pre">ItemBank</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">estimate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">true_theta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a></span></span><a class="reference internal" href="../_modules/irtlib/plot/_examinees.html#likelihood"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.plot.likelihood" title="Link to this definition">#</a></dt>
+<dd><p>Plot the likelihood of one examinee’s responses across abilities, relative to its maximum, with an estimate.</p>
+<p>The curve is the likelihood of the responses to the items answered, divided by its maximum, from -6 to 6. A dashed
+line in the curve’s colour marks the estimate, and a dotted line the true ability. Responses whose likelihood is
+highest at an infinity, such as all correct or all incorrect, rise to an edge of the range, where the maximum
+likelihood estimate sits; the <a class="reference internal" href="../methods/ability/ml.html"><span class="doc">Maximum Likelihood</span></a> page gives the estimate. A mark outside -6 to 6 widens the
+axis past the curve.</p>
+<figure class="align-default" id="id7">
+<img alt="../_images/likelihood.svg" class="plot-directive" src="../_images/likelihood.svg" />
+<figcaption>
+<p><span class="caption-number">Fig. 7 </span><span class="caption-text">The likelihood of one examinee’s responses to 10 items.</span><a class="headerlink" href="#id7" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>responses</strong><span class="classifier">array_like</span></dt><dd><p>The examinee’s responses, one per item: 1 or True for a correct response, 0 or False for an incorrect one, and
+NaN for an item not answered.</p>
+</dd>
+<dt><strong>items</strong><span class="classifier">irtlib.ItemBank or numpy.ndarray</span></dt><dd><p>The items, as a bank or as an item matrix, one per response.</p>
+</dd>
+<dt><strong>estimate</strong><span class="classifier">float or None, optional</span></dt><dd><p>The estimate to mark, such as an EAP estimate or an adaptive test’s final one. Default is None, which marks the
+maximum likelihood estimate within -6 and 6.</p>
+</dd>
+<dt><strong>true_theta</strong><span class="classifier">float or None, optional</span></dt><dd><p>The examinee’s true ability, marked by a dotted line. Default is None, which marks none.</p>
+</dd>
+<dt><strong>ax</strong><span class="classifier">matplotlib.axes.Axes or None, optional</span></dt><dd><p>The axes to draw on. Default is None, which draws on the axes of a new figure.</p>
+</dd>
+<dt><strong>title</strong><span class="classifier">str or None, optional</span></dt><dd><p>The plot title. Default is None, which sets none.</p>
+</dd>
+<dt><strong>label</strong><span class="classifier">str or None, optional</span></dt><dd><p>The curve’s label, for a legend. Default is None, which sets none.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>matplotlib.axes.Axes</dt><dd><p>The axes the curve is on.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>TypeError</dt><dd><p>If the responses are neither Booleans, integers nor floats, before any figure is created.</p>
+</dd>
+<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">items</span></code> is not a valid item matrix, <code class="docutils literal notranslate"><span class="pre">responses</span></code> does not hold one response per item, a response is not
+0, 1 or NaN, no item is answered, or <code class="docutils literal notranslate"><span class="pre">estimate</span></code> or <code class="docutils literal notranslate"><span class="pre">true_theta</span></code> is not finite, before any figure is created.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="irtlib.plot.prior_posterior">
+<span class="sig-prename descclassname"><span class="pre">irtlib.plot.</span></span><span class="sig-name descname"><span class="pre">prior_posterior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bank.html#irtlib.ItemBank" title="irtlib.bank.ItemBank"><span class="pre">ItemBank</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../methods/models/quadrature.html#irtlib.quadrature.QuadratureGrid" title="irtlib.quadrature.QuadratureGrid"><span class="pre">QuadratureGrid</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_prior</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../methods/models/quadrature.html#irtlib.quadrature.LogPrior" title="irtlib.quadrature.LogPrior"><span class="pre">LogPrior</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a></span></span><a class="reference internal" href="../_modules/irtlib/plot/_examinees.html#prior_posterior"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.plot.prior_posterior" title="Link to this definition">#</a></dt>
+<dd><p>Plot the prior, the likelihood and the posterior of one examinee’s responses, each as a density over a grid.</p>
+<p>Each curve integrates to 1 over the grid’s nodes, with their weights: the prior dotted, the likelihood dashed and
+the posterior solid, each labelled. With no item answered, the likelihood is flat and the posterior is the prior.
+The posterior is the one the <a class="reference internal" href="../methods/ability/eap.html"><span class="doc">Expected A Posteriori</span></a> estimate is the mean of.</p>
+<figure class="align-default" id="id9">
+<img alt="../_images/prior_posterior.svg" class="plot-directive" src="../_images/prior_posterior.svg" />
+<figcaption>
+<p><span class="caption-number">Fig. 9 </span><span class="caption-text">The posterior of one examinee after 2 and after 20 items: the likelihood comes to dominate the prior.</span><a class="headerlink" href="#id9" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>responses</strong><span class="classifier">array_like</span></dt><dd><p>The examinee’s responses, one per item: 1 or True for a correct response, 0 or False for an incorrect one, and
+NaN for an item not answered.</p>
+</dd>
+<dt><strong>items</strong><span class="classifier">irtlib.ItemBank or numpy.ndarray</span></dt><dd><p>The items, as a bank or as an item matrix, one per response.</p>
+</dd>
+<dt><strong>grid</strong><span class="classifier">irtlib.quadrature.QuadratureGrid or None, optional</span></dt><dd><p>The nodes the curves are computed at. Default is <code class="docutils literal notranslate"><span class="pre">QuadratureGrid.uniform()</span></code>, 121 nodes on [-6, 6], the grid
+of <a class="reference internal" href="../methods/ability/eap.html#irtlib.ability.expected_a_posteriori" title="irtlib.ability.expected_a_posteriori"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.ability.expected_a_posteriori()</span></code></a>.</p>
+</dd>
+<dt><strong>log_prior</strong><span class="classifier">irtlib.quadrature.LogPrior or None, optional</span></dt><dd><p>The prior’s log-density. Default is <code class="docutils literal notranslate"><span class="pre">normal_log_prior()</span></code>, the standard normal.</p>
+</dd>
+<dt><strong>ax</strong><span class="classifier">matplotlib.axes.Axes or None, optional</span></dt><dd><p>The axes to draw on. Default is None, which draws on the axes of a new figure.</p>
+</dd>
+<dt><strong>title</strong><span class="classifier">str or None, optional</span></dt><dd><p>The plot title. Default is None, which sets none.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>matplotlib.axes.Axes</dt><dd><p>The axes the curves are on.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>TypeError</dt><dd><p>If the responses are neither Booleans, integers nor floats, before any figure is created.</p>
+</dd>
+<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">items</span></code> is not a valid item matrix, <code class="docutils literal notranslate"><span class="pre">responses</span></code> does not hold one response per item, a response is not
+0, 1 or NaN, or the log-prior is NaN or +inf at a node or has no mass on the grid, before any figure is created.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="irtlib.plot.population_posterior">
+<span class="sig-prename descclassname"><span class="pre">irtlib.plot.</span></span><span class="sig-name descname"><span class="pre">population_posterior</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bank.html#irtlib.ItemBank" title="irtlib.bank.ItemBank"><span class="pre">ItemBank</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../methods/models/quadrature.html#irtlib.quadrature.QuadratureGrid" title="irtlib.quadrature.QuadratureGrid"><span class="pre">QuadratureGrid</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_prior</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../methods/models/quadrature.html#irtlib.quadrature.LogPrior" title="irtlib.quadrature.LogPrior"><span class="pre">LogPrior</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a></span></span><a class="reference internal" href="../_modules/irtlib/plot/_examinees.html#population_posterior"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.plot.population_posterior" title="Link to this definition">#</a></dt>
+<dd><p>Plot the mean of the examinees’ posteriors over a grid against the prior, each as a density.</p>
+<p>Each examinee’s posterior is the one <a class="reference internal" href="#irtlib.plot.prior_posterior" title="irtlib.plot.prior_posterior"><code class="xref py py-func docutils literal notranslate"><span class="pre">prior_posterior()</span></code></a> draws, and every examinee counts once in the mean,
+whatever the number of items answered. Both curves are scaled to integrate to 1 over the grid’s nodes, with their
+weights: the mean posterior solid and the prior dotted, each labelled for a legend.</p>
+<figure class="align-default" id="id11">
+<img alt="../_images/population_posterior.svg" class="plot-directive" src="../_images/population_posterior.svg" />
+<figcaption>
+<p><span class="caption-number">Fig. 11 </span><span class="caption-text">The mean posterior of 1,000 examinees of abilities drawn from N(0.5, 1.2²), against the N(0, 1) prior.</span><a class="headerlink" href="#id11" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>responses</strong><span class="classifier">array_like</span></dt><dd><p>The response matrix, one row per examinee and one column per item: 1 or True for a correct response, 0 or
+False for an incorrect one, and NaN for a missing one.</p>
+</dd>
+<dt><strong>items</strong><span class="classifier">irtlib.ItemBank or numpy.ndarray</span></dt><dd><p>The items, as a bank or as an item matrix, one per column of <code class="docutils literal notranslate"><span class="pre">responses</span></code>.</p>
+</dd>
+<dt><strong>grid</strong><span class="classifier">irtlib.quadrature.QuadratureGrid or None, optional</span></dt><dd><p>The nodes the posteriors are computed at, such as a calibration’s <code class="docutils literal notranslate"><span class="pre">grid</span></code>. Default is
+<code class="docutils literal notranslate"><span class="pre">QuadratureGrid.uniform()</span></code>, 121 nodes on [-6, 6], the grid of <a class="reference internal" href="../methods/ability/eap.html#irtlib.ability.expected_a_posteriori" title="irtlib.ability.expected_a_posteriori"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.ability.expected_a_posteriori()</span></code></a>.</p>
+</dd>
+<dt><strong>log_prior</strong><span class="classifier">irtlib.quadrature.LogPrior or None, optional</span></dt><dd><p>The prior’s log-density. Default is <code class="docutils literal notranslate"><span class="pre">normal_log_prior()</span></code>, the standard normal.</p>
+</dd>
+<dt><strong>ax</strong><span class="classifier">matplotlib.axes.Axes or None, optional</span></dt><dd><p>The axes to draw on. Default is None, which draws on the axes of a new figure.</p>
+</dd>
+<dt><strong>title</strong><span class="classifier">str or None, optional</span></dt><dd><p>The plot title. Default is None, which sets none.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>matplotlib.axes.Axes</dt><dd><p>The axes the curves are on.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>TypeError</dt><dd><p>If the responses are neither Booleans, integers nor floats, before any figure is created.</p>
+</dd>
+<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">items</span></code> is not a valid item matrix, <code class="docutils literal notranslate"><span class="pre">responses</span></code> is not a matrix with one column per item and at least
+one row, a response is not 0, 1 or NaN, or the log-prior is NaN or +inf at a node or has no mass on the grid,
+before any figure is created.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="irtlib.plot.precision">
+<span class="sig-prename descclassname"><span class="pre">irtlib.plot.</span></span><span class="sig-name descname"><span class="pre">precision</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../methods/ability/index.html#irtlib.ability.AbilityEstimates" title="irtlib.ability.AbilityEstimates"><span class="pre">AbilityEstimates</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="bank.html#irtlib.ItemBank" title="irtlib.bank.ItemBank"><span class="pre">ItemBank</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">prior_sd</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a></span></span><a class="reference internal" href="../_modules/irtlib/plot/_examinees.html#precision"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.plot.precision" title="Link to this definition">#</a></dt>
+<dd><p>Plot each examinee’s standard error against their estimate, with the standard error of the test.</p>
+<p>Each examinee with a finite estimate and a finite standard error is an open circle; the others are left out. The
+line is the standard error at each ability of an examinee who answered every item: the <a class="reference internal" href="../methods/ability/ml.html"><span class="doc">Maximum Likelihood</span></a>
+standard error or, with <code class="docutils literal notranslate"><span class="pre">prior_sd</span></code>, the <a class="reference internal" href="../methods/ability/map.html"><span class="doc">Maximum A Posteriori</span></a> standard error under a normal prior of that
+standard deviation. It spans the estimates and half a unit of ability past them on each side.</p>
+<figure class="align-default" id="id13">
+<img alt="../_images/precision.svg" class="plot-directive" src="../_images/precision.svg" />
+<figcaption>
+<p><span class="caption-number">Fig. 13 </span><span class="caption-text">The standard errors of 500 examinees’ EAP estimates on a 20-item test.</span><a class="headerlink" href="#id13" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>estimates</strong><span class="classifier">irtlib.ability.AbilityEstimates</span></dt><dd><p>The examinees’ estimates and their standard errors, from any of <a class="reference internal" href="../methods/ability/index.html#module-irtlib.ability" title="irtlib.ability"><code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.ability</span></code></a>’s estimators.</p>
+</dd>
+<dt><strong>items</strong><span class="classifier">irtlib.ItemBank or numpy.ndarray</span></dt><dd><p>The items the estimates were computed from, as a bank or as an item matrix.</p>
+</dd>
+<dt><strong>prior_sd</strong><span class="classifier">float or None, optional</span></dt><dd><p>The standard deviation of the normal prior the estimates were computed with, for MAP and EAP estimates only;
+the line adds its precision to the test’s information. Default is None, the line of maximum likelihood and
+weighted likelihood estimates.</p>
+</dd>
+<dt><strong>ax</strong><span class="classifier">matplotlib.axes.Axes or None, optional</span></dt><dd><p>The axes to draw on. Default is None, which draws on the axes of a new figure.</p>
+</dd>
+<dt><strong>title</strong><span class="classifier">str or None, optional</span></dt><dd><p>The plot title. Default is None, which sets none.</p>
+</dd>
+<dt><strong>label</strong><span class="classifier">str or None, optional</span></dt><dd><p>The circles’ label, for a legend. Default is None, which labels them “Examinees”.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>matplotlib.axes.Axes</dt><dd><p>The axes the plot is on.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">items</span></code> is not a valid item matrix, <code class="docutils literal notranslate"><span class="pre">prior_sd</span></code> is not finite and positive, or no examinee has a finite
+estimate and standard error, before any figure is created.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 </section>
 
 
@@ -579,6 +873,15 @@ only. Default is True.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#items">Items</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.item_curve"><code class="docutils literal notranslate"><span class="pre">item_curve()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.Curve"><code class="docutils literal notranslate"><span class="pre">Curve</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examinees">Examinees</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.item_person_map"><code class="docutils literal notranslate"><span class="pre">item_person_map()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.ability_histogram"><code class="docutils literal notranslate"><span class="pre">ability_histogram()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.likelihood"><code class="docutils literal notranslate"><span class="pre">likelihood()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.prior_posterior"><code class="docutils literal notranslate"><span class="pre">prior_posterior()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.population_posterior"><code class="docutils literal notranslate"><span class="pre">population_posterior()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.precision"><code class="docutils literal notranslate"><span class="pre">precision()</span></code></a></li>
 </ul>
 </li>
 </ul>

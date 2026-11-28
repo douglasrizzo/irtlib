@@ -418,7 +418,8 @@
 
 <span class="sd">Each estimator takes a response matrix with one row per examinee and one column per item, holding 1, 0 or NaN where the</span>
 <span class="sd">examinee did not answer the item, and the items, one row ``[a, b, c, d]`` per column, and returns an</span>
-<span class="sd">:py:class:`AbilityEstimates`.</span>
+<span class="sd">:py:class:`AbilityEstimates`. :py:func:`number_correct_eap`, whose estimate depends on the number correct alone, takes</span>
+<span class="sd">the items only and returns a :py:class:`NumberCorrectEstimates`, one entry per number correct.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
@@ -461,6 +462,7 @@
   <span class="n">posterior</span><span class="p">,</span>
   <span class="n">posterior_mean</span><span class="p">,</span>
   <span class="n">posterior_variance</span><span class="p">,</span>
+  <span class="n">prior_masses</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoolArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">IntArray</span>
 
@@ -649,6 +651,92 @@
     <span class="n">standard_errors</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">posterior_variance</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">nodes</span><span class="p">)),</span>
     <span class="n">evaluations</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">,</span> <span class="n">nodes</span><span class="o">.</span><span class="n">size</span><span class="p">),</span>
     <span class="n">from_fallback</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span>
+  <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NumberCorrectEstimates">
+<a class="viewcode-back" href="../../methods/ability/number-correct-eap.html#irtlib.ability.NumberCorrectEstimates">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">NumberCorrectEstimates</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""The EAP estimate of each number correct on a set of items, its standard error, and the number's probability.</span>
+
+<span class="sd">  Entry ``k`` of each array is that of the number correct ``k``, from 0 to the number of items.</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  theta : numpy.ndarray</span>
+<span class="sd">      The mean of the ability's posterior given each number correct.</span>
+<span class="sd">  standard_errors : numpy.ndarray</span>
+<span class="sd">      The posterior standard deviations.</span>
+<span class="sd">  probability : numpy.ndarray</span>
+<span class="sd">      The probability of each number correct for an examinee whose ability is drawn from the prior, summing to 1.</span>
+<span class="sd">  """</span>
+
+  <span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span>
+  <span class="n">standard_errors</span><span class="p">:</span> <span class="n">FloatArray</span>
+  <span class="n">probability</span><span class="p">:</span> <span class="n">FloatArray</span></div>
+
+
+
+<div class="viewcode-block" id="number_correct_eap">
+<a class="viewcode-back" href="../../methods/ability/number-correct-eap.html#irtlib.ability.number_correct_eap">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">number_correct_eap</span><span class="p">(</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">grid</span><span class="p">:</span> <span class="n">QuadratureGrid</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">log_prior</span><span class="p">:</span> <span class="n">LogPrior</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumberCorrectEstimates</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the EAP estimate of every number correct on the items, the mean of the posterior given the number alone.</span>
+
+<span class="sd">  An examinee who answered every item, ``k`` of them correctly, has entry ``k``, whichever items those were. The</span>
+<span class="sd">  probabilities of the numbers correct are the distribution of number correct the items and the prior predict.</span>
+
+<span class="sd">  The :doc:`/methods/ability/number-correct-eap` page gives the method, its sources and the origin of each default.</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  items : numpy.ndarray</span>
+<span class="sd">      The items ``[a, b, c, d]``, a matrix of shape ``(n, 4)``, with ``a &gt; 0`` and ``0 &lt;= c &lt; d &lt;= 1``.</span>
+<span class="sd">  grid : QuadratureGrid or None, optional</span>
+<span class="sd">      The nodes the posterior is computed on. Default is ``QuadratureGrid.uniform()``, 121 nodes on [-6, 6].</span>
+<span class="sd">  log_prior : LogPrior or None, optional</span>
+<span class="sd">      The prior's log-density. Default is ``normal_log_prior()``, the standard normal.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  NumberCorrectEstimates</span>
+<span class="sd">      The posterior mean and standard deviation, and the probability, of each number correct from 0 to ``n``.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` is not an ``(n, 4)`` matrix, the log-prior is NaN or +inf at a node or has no mass on the grid, or a</span>
+<span class="sd">      number correct has probability 0 on the grid, as on a long test under a prior far from its items.</span>
+
+<span class="sd">  Examples</span>
+<span class="sd">  --------</span>
+<span class="sd">  &gt;&gt;&gt; import numpy</span>
+<span class="sd">  &gt;&gt;&gt; items = numpy.array([[1.0, -1.0, 0.0, 1.0], [1.5, 0.0, 0.2, 1.0], [0.8, 1.0, 0.0, 0.95]])</span>
+<span class="sd">  &gt;&gt;&gt; estimates = number_correct_eap(items)</span>
+<span class="sd">  &gt;&gt;&gt; estimates.theta.round(4), estimates.standard_errors.round(4)</span>
+<span class="sd">  (array([-0.9932, -0.4077,  0.2652,  0.8555]), array([0.7846, 0.7986, 0.8274, 0.828 ]))</span>
+<span class="sd">  &gt;&gt;&gt; round(float(estimates.probability.sum()), 12)</span>
+<span class="sd">  1.0</span>
+<span class="sd">  """</span>
+  <span class="n">grid</span> <span class="o">=</span> <span class="n">_default_grid</span><span class="p">()</span> <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">grid</span>
+  <span class="n">masses</span> <span class="o">=</span> <span class="n">prior_masses</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">_default_prior</span><span class="p">()</span> <span class="k">if</span> <span class="n">log_prior</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">log_prior</span><span class="p">)</span>
+  <span class="n">joint</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">number_correct_probabilities</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span><span class="o">.</span><span class="n">T</span> <span class="o">*</span> <span class="n">masses</span>  <span class="c1"># numbers correct x nodes</span>
+  <span class="n">probability</span> <span class="o">=</span> <span class="n">joint</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">numpy</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">probability</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
+    <span class="n">empty</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="p">(</span><span class="n">probability</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">empty</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> numbers correct, from </span><span class="si">{</span><span class="n">empty</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">, have probability 0 on the grid, so they have no posterior; "</span>
+      <span class="s2">"use a grid and prior that reach the abilities where they occur"</span>
+    <span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">post</span> <span class="o">=</span> <span class="n">joint</span> <span class="o">/</span> <span class="n">probability</span><span class="p">[:,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
+  <span class="k">return</span> <span class="n">NumberCorrectEstimates</span><span class="p">(</span>
+    <span class="n">theta</span><span class="o">=</span><span class="n">posterior_mean</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">nodes</span><span class="p">),</span>
+    <span class="n">standard_errors</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">posterior_variance</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">nodes</span><span class="p">)),</span>
+    <span class="n">probability</span><span class="o">=</span><span class="n">probability</span><span class="p">,</span>
   <span class="p">)</span></div>
 
 

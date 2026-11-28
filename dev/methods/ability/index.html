@@ -386,6 +386,7 @@
 <li class="toctree-l2"><a class="reference internal" href="map.html">Maximum A Posteriori</a></li>
 <li class="toctree-l2"><a class="reference internal" href="eap.html">Expected A Posteriori</a></li>
 <li class="toctree-l2"><a class="reference internal" href="wle.html">Weighted Likelihood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="number-correct-eap.html">EAP by Number Correct</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../fit/index.html">Item and Person Fit</a></li>
@@ -459,7 +460,9 @@ per examinee and one column per item, holding 1, 0 or NaN where the examinee did
 and the items, one row <code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b,</span> <span class="pre">c,</span> <span class="pre">d]</span></code> per column, with its settings as keyword arguments
 (<a class="reference internal" href="../../adr/0010-ability-estimation-contract.html"><span class="doc">ADR-0010</span></a>). It returns an
 <a class="reference internal" href="#irtlib.ability.AbilityEstimates" title="irtlib.ability.AbilityEstimates"><code class="xref py py-class docutils literal notranslate"><span class="pre">AbilityEstimates</span></code></a>: for each examinee an estimate, its standard error and the
-number of evaluations of the estimator’s objective or of its derivatives.</p>
+number of evaluations of the estimator’s objective or of its derivatives. The
+<a class="reference internal" href="number-correct-eap.html"><span class="doc">EAP by Number Correct</span></a> takes the items alone and returns one estimate per number correct, which
+every examinee who answered every item reads by its number correct.</p>
 <p>An examinee’s estimate depends only on the items it answered, so its row gives the same estimate
 alone as in any matrix: exactly where it answered every item, and otherwise to the rounding of a sum
 over more terms, which can also move a search’s last step and change its evaluation count by one,
@@ -497,6 +500,11 @@ the items <span class="math notranslate nohighlight">\(i\)</span> it answered, a
 <td><p>finite, within the bounds</p></td>
 <td><p>NaN</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="number-correct-eap.html"><span class="doc">EAP by Number Correct</span></a></p></td>
+<td><p>the posterior standard deviation given the number correct</p></td>
+<td><p>finite</p></td>
+<td><p>the prior’s mean</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -528,6 +536,7 @@ Warm’s modified score, or of the objective’s derivatives, each ability of a 
 <li class="toctree-l1"><a class="reference internal" href="map.html">Maximum A Posteriori</a></li>
 <li class="toctree-l1"><a class="reference internal" href="eap.html">Expected A Posteriori</a></li>
 <li class="toctree-l1"><a class="reference internal" href="wle.html">Weighted Likelihood</a></li>
+<li class="toctree-l1"><a class="reference internal" href="number-correct-eap.html">EAP by Number Correct</a></li>
 </ul>
 </div>
 </section>

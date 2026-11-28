@@ -507,8 +507,10 @@ own formula; for maximum likelihood it is <span class="math notranslate nohighli
 where an examinee did not answer an item. Also called the <em>data matrix</em>. In the API: <code class="docutils literal notranslate"><span class="pre">responses</span></code>.
 The responses are <em>complete</em> when no entry is missing.</p>
 </dd>
-<dt>number correct</dt><dd><p>The number of items an examinee answered correctly. Also called the <em>raw score</em> or <em>number-correct
-score</em>.</p>
+<dt>number correct</dt><dd><p>The number of items an examinee answered correctly. Also called the <em>raw score</em>, <em>number-correct
+score</em>, <em>sum score</em> or <em>summed score</em>. In the API: <a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.number_correct_probabilities" title="irtlib.irt.number_correct_probabilities"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.number_correct_probabilities()</span></code></a>
+gives the probability of each number correct at an ability, and
+<a class="reference internal" href="methods/ability/number-correct-eap.html#irtlib.ability.number_correct_eap" title="irtlib.ability.number_correct_eap"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.ability.number_correct_eap()</span></code></a> the EAP estimate of each.</p>
 </dd>
 <dt>rest score</dt><dd><p>An examinee’s number correct on the items other than the one in question.</p>
 </dd>
@@ -668,15 +670,27 @@ functions of <a class="reference internal" href="methods/comparison.html#module-
 <td><p>likelihood of examinee <span class="math notranslate nohighlight">\(j\)</span>’s responses at ability <span class="math notranslate nohighlight">\(\theta\)</span></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(X_q\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(S_k(\theta)\)</span></p></td>
+<td><p>probability of a number correct of <span class="math notranslate nohighlight">\(k\)</span> at ability <span class="math notranslate nohighlight">\(\theta\)</span></p></td>
+<td><p><a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.number_correct_probabilities" title="irtlib.irt.number_correct_probabilities"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.number_correct_probabilities()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\bar S_k\)</span></p></td>
+<td><p>probability of a number correct of <span class="math notranslate nohighlight">\(k\)</span> over the prior</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NumberCorrectEstimates.probability</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\pi(\theta)\)</span></p></td>
+<td><p>prior density of ability</p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">log_prior</span></code> argument</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(X_q\)</span></p></td>
 <td><p>node <span class="math notranslate nohighlight">\(q\)</span> of the quadrature grid</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">QuadratureGrid.nodes</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(A_q\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(A_q\)</span></p></td>
 <td><p>prior mass at node <span class="math notranslate nohighlight">\(X_q\)</span></p></td>
 <td><p><a class="reference internal" href="methods/models/quadrature.html#irtlib.quadrature.prior_masses" title="irtlib.quadrature.prior_masses"><code class="xref py py-func docutils literal notranslate"><span class="pre">prior_masses()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(Q\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(Q\)</span></p></td>
 <td><p>number of nodes</p></td>
 <td><p></p></td>
 </tr>

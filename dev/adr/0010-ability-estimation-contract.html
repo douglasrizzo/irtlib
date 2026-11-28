@@ -479,6 +479,9 @@ matrix with one row per examinee and NaN for a missing response, the items, and 
 settings as keyword arguments with catsim’s defaults. An estimator keeps no state.</p></li>
 <li><p><strong>The result.</strong> An immutable value with, per examinee, the estimate, its standard error, the
 number of objective evaluations, and whether a fallback (below) gave the estimate.</p></li>
+<li><p><strong>Number-correct scoring,</strong> the one exception: the EAP by number correct is a table of one
+estimate per number correct, from the items and the prior alone, so it takes no response matrix:
+an examinee who answers every item reads its entry.</p></li>
 <li><p><strong>Maximum likelihood</strong> is the maximizer over the extended real line: <span class="math notranslate nohighlight">\(+\infty\)</span> or <span class="math notranslate nohighlight">\(-\infty\)</span>
 wherever the likelihood’s supremum is reached only in the limit, with a standard error of
 <span class="math notranslate nohighlight">\(+\infty\)</span>, since the information tends to 0 there. An examinee who answered nothing has no
@@ -506,6 +509,8 @@ as parity cases of the matching option.</p></li>
 <h2>Alternatives Considered<a class="headerlink" href="#alternatives-considered" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p>Estimator classes, as catsim’s: they hold only settings, which keyword arguments carry.</p></li>
+<li><p>A response matrix for the EAP by number correct: one table serves every examinee who answered
+every item, and there is no search to count.</p></li>
 <li><p>A finite default, as catR’s search range: an arbitrary bound enters every result.</p></li>
 <li><p>A missing standard error for an infinite estimate, as mirt’s: inconsistent with the inverse
 square root of the information, which grows without bound.</p></li>
