@@ -532,7 +532,9 @@ the difficulties falls below <span class="math notranslate nohighlight">\(10^{-4
 and 0.0009 short of the maximum on 20 items and on LSAT-6, where irtlib’s rule stops within
 <span class="math notranslate nohighlight">\(2 \times 10^{-7}\)</span> of it (measured 2026-11-27). The ability step compares likelihoods, which can
 leave changes of about <span class="math notranslate nohighlight">\(10^{-8}\)</span> from cycle to cycle, as on a 2PL of 20 items and 400 examinees, so a
-tolerance below that may not be met (measured 2026-11-28).</p>
+tolerance below that may not be met (measured 2026-11-28). The result holds the joint
+log-likelihood after each complete cycle, before any correction, and none when the calibration
+stops before its first cycle completes.</p>
 <p><strong>The Rasch model’s bias and its correction.</strong> Wright and Douglas write each difficulty estimate as
 the conditional one plus a bias, <span class="math notranslate nohighlight">\(d_i^* = d_i + a_{ri}\)</span> at score <span class="math notranslate nohighlight">\(r\)</span>, approximating the bias by the
 change in the conditional ability for score <span class="math notranslate nohighlight">\(r\)</span> when item <span class="math notranslate nohighlight">\(i\)</span> is left out, and its relative bias as

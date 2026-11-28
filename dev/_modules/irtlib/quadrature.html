@@ -754,8 +754,15 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_normalized</span><span class="p">(</span><span class="n">log_masses</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""Return the exponential of log-masses normalized along the last axis, each row shifted by its maximum first."""</span>
-  <span class="n">masses</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_masses</span> <span class="o">-</span> <span class="n">log_masses</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-  <span class="k">return</span> <span class="n">masses</span> <span class="o">/</span> <span class="n">masses</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">_normalized_and_log_sums</span><span class="p">(</span><span class="n">log_masses</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_normalized_and_log_sums</span><span class="p">(</span><span class="n">log_masses</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return :py:func:`_normalized`'s masses, and the log of each row's sum of the masses before it normalizes them."""</span>
+  <span class="n">peak</span> <span class="o">=</span> <span class="n">log_masses</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="n">masses</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_masses</span> <span class="o">-</span> <span class="n">peak</span><span class="p">)</span>
+  <span class="n">sums</span> <span class="o">=</span> <span class="n">masses</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">masses</span> <span class="o">/</span> <span class="n">sums</span><span class="p">,</span> <span class="p">(</span><span class="n">peak</span> <span class="o">+</span> <span class="n">numpy</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">sums</span><span class="p">))[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
 
 
 <div class="viewcode-block" id="prior_masses">
@@ -834,6 +841,11 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_posterior</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">log_masses</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""Return each examinee's posterior from its log-likelihood at the nodes and the nodes' checked log-masses."""</span>
+  <span class="k">return</span> <span class="n">_posterior_and_log_sums</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">,</span> <span class="n">log_masses</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_posterior_and_log_sums</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">log_masses</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return each examinee's posterior, and the log of the sum over the nodes of its likelihood times the masses."""</span>
   <span class="n">log_likelihood</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
   <span class="n">n_nodes</span> <span class="o">=</span> <span class="n">log_masses</span><span class="o">.</span><span class="n">size</span>
   <span class="k">if</span> <span class="n">log_likelihood</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="n">_POSTERIOR_NDIM</span> <span class="ow">or</span> <span class="n">log_likelihood</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">n_nodes</span><span class="p">:</span>
@@ -855,7 +867,7 @@
     <span class="k">if</span> <span class="n">massless</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
       <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the posterior has no mass at any node for the examinees in rows </span><span class="si">{</span><span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">massless</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
       <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-  <span class="k">return</span> <span class="n">_normalized</span><span class="p">(</span><span class="n">log_joint</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">_normalized_and_log_sums</span><span class="p">(</span><span class="n">log_joint</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="posterior_mean">

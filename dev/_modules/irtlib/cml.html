@@ -527,11 +527,13 @@
     <span class="n">score_counts</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">kept</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="n">minlength</span><span class="o">=</span><span class="n">totals</span><span class="o">.</span><span class="n">size</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
     <span class="c1"># Andersen's (1972) starting values: the log-odds of an incorrect response, centred</span>
     <span class="n">start</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">log</span><span class="p">((</span><span class="n">kept</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">totals</span><span class="p">)</span> <span class="o">/</span> <span class="n">totals</span><span class="p">)</span>
-    <span class="n">difficulty</span><span class="p">,</span> <span class="n">cycles</span><span class="p">,</span> <span class="n">change</span><span class="p">,</span> <span class="n">failure</span> <span class="o">=</span> <span class="n">_newton_raphson</span><span class="p">(</span>
+    <span class="n">difficulty</span><span class="p">,</span> <span class="n">log_likelihoods</span><span class="p">,</span> <span class="n">change</span><span class="p">,</span> <span class="n">failure</span> <span class="o">=</span> <span class="n">_newton_raphson</span><span class="p">(</span>
       <span class="n">start</span> <span class="o">-</span> <span class="n">start</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">totals</span><span class="p">,</span> <span class="n">score_counts</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_tolerance</span><span class="p">,</span> <span class="n">max_cycles</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_max_cycles</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">failure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-      <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"calibration stopped after </span><span class="si">{</span><span class="n">cycles</span><span class="si">}</span><span class="s2"> iterations: </span><span class="si">{</span><span class="n">failure</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ConvergenceWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+      <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"calibration stopped after </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">log_likelihoods</span><span class="p">)</span><span class="si">}</span><span class="s2"> iterations: </span><span class="si">{</span><span class="n">failure</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ConvergenceWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span>
+      <span class="p">)</span>
     <span class="n">variances</span> <span class="o">=</span> <span class="n">_variances</span><span class="p">(</span><span class="n">_derivatives</span><span class="p">(</span><span class="n">difficulty</span><span class="p">,</span> <span class="n">totals</span><span class="p">,</span> <span class="n">score_counts</span><span class="p">)[</span><span class="mi">1</span><span class="p">])</span>
     <span class="k">if</span> <span class="n">variances</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
       <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
@@ -550,11 +552,11 @@
       <span class="n">estimates</span><span class="o">=</span><span class="n">estimates</span><span class="p">,</span>
       <span class="n">items</span><span class="o">=</span><span class="n">_valid_items</span><span class="p">(</span><span class="n">estimates</span><span class="p">),</span>
       <span class="n">covariances</span><span class="o">=</span><span class="n">covariances</span><span class="p">,</span>
-      <span class="n">log_likelihood</span><span class="o">=</span><span class="n">_log_likelihood</span><span class="p">(</span><span class="n">difficulty</span><span class="p">,</span> <span class="n">totals</span><span class="p">,</span> <span class="n">score_counts</span><span class="p">),</span>
+      <span class="n">log_likelihood</span><span class="o">=</span><span class="n">log_likelihoods</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+      <span class="n">log_likelihoods</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">log_likelihoods</span><span class="p">),</span>
       <span class="n">likelihood</span><span class="o">=</span><span class="n">Likelihood</span><span class="o">.</span><span class="n">CONDITIONAL</span><span class="p">,</span>
       <span class="n">n_parameters</span><span class="o">=</span><span class="n">difficulty</span><span class="o">.</span><span class="n">size</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
       <span class="n">item_parameters</span><span class="o">=</span><span class="n">items</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span>
-      <span class="n">cycles</span><span class="o">=</span><span class="n">cycles</span><span class="p">,</span>
       <span class="n">converged</span><span class="o">=</span><span class="n">failure</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span>
       <span class="n">change</span><span class="o">=</span><span class="n">change</span><span class="p">,</span>
       <span class="n">grid</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -566,16 +568,17 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_newton_raphson</span><span class="p">(</span>
   <span class="n">difficulty</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">totals</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">score_counts</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">max_cycles</span><span class="p">:</span> <span class="nb">int</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
 <span class="w">  </span><span class="sd">"""Run Newton-Raphson iterations, each step halved until the log-likelihood does not fall, until the rule is met.</span>
 
 <span class="sd">  The rule is met when a full step, taken without halving, changes no difficulty by more than ``tolerance``.</span>
 
 <span class="sd">  Returns</span>
 <span class="sd">  -------</span>
-<span class="sd">  tuple[numpy.ndarray, int, float, str or None]</span>
-<span class="sd">      The difficulties; the iterations run; the largest change of a difficulty in the last iteration's full step,</span>
-<span class="sd">      before any halving; and None if the rule was met, or else why the iterations stopped short of it.</span>
+<span class="sd">  tuple[numpy.ndarray, list[float], float, str or None]</span>
+<span class="sd">      The difficulties; the conditional log-likelihood after each iteration run, at the difficulties it ended with;</span>
+<span class="sd">      the largest change of a difficulty in the last iteration's full step, before any halving; and None if the rule</span>
+<span class="sd">      was met, or else why the iterations stopped short of it.</span>
 
 <span class="sd">  Raises</span>
 <span class="sd">  ------</span>
@@ -583,8 +586,9 @@
 <span class="sd">      If the information matrix is singular.</span>
 <span class="sd">  """</span>
   <span class="n">log_likelihood</span> <span class="o">=</span> <span class="n">_log_likelihood</span><span class="p">(</span><span class="n">difficulty</span><span class="p">,</span> <span class="n">totals</span><span class="p">,</span> <span class="n">score_counts</span><span class="p">)</span>
+  <span class="n">log_likelihoods</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
   <span class="n">change</span><span class="p">,</span> <span class="n">halvings</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mi">0</span>
-  <span class="k">for</span> <span class="n">cycle</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_cycles</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+  <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_cycles</span><span class="p">):</span>
     <span class="n">gradient</span><span class="p">,</span> <span class="n">information</span> <span class="o">=</span> <span class="n">_derivatives</span><span class="p">(</span><span class="n">difficulty</span><span class="p">,</span> <span class="n">totals</span><span class="p">,</span> <span class="n">score_counts</span><span class="p">)</span>
     <span class="n">step</span> <span class="o">=</span> <span class="n">_solve</span><span class="p">(</span><span class="n">information</span><span class="p">,</span> <span class="n">gradient</span><span class="p">)</span>
     <span class="n">change</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">step</span><span class="p">)))</span>
@@ -592,30 +596,34 @@
     <span class="c1"># with two items, such as two items answered 11 to 1; with halving, all 391 converged, within 7 iterations</span>
     <span class="c1"># (measured 2026-11-27).</span>
     <span class="k">for</span> <span class="n">halvings</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_STEP_HALVINGS</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+      <span class="c1"># the conditional log-likelihood is the same for difficulties shifted by a constant, so centring keeps it</span>
       <span class="n">trial</span> <span class="o">=</span> <span class="n">difficulty</span> <span class="o">+</span> <span class="n">step</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="n">halvings</span>
+      <span class="n">trial</span> <span class="o">-=</span> <span class="n">trial</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
       <span class="n">trial_log_likelihood</span> <span class="o">=</span> <span class="n">_log_likelihood</span><span class="p">(</span><span class="n">trial</span><span class="p">,</span> <span class="n">totals</span><span class="p">,</span> <span class="n">score_counts</span><span class="p">)</span>
       <span class="c1"># accept a step that does not lower the log-likelihood beyond rounding</span>
       <span class="k">if</span> <span class="n">trial_log_likelihood</span> <span class="o">&gt;=</span> <span class="n">log_likelihood</span> <span class="o">-</span> <span class="mf">1e-12</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">):</span>
         <span class="k">break</span>
     <span class="k">else</span><span class="p">:</span>
-      <span class="c1"># stalled: a halved step is no evidence of a maximum, which a full step within the tolerance would be</span>
+      <span class="c1"># stalled: a halved step is no evidence of a maximum, which a full step within the tolerance would be; the</span>
+      <span class="c1"># difficulties stay where the iteration found them</span>
+      <span class="n">log_likelihoods</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">)</span>
       <span class="k">return</span> <span class="p">(</span>
         <span class="n">difficulty</span><span class="p">,</span>
-        <span class="n">cycle</span><span class="p">,</span>
+        <span class="n">log_likelihoods</span><span class="p">,</span>
         <span class="n">change</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"halving the Newton-Raphson step </span><span class="si">{</span><span class="n">_STEP_HALVINGS</span><span class="si">}</span><span class="s2"> times did not keep the conditional log-likelihood from "</span>
         <span class="sa">f</span><span class="s2">"falling, with a full step of </span><span class="si">{</span><span class="n">change</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
       <span class="p">)</span>
-    <span class="c1"># the conditional log-likelihood is the same for difficulties shifted by a constant, so centring keeps it</span>
-    <span class="n">difficulty</span><span class="p">,</span> <span class="n">log_likelihood</span> <span class="o">=</span> <span class="n">trial</span> <span class="o">-</span> <span class="n">trial</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">trial_log_likelihood</span>
+    <span class="n">difficulty</span><span class="p">,</span> <span class="n">log_likelihood</span> <span class="o">=</span> <span class="n">trial</span><span class="p">,</span> <span class="n">trial_log_likelihood</span>
+    <span class="n">log_likelihoods</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">)</span>
     <span class="c1"># a halved step under the tolerance can lie far from the maximum, so only a full one meets the rule</span>
     <span class="k">if</span> <span class="n">halvings</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">change</span> <span class="o">&lt;=</span> <span class="n">tolerance</span><span class="p">:</span>
-      <span class="k">return</span> <span class="n">difficulty</span><span class="p">,</span> <span class="n">cycle</span><span class="p">,</span> <span class="n">change</span><span class="p">,</span> <span class="kc">None</span>
+      <span class="k">return</span> <span class="n">difficulty</span><span class="p">,</span> <span class="n">log_likelihoods</span><span class="p">,</span> <span class="n">change</span><span class="p">,</span> <span class="kc">None</span>
   <span class="k">if</span> <span class="n">halvings</span><span class="p">:</span>
     <span class="n">failure</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the last Newton-Raphson step was halved </span><span class="si">{</span><span class="n">halvings</span><span class="si">}</span><span class="s2"> times"</span>
   <span class="k">else</span><span class="p">:</span>
     <span class="n">failure</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the last Newton-Raphson step changed a difficulty by </span><span class="si">{</span><span class="n">change</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">, above the tolerance </span><span class="si">{</span><span class="n">tolerance</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span>
-  <span class="k">return</span> <span class="n">difficulty</span><span class="p">,</span> <span class="n">max_cycles</span><span class="p">,</span> <span class="n">change</span><span class="p">,</span> <span class="n">failure</span>
+  <span class="k">return</span> <span class="n">difficulty</span><span class="p">,</span> <span class="n">log_likelihoods</span><span class="p">,</span> <span class="n">change</span><span class="p">,</span> <span class="n">failure</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_log_symmetric_functions</span><span class="p">(</span><span class="n">log_easiness</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>

@@ -494,6 +494,11 @@
 <span class="sd">  log_likelihood : float</span>
 <span class="sd">      The logarithm of the likelihood named by ``likelihood``, at the estimates, before any correction the method makes</span>
 <span class="sd">      to them once the likelihood is maximized; with priors, without the log-prior.</span>
+<span class="sd">  log_likelihoods : numpy.ndarray</span>
+<span class="sd">      The same logarithm after each cycle of the calibration's algorithm, such as an EM cycle, a Newton-Raphson</span>
+<span class="sd">      iteration, or an item and an ability step of joint maximum likelihood, the extrapolations of an acceleration</span>
+<span class="sd">      left out; empty if the calibration stopped before its first cycle, and otherwise the last is</span>
+<span class="sd">      ``log_likelihood``. With priors, without the log-prior.</span>
 <span class="sd">  likelihood : Likelihood</span>
 <span class="sd">      The likelihood the calibration maximizes, given as a member or its name. Model comparison and S-X² take only</span>
 <span class="sd">      marginal ones.</span>
@@ -502,9 +507,6 @@
 <span class="sd">      likelihood the ability of every examinee kept, less one for each constraint that fixes the scale.</span>
 <span class="sd">  item_parameters : numpy.ndarray</span>
 <span class="sd">      The number of parameters estimated for each item, a parameter shared by every item counted for each.</span>
-<span class="sd">  cycles : int</span>
-<span class="sd">      The cycles of its algorithm the calibration ran, such as EM cycles, Newton-Raphson iterations, or the item and</span>
-<span class="sd">      ability steps of joint maximum likelihood.</span>
 <span class="sd">  converged : bool</span>
 <span class="sd">      Whether the stopping rule was met; if not, the calibration ran out of cycles or could not go on, and warned with</span>
 <span class="sd">      :py:class:`ConvergenceWarning`.</span>
@@ -530,10 +532,10 @@
   <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="kc">None</span>
   <span class="n">covariances</span><span class="p">:</span> <span class="n">FloatArray</span> <span class="o">|</span> <span class="kc">None</span>
   <span class="n">log_likelihood</span><span class="p">:</span> <span class="nb">float</span>
+  <span class="n">log_likelihoods</span><span class="p">:</span> <span class="n">FloatArray</span>
   <span class="n">likelihood</span><span class="p">:</span> <span class="n">Likelihood</span>
   <span class="n">n_parameters</span><span class="p">:</span> <span class="nb">int</span>
   <span class="n">item_parameters</span><span class="p">:</span> <span class="n">IntArray</span>
-  <span class="n">cycles</span><span class="p">:</span> <span class="nb">int</span>
   <span class="n">converged</span><span class="p">:</span> <span class="nb">bool</span>
   <span class="n">change</span><span class="p">:</span> <span class="nb">float</span>
   <span class="n">grid</span><span class="p">:</span> <span class="n">QuadratureGrid</span> <span class="o">|</span> <span class="kc">None</span>
@@ -561,7 +563,18 @@
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">covariances</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
       <span class="k">return</span> <span class="kc">None</span>
-    <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">covariances</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span></div>
+    <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">covariances</span><span class="p">,</span> <span class="n">axis1</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">axis2</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+
+  <span class="nd">@property</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">cycles</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The cycles of its algorithm the calibration ran, one per value of ``log_likelihoods``.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    int</span>
+<span class="sd">        The number of cycles.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">log_likelihoods</span><span class="o">.</span><span class="n">size</span></div>
 
 
 
