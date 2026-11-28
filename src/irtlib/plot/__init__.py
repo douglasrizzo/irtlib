@@ -18,14 +18,28 @@ except ImportError as error:
   _missing = "irtlib.plot needs matplotlib; install it with: pip install 'irtlib[plot]'"
   raise ImportError(_missing) from error
 
+from ._examinees import (
+  ability_histogram,
+  item_person_map,
+  likelihood,
+  population_posterior,
+  precision,
+  prior_posterior,
+)
 from ._items import Curve, item_curve
 from ._test_functions import bank_information, expected_score, relative_efficiency, reliability, standard_error
 
 __all__ = [
   "Curve",
+  "ability_histogram",
   "bank_information",
   "expected_score",
   "item_curve",
+  "item_person_map",
+  "likelihood",
+  "population_posterior",
+  "precision",
+  "prior_posterior",
   "relative_efficiency",
   "reliability",
   "standard_error",

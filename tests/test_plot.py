@@ -1,6 +1,8 @@
 """Tests for what every module of irtlib.plot shares: matplotlib as the optional plot extra, and the checks of input."""
 
+import inspect
 import pkgutil
+import re
 import subprocess
 import sys
 import tomllib
@@ -15,6 +17,7 @@ import pytest
 from matplotlib.axes import Axes
 
 import irtlib
+import irtlib.plot
 from irtlib import ItemBank, plot
 
 # Items that every plot of items takes, and each such plot, given its data and waiting for its keyword options.
@@ -106,15 +109,15 @@ def test_plots_draw_on_the_given_axes_with_the_title_and_label(draw: Callable[..
 @pytest.mark.parametrize(
   ("theta", "error", "message"),
   [
-    (0.5, ValueError, r"theta has shape \(\); a curve is drawn at a one-dimensional array of at least two abilities"),
-    ([], ValueError, r"theta has shape \(0,\)"),
-    ([0.5], ValueError, r"theta has shape \(1,\)"),
-    ([[0.0, 1.0]], ValueError, r"theta has shape \(1, 2\)"),
+    (0.5, ValueError, r"theta must hold one ability per examinee, a one-dimensional array, got shape \(\)"),
+    ([], ValueError, "theta is empty; it must hold one ability per examinee, at least one"),
+    ([0.5], ValueError, "theta holds one ability; a curve is drawn at two or more"),
+    ([[0.0, 1.0]], ValueError, r"theta must hold one ability per examinee, a one-dimensional array, got shape \(1, 2"),
     ([0.0, np.nan, 1.0], ValueError, r"theta\[1\] is nan; abilities must be finite numbers"),
     ([0.0, np.inf], ValueError, r"theta\[1\] is inf; abilities must be finite numbers"),
     ([0.0, 1.0, 1.0], ValueError, r"theta\[2\] is 1.0, not above theta\[1\] = 1.0; abilities must increase"),
     ([1.0, 0.0], ValueError, r"theta\[1\] is 0.0, not above theta\[0\] = 1.0; abilities must increase"),
-    ([[0.0, 1.0], [2.0]], ValueError, r"theta has a ragged shape; a curve is drawn at a one-dimensional array"),
+    ([[0.0, 1.0], [2.0]], ValueError, "theta has a ragged shape; it must be a one-dimensional array of abilities"),
     ([False, True], TypeError, "theta holds bool values; abilities must be real numbers"),
     ([0.0, True, 2.0], TypeError, r"theta\[1\] is True; abilities must be real numbers, not bools"),
     ([0, 1j], TypeError, "theta holds complex128 values; abilities must be real numbers"),
@@ -151,3 +154,48 @@ def test_plots_reject_an_ability_grid_that_draws_no_curve_before_drawing(
   with pytest.raises(error, match=message):
     draw(theta=theta)
   assert plt.get_fignums() == []
+
+
+def _figure_prefixes(docstring: str) -> list[str | None]:
+  """Return the ``:filename-prefix:`` of each ``.. plot::`` directive in a docstring, None for one that sets none."""
+  options = re.findall(r"^\.\. plot::\n((?:[ ]+:.*\n)*)", docstring, flags=re.MULTILINE)
+  return [match.group(1) if (match := re.search(r":filename-prefix: (\S+)", block)) else None for block in options]
+
+
+@pytest.mark.parametrize("name", irtlib.plot.__all__)
+def test_every_plot_figure_is_saved_under_its_functions_name(name: str) -> None:
+  """Each plot function's docstring draws a figure, saved under the function's name.
+
+  The rule: a docstring with one ``.. plot::`` figure sets ``:filename-prefix:`` to the function's name; one with
+  several sets each to the name, a hyphen and a suffix, all different. The plot directive numbers the figures of each
+  reST block from 1, and the API page renders each section in a block of its own, so figures without a prefix in two
+  sections share one file, and the page shows one plot's figure under another's without a warning. Fails if a plot
+  function has no figure, or a figure has no prefix, another function's, or one its docstring repeats.
+  """
+  plot = getattr(irtlib.plot, name)
+  prefixes = _figure_prefixes(inspect.getdoc(plot) or "")
+
+  if inspect.isfunction(plot):
+    assert prefixes, f"{name} draws no figure in its docstring"
+  if len(prefixes) == 1:
+    assert prefixes == [name]
+  else:
+    assert all(prefix is not None and prefix.startswith(f"{name}-") for prefix in prefixes), prefixes
+    assert len(set(prefixes)) == len(prefixes), prefixes
+
+
+@pytest.mark.parametrize(
+  ("docstring", "prefixes"),
+  [
+    ("Draw.\n\n.. plot::\n    :caption: A figure.\n\n    plot()\n", [None]),
+    ("Draw.\n\n.. plot::\n    :filename-prefix: a\n    :caption: A.\n\n.. plot::\n    :caption: B.\n", ["a", None]),
+    ("Draw.\n", []),
+  ],
+  ids=["no-prefix", "two-figures", "no-figure"],
+)
+def test_figure_prefixes_reads_each_directives_prefix(docstring: str, prefixes: list[str | None]) -> None:
+  """The prefix reader finds every ``.. plot::`` directive and its prefix, or None where it has none.
+
+  Fails if a directive without a prefix is skipped, which would let the rule above pass a figure that has none.
+  """
+  assert _figure_prefixes(docstring) == prefixes

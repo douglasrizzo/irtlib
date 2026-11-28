@@ -38,7 +38,7 @@ def bank_information(  # noqa: PLR0913 - the items, their abilities and two mark
   its share of the test's information over the whole ability scale.
 
   .. plot::
-      :filename-prefix: bank_information
+      :filename-prefix: bank_information-forms
       :caption: The information of a 20-item test and of each of its halves.
 
       import matplotlib.pyplot as plt
