@@ -7,7 +7,7 @@ from matplotlib.ticker import MaxNLocator
 
 from .._responses import response_matrix
 from ..bank import _generated_names
-from ..typing import FloatArray
+from ..classical import _rest_scores
 from ._common import item_position, prepare_axes
 
 _BAR_WIDTH = 0.8
@@ -67,7 +67,7 @@ def number_correct_histogram(
     msg = "responses has no rows; pass the responses of at least one examinee"
     raise ValueError(msg)
   n_items = matrix.shape[1]
-  counts = numpy.bincount(_correct(matrix).sum(axis=1).astype(int), minlength=n_items + 1)
+  counts = numpy.bincount(numpy.nansum(matrix, axis=1).astype(int), minlength=n_items + 1)
   ax = prepare_axes(ax, title)
   ax.bar(numpy.arange(n_items + 1), counts, _BAR_WIDTH, label=label)
   ax.xaxis.set_major_locator(MaxNLocator(integer=True))
@@ -86,9 +86,9 @@ def rest_score_curve(
 ) -> Axes:
   """Plot an item's proportion correct at each rest score, the number correct on the other items.
 
-  Only the examinees who answered the item count. An examinee's rest score counts the other items the examinee
-  answered correctly, so a missing response elsewhere adds nothing to it. Each rest score that some examinee has is a
-  point, and the points are joined in order; the x axis ticks whole numbers.
+  Only the examinees who answered the item count, and a missing response to another item adds nothing to a rest
+  score, as the :doc:`/methods/classical` page sets out. Each rest score that some examinee has is a point, and the
+  points are joined in order; the x axis ticks whole numbers.
 
   .. plot::
       :filename-prefix: rest_score_curve
@@ -142,10 +142,9 @@ def rest_score_curve(
   if not answered.any():
     msg = f"no examinee answered item {item}; its proportion correct is undefined at every rest score"
     raise ValueError(msg)
-  correct = _correct(matrix)
-  rest = (correct.sum(axis=1) - correct[:, item])[answered].astype(int)
+  rest = _rest_scores(matrix)[answered, item].astype(int)
   examinees = numpy.bincount(rest, minlength=n_items)
-  right = numpy.bincount(rest, weights=correct[answered, item], minlength=n_items)
+  right = numpy.bincount(rest, weights=matrix[answered, item], minlength=n_items)
   scores = numpy.flatnonzero(examinees)
   ax = prepare_axes(ax, title)
   ax.plot(
@@ -158,8 +157,3 @@ def rest_score_curve(
   ax.set_xlabel("Rest score")
   ax.set_ylabel("Proportion correct")
   return ax
-
-
-def _correct(matrix: FloatArray) -> FloatArray:
-  """Return the response matrix with each missing response as 0, so that sums over it count the correct ones."""
-  return numpy.where(numpy.isnan(matrix), 0.0, matrix)
