@@ -1,4 +1,4 @@
-"""What every plot module shares: the axes to draw on, and the items and abilities to draw."""
+"""What every plot module shares: the axes to draw on, and the items and abilities to draw them at."""
 
 import operator
 
@@ -10,6 +10,9 @@ from matplotlib.axes import Axes
 from ..bank import ItemBank
 from ..drawing import _abilities
 from ..typing import FloatArray
+
+_MIN_ABILITIES = 2
+"""The fewest abilities a curve is drawn at: a line needs two points."""
 
 
 def prepare_axes(ax: Axes | None, title: str | None) -> Axes:
@@ -66,14 +69,63 @@ def abilities(theta: npt.ArrayLike) -> FloatArray:
   Raises
   ------
   TypeError
-      If ``theta`` holds values that are not real numbers.
+      If ``theta`` holds values that are not real numbers, bools included.
   ValueError
-      If ``theta`` is empty or not one-dimensional, or holds a value that is not finite.
+      If ``theta`` is ragged, empty or not one-dimensional, or holds a value that is not finite.
   """
+  try:
+    numpy.asarray(theta)
+  except ValueError:
+    # NumPy builds no array from sequences of different lengths, and its own message names no argument.
+    msg = "theta has a ragged shape; it must be a one-dimensional array of abilities"
+    raise ValueError(msg) from None
   values = _abilities(theta)
+  # A list that mixes bools with numbers becomes an array of numbers, so its entries are checked as given.
+  for position, entry in enumerate(numpy.asarray(theta, dtype=object)):
+    if isinstance(entry, (bool, numpy.bool_)):
+      msg = f"theta[{position}] is {entry!r}; abilities must be real numbers, not bools"
+      raise TypeError(msg)
   # An empty array has no histogram, and its shares divide by zero.
   if values.size == 0:
     msg = "theta is empty; it must hold one ability per examinee, at least one"
+    raise ValueError(msg)
+  return values
+
+
+def ability_grid(theta: npt.ArrayLike) -> FloatArray:
+  """Return the abilities a curve is drawn at as a float array, after checking that they can be drawn as one.
+
+  Parameters
+  ----------
+  theta : array-like
+      The abilities the caller passed.
+
+  Returns
+  -------
+  numpy.ndarray
+      The abilities, a new one-dimensional float array.
+
+  Raises
+  ------
+  TypeError
+      If ``theta`` holds values that are not real numbers, bools included.
+  ValueError
+      If ``theta`` is not one of :py:func:`abilities`' arrays, holds fewer than two abilities, or holds one that is not
+      above the one before it.
+  """
+  values = abilities(theta)
+  # A line needs two points.
+  if values.size < _MIN_ABILITIES:
+    msg = "theta holds one ability; a curve is drawn at two or more"
+    raise ValueError(msg)
+  # A line through abilities out of order doubles back on itself.
+  steps = numpy.diff(values)
+  if (steps <= 0).any():
+    position = int(numpy.flatnonzero(steps <= 0)[0]) + 1
+    msg = (
+      f"theta[{position}] is {values[position].item()!r}, not above theta[{position - 1}] = "
+      f"{values[position - 1].item()!r}; abilities must increase"
+    )
     raise ValueError(msg)
   return values
 
