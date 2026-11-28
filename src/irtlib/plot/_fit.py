@@ -116,7 +116,7 @@ def empirical_icc(  # noqa: PLR0913 - the items, the item, its responses and abi
   bank = as_bank(items)
   item = item_position("item", item, bank.n_items)
   matrix, _ = responses_and_items(responses, bank.items)
-  theta = abilities(theta, matrix.shape[0])
+  theta = abilities(theta, matrix.shape[0], finite=False)
   level = check_level(level)
   answered = ~numpy.isnan(matrix[:, item])
   _check_finite(theta, answered, "every examinee who answered the item")
@@ -365,7 +365,7 @@ def person_fit_map(
   if infit_t.ndim != 1:
     msg = f"fit holds standardized infits of shape {infit_t.shape}; it must hold one per examinee"
     raise ValueError(msg)
-  ability = abilities(theta, infit_t.size)
+  ability = abilities(theta, infit_t.size, finite=False)
   shown = numpy.isfinite(ability) & numpy.isfinite(infit_t)
   ax = prepare_axes(ax, title)
 
@@ -530,7 +530,7 @@ def person_profile(  # noqa: PLR0913 - the items, the responses, the abilities a
   """
   bank = as_bank(items)
   matrix, _ = responses_and_items(responses, bank.items)
-  theta = abilities(theta, matrix.shape[0])
+  theta = abilities(theta, matrix.shape[0], finite=False)
   examinee = examinee_position("examinee", examinee, matrix.shape[0])
   _check_finite(theta, numpy.arange(matrix.shape[0]) == examinee, "the examinee")
   row = matrix[examinee]

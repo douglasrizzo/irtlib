@@ -164,7 +164,7 @@ def test_empirical_icc_needs_no_finite_ability_from_examinees_who_skipped_the_it
     ({"groups": True}, TypeError, r"groups is True; the number of groups must be an integer, not a bool"),
     ({"level": 1.0}, ValueError, r"level is 1.0; a confidence level must lie strictly between 0 and 1"),
     ({"level": np.nan}, ValueError, r"level is nan; a confidence level must lie strictly between 0 and 1"),
-    ({"theta": THETA[:-1]}, ValueError, r"theta must hold one ability per examinee, 10, got shape \(9,\)"),
+    ({"theta": THETA[:-1]}, ValueError, r"theta must hold one ability per examinee, 10, got 9"),
     ({"theta": THETA.astype(str)}, TypeError, r"theta holds <U\d+ values; abilities must be real numbers"),
     (
       {"theta": np.where(np.arange(10) == 3, np.inf, THETA)},
@@ -481,7 +481,7 @@ def test_person_profile_ticks_whole_numbers_past_thirty_items() -> None:
     ({"examinee": 1.0}, TypeError, r"examinee is 1.0; examinee positions must be integers"),
     ({"examinee": True}, TypeError, r"examinee is True; examinee positions must be integers, not bools"),
     ({"examinee": 0}, ValueError, r"theta\[0\] is inf; the ability of the examinee must be finite"),
-    ({"theta": np.zeros(3)}, ValueError, r"theta must hold one ability per examinee, 2, got shape \(3,\)"),
+    ({"theta": np.zeros(3)}, ValueError, r"theta must hold one ability per examinee, 2, got 3"),
     (
       {"responses": np.array([[np.nan] * 5, [1.0] * 5]), "examinee": 0, "theta": np.zeros(2)},
       ValueError,
@@ -538,7 +538,7 @@ def test_person_fit_map_draws_each_examinees_infit_t_against_their_ability() -> 
 @pytest.mark.parametrize(
   ("theta", "infit_t", "error", "message"),
   [
-    (np.zeros(4), np.zeros(5), ValueError, r"theta must hold one ability per examinee, 5, got shape \(4,\)"),
+    (np.zeros(4), np.zeros(5), ValueError, r"theta must hold one ability per examinee, 5, got 4"),
     (np.array(["0"] * 5), np.zeros(5), TypeError, r"theta holds <U1 values; abilities must be real numbers"),
     (
       np.zeros(6),

@@ -59,6 +59,59 @@ def as_bank(items: ItemBank | FloatArray) -> ItemBank:
   return items if isinstance(items, ItemBank) else ItemBank(numpy.asarray(items, dtype=float))
 
 
+def abilities(
+  theta: npt.ArrayLike, n_examinees: int | None = None, *, label: str = "theta", finite: bool = True
+) -> FloatArray:
+  """Return examinees' abilities as a new float array, after checking that they are real numbers, one per examinee.
+
+  Parameters
+  ----------
+  theta : array_like
+      The abilities the caller passed, one per examinee.
+  n_examinees : int or None, optional
+      The number of examinees ``theta`` must hold. Default is None, which accepts any number from one.
+  label : str, optional
+      The argument's name, for the messages. Default is ``"theta"``.
+  finite : bool, optional
+      Whether every ability must be finite. Default is True; False leaves infinities and NaN for the caller to check
+      where it needs them.
+
+  Returns
+  -------
+  numpy.ndarray
+      The abilities.
+
+  Raises
+  ------
+  TypeError
+      If ``theta`` holds values that are not real numbers, Booleans included.
+  ValueError
+      If ``theta`` is not one-dimensional, is empty, does not hold ``n_examinees`` abilities, or holds a value that is
+      not finite while ``finite`` is True.
+  """
+  values = numpy.asarray(theta)
+  # Booleans would be read as abilities 0 and 1, and None as NaN.
+  if values.dtype.kind not in "iuf":
+    msg = f"{label} holds {values.dtype} values; abilities must be real numbers"
+    raise TypeError(msg)
+  if values.ndim != 1:
+    msg = f"{label} must hold one ability per examinee, a one-dimensional array, got shape {values.shape}"
+    raise ValueError(msg)
+  # An empty array has no histogram, and its shares divide by zero.
+  if values.size == 0:
+    msg = f"{label} is empty; it must hold one ability per examinee, at least one"
+    raise ValueError(msg)
+  if n_examinees is not None and values.size != n_examinees:
+    msg = f"{label} must hold one ability per examinee, {n_examinees}, got {values.size}"
+    raise ValueError(msg)
+  values = values.astype(float)
+  if finite and not numpy.isfinite(values).all():
+    position = int(numpy.flatnonzero(~numpy.isfinite(values))[0])
+    msg = f"{label}[{position}] is {values[position].item()!r}; abilities must be finite numbers"
+    raise ValueError(msg)
+  return values
+
+
 def item_position(label: str, value: object, n_items: int) -> int:
   """Return an item's position in a bank as an int, after checking that it is an integer in the bank's range.
 
@@ -130,39 +183,6 @@ def _position(label: str, value: object, size: int, kind: str) -> int:
     msg = f"{label} is {position}; {kind} positions must be between 0 and {size - 1}"
     raise ValueError(msg)
   return position
-
-
-def abilities(theta: npt.ArrayLike, n_examinees: int) -> FloatArray:
-  """Return the abilities as a new float array, after checking that they are one real number per examinee.
-
-  Parameters
-  ----------
-  theta : array_like
-      The abilities the caller passed, one per examinee.
-  n_examinees : int
-      The number of examinees.
-
-  Returns
-  -------
-  numpy.ndarray
-      A float copy of the abilities, which may hold infinities and NaN for the caller to check where it needs them.
-
-  Raises
-  ------
-  TypeError
-      If ``theta`` holds anything but integers and floats, Booleans included.
-  ValueError
-      If ``theta`` does not hold one ability per examinee.
-  """
-  values = numpy.asarray(theta)
-  # Booleans would be read as abilities 0 and 1, and None as NaN.
-  if values.dtype.kind not in "iuf":
-    msg = f"theta holds {values.dtype} values; abilities must be real numbers"
-    raise TypeError(msg)
-  if values.shape != (n_examinees,):
-    msg = f"theta must hold one ability per examinee, {n_examinees}, got shape {values.shape}"
-    raise ValueError(msg)
-  return values.astype(float)
 
 
 def check_level(level: float) -> float:
