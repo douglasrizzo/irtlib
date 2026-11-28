@@ -9,11 +9,15 @@ from .._responses import response_matrix
 from ..ability import NumberCorrectEstimates
 from ..bank import _generated_names
 from ..classical import _rest_scores, item_rest_correlation, proportion_correct
-from ..typing import FloatArray
+from ..typing import FloatArray, IntArray
 from ._common import item_position, prepare_axes
 
 _BAR_WIDTH = 0.8
 """The width of a bar at each number correct, which leaves a gap between neighbouring numbers."""
+_SMOOTH_POINTS = 201
+"""The rest scores a kernel smooth is evaluated at, evenly spaced from the lowest to the highest."""
+_BANDWIDTH_FACTOR = 1.06
+"""The factor of the rule-of-thumb bandwidth, 1.06 s n^(-1/5), of Mazza, Punzo and McGuire (2014, p. 6, Equation 5)."""
 
 
 def number_correct_histogram(
@@ -172,6 +176,7 @@ def rest_score_curve(
   responses: npt.ArrayLike,
   item: int,
   *,
+  smooth: bool = False,
   ax: Axes | None = None,
   title: str | None = None,
   label: str | None = None,
@@ -179,8 +184,10 @@ def rest_score_curve(
   """Plot an item's proportion correct at each rest score, the number correct on the other items.
 
   Only the examinees who answered the item count, and a missing response to another item adds nothing to a rest
-  score, as the :doc:`/methods/classical` page sets out. Each rest score that some examinee has is a point, and the
-  points are joined in order; the x axis ticks whole numbers.
+  score, as the :doc:`/methods/classical` page sets out. Each rest score that some examinee has is a dot, and the dots
+  are joined in order; the x axis ticks whole numbers. With ``smooth``, a line in the dots' colour is a kernel smooth
+  of the item's responses on the rest scores, Ramsay's (1991) estimator as :cite:t:`Mazza2014` (pp. 3-6) describe
+  it, with the rest score in place of their ordinal ability estimate.
 
   .. plot::
       :filename-prefix: rest_score_curve
@@ -195,7 +202,7 @@ def rest_score_curve(
       items = ItemBank.generate(15, "2PL", rng=0).items.copy()
       items[0, 2] = 0.25
       theta = numpy.random.default_rng(1).normal(0, 1, 3000)
-      rest_score_curve(draw_responses(theta, items, rng=2), 0)
+      rest_score_curve(draw_responses(theta, items, rng=2), 0, smooth=True)
       plt.show()
 
   Parameters
@@ -205,13 +212,15 @@ def rest_score_curve(
       False for an incorrect one, and NaN for a missing one.
   item : int
       The item's position, its column in ``responses``.
+  smooth : bool, optional
+      Whether to draw the kernel smooth, in place of the lines that join the dots. Default is False.
   ax : matplotlib.axes.Axes or None, optional
       The axes to draw on. Default is None, which draws on the axes of a new figure.
   title : str or None, optional
       The plot title. Default is None, which sets none.
   label : str or None, optional
-      The curve's label, for a legend. Default is None, which names the item by its position, as a bank built from
-      the item matrix does.
+      The curve's label, for a legend, on the smooth when there is one. Default is None, which names the item by its
+      position, as a bank built from the item matrix does.
 
   Returns
   -------
@@ -224,8 +233,8 @@ def rest_score_curve(
       If the responses are neither Booleans, integers nor floats, or ``item`` is not an integer, before any figure is
       created.
   ValueError
-      If ``responses`` is not a matrix, a response is not 0, 1 or NaN, ``item`` is not a column of it, or no examinee
-      answered the item, before any figure is created.
+      If ``responses`` is not a matrix, a response is not 0, 1 or NaN, ``item`` is not a column of it, no examinee
+      answered the item, or, with ``smooth``, the rest scores take a single value, before any figure is created.
   """
   matrix = response_matrix(responses)
   n_items = matrix.shape[1]
@@ -238,13 +247,15 @@ def rest_score_curve(
   examinees = numpy.bincount(rest, minlength=n_items)
   right = numpy.bincount(rest, weights=matrix[answered, item], minlength=n_items)
   scores = numpy.flatnonzero(examinees)
+  if smooth and scores.size < 2:  # noqa: PLR2004 - a smooth needs two rest scores, a spread
+    msg = f"the rest scores of item {item} take the single value {scores[0]}; there is nothing to smooth"
+    raise ValueError(msg)
+  label = _generated_names(n_items)[item] if label is None else label
   ax = prepare_axes(ax, title)
-  ax.plot(
-    scores,
-    right[scores] / examinees[scores],
-    "o-",
-    label=_generated_names(n_items)[item] if label is None else label,
-  )
+  (dots,) = ax.plot(scores, right[scores] / examinees[scores], "o" if smooth else "o-", label=None if smooth else label)
+  if smooth:
+    span = numpy.linspace(scores[0], scores[-1], _SMOOTH_POINTS)
+    ax.plot(span, _kernel_smooth(scores, examinees[scores], right[scores], span), color=dots.get_color(), label=label)
   ax.xaxis.set_major_locator(MaxNLocator(integer=True))
   ax.set_xlabel("Rest score")
   ax.set_ylabel("Proportion correct")
@@ -263,3 +274,26 @@ def _check_expected(matrix: FloatArray, expected: NumberCorrectEstimates) -> Non
       f"{matrix.shape[1]} items; it needs one for each number from 0 to {matrix.shape[1]}"
     )
     raise ValueError(msg)
+
+
+def _kernel_smooth(scores: IntArray, examinees: IntArray, right: FloatArray, span: FloatArray) -> FloatArray:
+  """Return the Nadaraya-Watson regression of the responses on the rest scores at each point of ``span``.
+
+  ``examinees`` and ``right`` count, at each rest score of ``scores``, the examinees and the correct responses, so each
+  sum over the examinees of Mazza et al. (2014, p. 4, Equation 3) is a sum over the rest scores. The kernel is the
+  Gaussian (p. 4), and the bandwidth 1.06 times the rest scores' sample standard deviation times the number of
+  examinees to the power -1/5 (p. 6, Equation 5).
+
+  Returns
+  -------
+  numpy.ndarray
+      The smooth's proportion correct at each point of ``span``.
+  """
+  n = examinees.sum()
+  mean = (scores * examinees).sum() / n
+  spread = numpy.sqrt((examinees * (scores - mean) ** 2).sum() / (n - 1))
+  bandwidth = _BANDWIDTH_FACTOR * spread * n ** (-1 / 5)
+  log_kernel = -0.5 * ((span[:, numpy.newaxis] - scores[numpy.newaxis, :]) / bandwidth) ** 2
+  # Each point's largest kernel weight is set to 1 before the sums, so that no point's weights all underflow to 0.
+  weights = numpy.exp(log_kernel - log_kernel.max(axis=1, keepdims=True))
+  return (weights @ right) / (weights @ examinees)

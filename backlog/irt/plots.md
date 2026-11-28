@@ -25,8 +25,8 @@ curves. The plots below remain; catsim deletes its copy of a plot once irtlib ha
 - catsim's `catsim.plot` draws `bank_information` (with a second y axis for the standard error),
   `expected_score`, `item_person_map` and `likelihood` (of a CAT session), which move here.
 - `irtlib.plot.number_correct_histogram` (with the counts a model expects), `item_statistics` and
-  `rest_score_curve`, without a smooth: the screening of the responses; `number_correct_conversion`,
-  the EAP by number correct.
+  `rest_score_curve` (with a kernel smooth): the screening of the responses; and
+  `number_correct_conversion`, the EAP by number correct.
 - A plot whose "Needs" column is filled waits for that quantity in irtlib's results.
 
 ## Proposal
@@ -81,12 +81,6 @@ hand-worked cases. A PR that draws a plot deletes its row; the last one deletes 
 | Bias of ability estimators (`estimator_bias`) | The mean error of the ML, WLE and EAP estimates at each true ability, on a fixed 20-item test. |  |  | Warm 1989, p. 433, Fig. 1; Waller & Feuerstahler 2017, Fig. 5 |
 | Convergence history (`convergence`) | The marginal log-likelihood after each EM cycle. |  | the log-likelihood of each cycle | Varadhan & Roland 2004, p. 60, Fig. 5; TAM 4.3-25, plotDevianceTAM |
 | MCMC trace (`mcmc_trace`) | The draws of one item parameter from three chains with dispersed starting values. |  | a Markov chain Monte Carlo calibration (card estimation/bayesian-mcmc) | Kim & Bolt 2007, p. 43, Fig. 2; p. 45, Fig. 3; sirt 4.2-133, plot.mcmc.sirt |
-
-### Screening the responses
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| Kernel smooth of the rest score curve (an option of `rest_score_curve`) | A kernel regression of the item's responses on the rest score, over the proportions correct that `rest_score_curve` draws. |  | a source on the shelf for the smooth (`discovery/sources-wanted`) | sirt 4.2-133, plot.np.dich (`R/np.dich.R:35`); eRm 1.0-10, plotICC empICC 'kernel'; mirt 1.48 manual, p. 54, empirical_plot 'prop' with smooth, a generalized additive model (`R/empirical_plot.R:310`) |
 
 ## Tests
 

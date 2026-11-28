@@ -138,6 +138,62 @@ class TestRestScoreCurve:
     assert line.get_label() == "third"
     np.testing.assert_allclose(np.asarray(sparse.get_xydata()), [[0, 0.0], [2, 0.5]])
 
+  def test_rest_score_curve_smooth_is_the_kernel_regression_of_two_groups(self) -> None:
+    """Two examinees at rest score 0, both wrong, and two at 2, both right, smooth to logistic(2 (x - 1) / h^2).
+
+    The Gaussian kernel's weights at x are exp(-x^2 / 2h^2) and exp(-(x - 2)^2 / 2h^2), whose ratio gives the logistic;
+    the bandwidth is h = 1.06 sqrt(4 / 3) 4^(-1/5), the rest scores' sample standard deviation being sqrt(4 / 3). Fails
+    if the smooth uses another kernel, another bandwidth, the population standard deviation, or weighs the rest scores
+    in place of the examinees, or spans another range than 0 to 2, the rest scores the examinees have.
+    """
+    responses = np.array([[0, 0, 0, 0], [0, 0, 0, 0], [1, 1, 1, 0], [1, 1, 1, 0]])
+    ax = rest_score_curve(responses, 0, smooth=True)
+    _, smooth = ax.get_lines()
+    x, y = np.asarray(smooth.get_xdata()), np.asarray(smooth.get_ydata())
+    h_squared = 1.06**2 * (4 / 3) * 4 ** (-2 / 5)
+
+    assert (x[0], x[-1]) == (0.0, 2.0)
+    np.testing.assert_allclose(y, 1 / (1 + np.exp(-2 * (x - 1) / h_squared)))
+
+  def test_rest_score_curve_smooth_sums_over_every_examinee(self) -> None:
+    """On item 0 of the six examinees, the smooth equals the kernel regression summed examinee by examinee.
+
+    The five who answered item 0 have rest scores 2, 2, 1, 0 and 1 and responses 1, 0, 1, 0 and 1. Fails if the smooth
+    counts each rest score once rather than each examinee, or counts an examinee who did not answer the item.
+    """
+    rest, correct = np.array([2.0, 2.0, 1.0, 0.0, 1.0]), np.array([1.0, 0.0, 1.0, 0.0, 1.0])
+    bandwidth = 1.06 * rest.std(ddof=1) * rest.size ** (-1 / 5)
+
+    _, smooth = rest_score_curve(RESPONSES, 0, smooth=True).get_lines()
+    x = np.asarray(smooth.get_xdata())
+    weights = np.exp(-0.5 * ((x[:, np.newaxis] - rest) / bandwidth) ** 2)
+
+    np.testing.assert_allclose(np.asarray(smooth.get_ydata()), weights @ correct / weights.sum(axis=1))
+
+  def test_rest_score_curve_smooth_takes_the_label_and_leaves_the_dots_unjoined(self) -> None:
+    """With smooth, the dots stand alone and the smooth, in their colour, carries the item's label.
+
+    Fails if the dots are still joined, so that two curves overlap, if the smooth takes the next colour, or if the
+    legend names the dots and the smooth twice.
+    """
+    ax = rest_score_curve(RESPONSES, 0, smooth=True)
+    dots, smooth = ax.get_lines()
+
+    assert dots.get_linestyle() == "None"
+    assert smooth.get_color() == dots.get_color()
+    assert ax.get_legend_handles_labels()[1] == ["item_0"]
+
+  def test_rest_score_curve_smooth_rejects_a_single_rest_score_before_drawing(self) -> None:
+    """Rest scores that all take one value leave nothing to smooth, and raise before any figure exists.
+
+    Fails if the smooth divides by a bandwidth of 0, or a figure is left open behind the error.
+    """
+    with pytest.raises(
+      ValueError, match="the rest scores of item 0 take the single value 1; there is nothing to smooth"
+    ):
+      rest_score_curve(np.array([[1, 1], [0, 1]]), 0, smooth=True)
+    assert plt.get_fignums() == []
+
   @pytest.mark.parametrize(
     ("responses", "item", "error", "message"),
     [

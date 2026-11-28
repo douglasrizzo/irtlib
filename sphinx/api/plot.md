@@ -39,3 +39,9 @@
 
 .. autofunction:: irtlib.plot.item_statistics
 ```
+
+## References
+
+```{bibliography}
+:filter: docname in docnames
+```
