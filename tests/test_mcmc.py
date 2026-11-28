@@ -371,12 +371,12 @@ def test_recovery_of_two_pl_parameters(simulated: tuple[FloatArray, FloatArray, 
 
 
 def test_result_summarizes_the_draws_kept(simulated: tuple[FloatArray, FloatArray, MCMCCalibration]) -> None:
-  """The estimates, standard errors and potential scale reductions summarize the draws kept, of every chain.
+  """The estimates, covariances and potential scale reductions summarize the draws kept, of every chain.
 
-  The draws hold the 1,500 iterations after the burn-in of each of 4 chains; the estimates are their means, the
-  standard errors their standard deviations and the potential scale reductions theirs, NaN for c and d, which keep
-  their values; the log-likelihood is the marginal one at the estimates. Fails if the burn-in enters a summary, a
-  summary is taken over one chain, or a parameter not drawn gets a standard error.
+  The draws hold the 1,500 iterations after the burn-in of each of 4 chains; the estimates are their means, each
+  item's covariance NumPy's covariance of its a and b over them, and the potential scale reductions theirs, NaN for c
+  and d, which keep their values; the log-likelihood is the marginal one at the estimates. Fails if the burn-in
+  enters a summary, a summary is taken over one chain, or a parameter not drawn gets a variance.
   """
   _, responses, calibration = simulated
   draws = calibration.draws
@@ -385,9 +385,12 @@ def test_result_summarizes_the_draws_kept(simulated: tuple[FloatArray, FloatArra
   assert calibration.cycles == 3000
   np.testing.assert_allclose(calibration.estimates[:, :2], draws.mean(axis=(0, 1))[:, :2], rtol=1e-12)
   np.testing.assert_array_equal(calibration.estimates[:, 2:], [[0.0, 1.0]] * 10)
-  assert calibration.standard_errors is not None
-  np.testing.assert_allclose(calibration.standard_errors[:, :2], draws.std(axis=(0, 1), ddof=1)[:, :2], rtol=1e-12)
-  assert np.all(np.isnan(calibration.standard_errors[:, 2:]))
+  assert calibration.covariances is not None
+  pooled = draws.reshape(-1, 10, 4)
+  for item in range(10):
+    np.testing.assert_allclose(calibration.covariances[item, :2, :2], np.cov(pooled[:, item, :2].T), rtol=1e-10)
+  assert np.all(np.isnan(calibration.covariances[:, 2:, :]))
+  assert np.all(np.isnan(calibration.covariances[:, :, 2:]))
   reduction = calibration.potential_scale_reduction
   np.testing.assert_allclose(reduction[:, :2], potential_scale_reduction(draws[..., :2]), rtol=1e-12)
   assert np.all(np.isnan(reduction[:, 2:]))

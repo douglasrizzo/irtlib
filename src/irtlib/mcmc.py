@@ -97,9 +97,10 @@ class MCMCCalibration(Calibration):
 
   Parameters
   ----------
-  estimates, standard_errors : numpy.ndarray
-      The posterior means of each item's ``[a, b, c, d]`` over the draws of every chain, and their posterior standard
-      deviations; a parameter the model does not draw keeps its value, with a standard error of NaN.
+  estimates, covariances : numpy.ndarray
+      The posterior means of each item's ``[a, b, c, d]`` over the draws of every chain, and the posterior covariance
+      of each item's draws, whose variances give the standard errors; a parameter the model does not draw keeps its
+      value, with NaN in its row and column.
   log_likelihood, likelihood, grid : float, Likelihood, QuadratureGrid
       The marginal log-likelihood at the estimates, abilities integrated over the default grid, which item fit reuses.
   cycles, converged, change : int, bool, float
@@ -178,7 +179,7 @@ def potential_scale_reduction(draws: npt.ArrayLike) -> FloatArray:
   b = n * means.var(axis=0, ddof=1)
   w = variances.mean(axis=0)
   v = (n - 1) / n * w + b / n + b / (m * n)
-  covariances = _covariance(variances, means**2) - 2 * means.mean(axis=0) * _covariance(variances, means)
+  covariances = _chain_covariance(variances, means**2) - 2 * means.mean(axis=0) * _chain_covariance(variances, means)
   v_variance = (
     ((n - 1) / n) ** 2 / m * variances.var(axis=0, ddof=1)
     + ((m + 1) / (m * n)) ** 2 * 2 / (m - 1) * b**2
@@ -192,7 +193,28 @@ def potential_scale_reduction(draws: npt.ArrayLike) -> FloatArray:
   return numpy.where((w > 0) & (df > _MIN_FREEDOM), reduction, numpy.inf)
 
 
-def _covariance(first: FloatArray, second: FloatArray) -> FloatArray:
+def _covariances(draws: FloatArray, estimated: BoolArray) -> FloatArray:
+  """Return the covariance of each item's draws over every chain, NaN in the rows and columns of a parameter not drawn.
+
+  Parameters
+  ----------
+  draws : numpy.ndarray
+      The draws kept, of shape ``(chains, n, n_items, 4)``.
+  estimated : numpy.ndarray
+      Which of each item's parameters were drawn, of shape ``(n_items, 4)``.
+
+  Returns
+  -------
+  numpy.ndarray
+      One 4 x 4 matrix per item, with divisor the number of draws less one.
+  """
+  pooled = draws.reshape(-1, *draws.shape[2:])
+  deviations = pooled - pooled.mean(axis=0)
+  covariances = numpy.einsum("nij,nik->ijk", deviations, deviations) / (pooled.shape[0] - 1)
+  return numpy.where(estimated[:, :, numpy.newaxis] & estimated[:, numpy.newaxis, :], covariances, numpy.nan)
+
+
+def _chain_covariance(first: FloatArray, second: FloatArray) -> FloatArray:
   """Return the sample covariance of two quantities over the chains, the first axis, with divisor m - 1."""
   deviations = (first - first.mean(axis=0)) * (second - second.mean(axis=0))
   return deviations.sum(axis=0) / (first.shape[0] - 1)
@@ -438,7 +460,7 @@ class MCMCCalibrator:
     estimated = numpy.broadcast_to(self._estimated, draws.shape[2:])
     # a parameter not estimated keeps its value exactly
     estimates = numpy.where(estimated, draws.mean(axis=(0, 1)), draws[0, 0])
-    standard_errors = numpy.where(estimated, draws.std(axis=(0, 1), ddof=1), numpy.nan)
+    covariances = _covariances(draws, estimated)
     reduction = numpy.full(estimated.shape, numpy.nan)
     reduction[estimated] = potential_scale_reduction(draws[..., estimated])
     largest = float(reduction[estimated].max())
@@ -454,7 +476,7 @@ class MCMCCalibrator:
     return MCMCCalibration(
       estimates=estimates,
       items=_valid_items(estimates),
-      standard_errors=standard_errors,
+      covariances=covariances,
       log_likelihood=marginal_log_likelihood(matrix, estimates, grid),
       likelihood=Likelihood.MARGINAL,
       n_parameters=int(estimated[:, 1:].sum()) + (1 if posterior.shared_slope else int(estimated[:, _SLOPE].sum())),

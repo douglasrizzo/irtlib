@@ -1,4 +1,4 @@
-# ADR-0011: Markov Chain Monte Carlo Returns a Calibration With Its Draws
+# ADR-0012: Markov Chain Monte Carlo Returns a Calibration With Its Draws
 
 ## Status
 
@@ -19,8 +19,8 @@ number to stop at.
 
 - `MCMCCalibrator.calibrate` returns `MCMCCalibration`, a subclass of `Calibration`, whose fields
   mean what they mean for every method:
-  - the estimates and standard errors are the posterior means and standard deviations of the draws
-    kept, over every chain;
+  - the estimates and each item's covariances are the posterior means and covariances of the draws
+    kept, over every chain, so the standard errors are the posterior standard deviations;
   - the likelihood is marginal: its log at the estimates, abilities integrated over the default
     grid, which fit reuses;
   - the cycles are each chain's iterations, the stopping rule is every potential scale reduction

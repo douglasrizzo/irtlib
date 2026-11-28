@@ -1,6 +1,7 @@
 # Calibration
 
-Calibration estimates the items' parameters, with their standard errors, from a response matrix.
+Calibration estimates the items' parameters, with the covariance of each item's estimates and their
+standard errors, from a response matrix.
 irtlib has four methods, each a calibrator configured at construction whose `calibrate` method
 returns a {class}`~irtlib.calibration.Calibration`
 ({doc}`ADR-0006 </adr/0006-calibrator-contract>`). They differ in what they do with the examinees'
@@ -17,7 +18,7 @@ The scales follow {doc}`ADR-0008 </adr/0008-scale-priors-fixed-parameters>`, so 
 maximum likelihood and Markov chain Monte Carlo, with one estimated slope and abilities $N(0, 1)$,
 and the Rasch model of the other two compare only after a linear change of the ability scale. Markov
 chain Monte Carlo keeps its chains' draws after the burn-in, and summarizes them by their means and
-standard deviations; its estimates agree with those of marginal maximum likelihood under the same priors, at
+covariances; its estimates agree with those of marginal maximum likelihood under the same priors, at
 a far higher cost, as {doc}`its page <mcmc>` shows with sources and measurements. Item fit and
 model comparison take a calibration's result only when its likelihood is marginal, as those of
 these two methods are.

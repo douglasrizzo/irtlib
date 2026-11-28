@@ -14,13 +14,16 @@ responses counted, fails. The number of nodes cannot be checked this way: 41 or 
 range give the same log-likelihood within the tolerance. The response-function fixture holds items with fixed
 parameters instead of responses, and is checked against the 4PL information of Magis (2013, p. 307, Equation 6),
 written out. The ability fixture holds items with fixed parameters and response patterns, and its EAP estimates are
-checked against the posterior mean and standard deviation written out on mirt's grid; the abilities of the
-mean-square cases are checked the same way, on irtlib's grid.
+checked against the posterior mean and standard deviation written out on mirt's grid, its EAP estimates of each
+number correct against the same posterior given the number, its patterns pooled; the abilities of the mean-square cases
+are checked the same way, on irtlib's grid. The classical statistics' fixture holds the data sets of the MML fixture,
+and is checked against them.
 """
 
 from __future__ import annotations
 
 import functools
+import itertools
 import operator
 from typing import TYPE_CHECKING, Any
 
@@ -37,14 +40,17 @@ from irtlib.ability import (
   expected_a_posteriori,
   maximum_a_posteriori,
   maximum_likelihood,
+  number_correct_eap,
   weighted_likelihood,
 )
 from irtlib.calibration import Calibration, ConvergenceWarning, Likelihood, default_grid
+from irtlib.classical import item_rest_correlation, proportion_correct
 from irtlib.comparison import aic, bic, g2, likelihood_ratio
 from irtlib.fit import (
   _collapse,  # noqa: PLC2701 - mirt's collapsing is compared on its own recorded tables
   _mean_squares,  # noqa: PLC2701 - mirt's guards are compared at the abilities it was given
   mean_squares,
+  person_mean_squares,
   s_x2,
 )
 from irtlib.mml import Acceleration, MMLCalibrator, Priors, marginal_log_likelihood
@@ -72,9 +78,11 @@ _STANDARDIZED_ATOL = 1e-3
 
 _MML_EM = load("mml_em")
 _ITEM_FIT = load("item_fit")
+_PERSON_FIT = load("person_fit")
 _MML_PRIORS = load("mml_priors")
 _COMPARISON = load("comparison")
 _RESPONSE_FUNCTIONS = load("response_functions")
+_CLASSICAL = load("classical")
 
 # The calibrator that fits each model of the fixture: mirt's 2PL, its 2PL with the slopes constrained equal, and its
 # "1PL", whose slopes are fixed at 1.
@@ -177,23 +185,50 @@ def test_mml_standard_errors(case: dict[str, Any]) -> None:
   assert np.all(np.isnan(standard_errors[:, 2:]))
 
 
+@pytest.mark.parametrize(
+  "case", [case for case in _MML_EM["cases"] if "slope_intercept_covariance" in case], ids=operator.itemgetter("id")
+)
+def test_mml_covariances(case: dict[str, Any]) -> None:
+  """MMLCalibrator's covariance of each item's a and b is mirt's covariance of its slope and intercept, taken to a and b
+  by the delta method.
+
+  mirt's covariance matrix holds a slope constrained equal across items once, and each item's covariance of its slope
+  and intercept is then the shared slope's, as in irtlib's matrix of each item. Fails if an item's matrix leaves out
+  the shared slope's covariance with its intercept, or the covariance of a and b has the wrong sign.
+  """
+  calibrator = MMLCalibrator(**_MML_MODELS[case["model"]], tolerance=_MML_EM["settings"]["tol"])
+  covariances = calibrator.calibrate(responses(_MML_EM["data"][case["data"]])).covariances
+  slope, intercept = np.array(case["slope"]), np.array(case["intercept"])
+  slope_variance, intercept_variance = np.array(case["slope_se"]) ** 2, np.array(case["intercept_se"]) ** 2
+  covariance = np.array(case["slope_intercept_covariance"])
+  # b = -intercept / slope, whose derivatives in the slope and the intercept are intercept / slope^2 and -1 / slope
+  slope_derivative, intercept_derivative = intercept / slope**2, -1 / slope
+  expected = np.empty((slope.size, 2, 2))
+  expected[:, 0, 0] = slope_variance
+  expected[:, 0, 1] = expected[:, 1, 0] = slope_derivative * slope_variance + intercept_derivative * covariance
+  expected[:, 1, 1] = (
+    slope_derivative**2 * slope_variance
+    + 2 * slope_derivative * intercept_derivative * covariance
+    + intercept_derivative**2 * intercept_variance
+  )
+  assert covariances is not None
+  # a variance is a standard error squared, so it agrees within twice the standard errors' relative tolerance
+  np.testing.assert_allclose(covariances[:, :2, :2], expected, rtol=2 * _STANDARD_ERROR_RTOL)
+
+
 # The number of parameters mirt counts for each item of each model: a slope constrained equal across items counts for
 # each item, a fixed one not at all.
 _ITEM_PARAMETERS = {"2pl": 2, "equal_slopes": 2, "fixed_slopes": 1}
 
 
-@pytest.mark.parametrize("case", _ITEM_FIT["cases"], ids=operator.itemgetter("id"))
-def test_s_x2_at_mirts_estimates(case: dict[str, Any]) -> None:
-  """S-X², its degrees of freedom after collapsing and its p-value match mirt's at mirt's own estimates.
-
-  Fails if the summed-score recursion, the expected proportions, the collapsing or the degrees of freedom differ.
-  """
+def _calibration_at_mirts_estimates(case: dict[str, Any]) -> Calibration:
+  """Return a marginal calibration on irtlib's default grid whose estimates are an item-fit case's mirt estimates."""
   slope, intercept = np.array(case["slope"]), np.array(case["intercept"])
   estimates = _two_pl_items(slope, intercept)
-  calibration = Calibration(
+  return Calibration(
     estimates=estimates,
     items=ItemBank(estimates),
-    standard_errors=None,
+    covariances=None,
     log_likelihood=0.0,
     likelihood=Likelihood.MARGINAL,
     n_parameters=0,
@@ -204,10 +239,34 @@ def test_s_x2_at_mirts_estimates(case: dict[str, Any]) -> None:
     grid=default_grid(),
     abilities=None,
   )
-  fit = s_x2(calibration, responses(_ITEM_FIT["data"][case["data"]]))
+
+
+@pytest.mark.parametrize("case", _ITEM_FIT["cases"], ids=operator.itemgetter("id"))
+def test_s_x2_at_mirts_estimates(case: dict[str, Any]) -> None:
+  """S-X², its degrees of freedom after collapsing and its p-value match mirt's at mirt's own estimates.
+
+  Fails if the summed-score recursion, the expected proportions, the collapsing or the degrees of freedom differ.
+  """
+  fit = s_x2(_calibration_at_mirts_estimates(case), responses(_ITEM_FIT["data"][case["data"]]))
   np.testing.assert_array_equal(fit.df, case["df"])
   np.testing.assert_allclose(fit.statistic, case["s_x2"], rtol=_CLOSED_FORM_RTOL)
   np.testing.assert_allclose(fit.p_value, case["p_value"], rtol=_CLOSED_FORM_RTOL, atol=1e-14)
+
+
+@pytest.mark.parametrize("case", _ITEM_FIT["cases"], ids=operator.itemgetter("id"))
+def test_s_x2_table_at_mirts_estimates(case: dict[str, Any]) -> None:
+  """S-X²'s table before collapsing matches mirt's ``return.tables``, the table its ``S_X2.plot`` draws.
+
+  The group sizes, the observed proportions from mirt's correct responses, and the expected number correct, the group
+  size times the expected proportion, at every number correct from 1 to M - 1. Fails if the table were collapsed, or
+  an expected proportion differed in a score group that the statistic merges with another.
+  """
+  fit = s_x2(_calibration_at_mirts_estimates(case), responses(_ITEM_FIT["data"][case["data"]]))
+  sizes, correct = np.array(case["table_sizes"]), np.array(case["table_correct"])
+  np.testing.assert_array_equal(fit.group_sizes, sizes)
+  observed = np.divide(correct, sizes, out=np.full(correct.shape, np.nan), where=sizes > 0)
+  np.testing.assert_array_equal(fit.observed, observed)
+  np.testing.assert_allclose(fit.expected * fit.group_sizes, case["table_expected"], rtol=_CLOSED_FORM_RTOL)
 
 
 @pytest.mark.parametrize("case", _ITEM_FIT["cases"], ids=operator.itemgetter("id"))
@@ -278,7 +337,7 @@ def test_mean_squares_at_mirts_estimates(case: dict[str, Any]) -> None:
   calibration = Calibration(
     estimates=estimates,
     items=ItemBank(estimates),
-    standard_errors=None,
+    covariances=None,
     log_likelihood=0.0,
     likelihood=Likelihood.MARGINAL,
     n_parameters=0,
@@ -319,6 +378,43 @@ def test_mean_square_guards() -> None:
   log_p, log_q = irt.log_response_probabilities(np.array(case["theta"], dtype=float), np.array(case["items"]))
   fit = _mean_squares(np.array(case["responses"], dtype=float), np.exp(log_p), np.exp(log_q))
   for name, mirt_name in _MEAN_SQUARES.items():
+    np.testing.assert_allclose(getattr(fit, name), case[mirt_name], rtol=_CLOSED_FORM_RTOL, err_msg=name)
+
+
+# The examinees of the person-fit fixture whose abilities were drawn from N(0, 1); the last four answer against
+# abilities 7 logits or more from most items.
+_DRAWN = slice(0, -4)
+
+
+def test_person_fit_fixture_infit_is_wright_and_masters() -> None:
+  """mirt's infit of each drawn examinee is the sum of squared residuals over the sum of variances, written out.
+
+  The probabilities are those of the 4PL at the fixture's items and abilities (Wright & Masters, 1982, p. 108,
+  Equation 5.7.6), none of them close enough to 0 or 1 for mirt's floor on a variance. Fails if the fixture's items
+  were set up in mirt with their difficulties, guessing or upper asymptotes misread.
+  """
+  case = _PERSON_FIT["cases"][0]
+  slope, difficulty, guessing, upper = np.array(_PERSON_FIT["items"]).T
+  theta = np.array(case["theta"])[_DRAWN, np.newaxis]
+  p = guessing + (upper - guessing) * expit(slope * (theta - difficulty))
+  matrix = responses(case["data"])[_DRAWN]
+  infit = np.sum((matrix - p) ** 2, axis=1) / np.sum(p * (1 - p), axis=1)
+  np.testing.assert_allclose(case["infit"][_DRAWN], infit, rtol=_CLOSED_FORM_RTOL)
+
+
+@pytest.mark.parametrize("case", _PERSON_FIT["cases"], ids=operator.itemgetter("id"))
+def test_person_mean_squares(case: dict[str, Any]) -> None:
+  """Each examinee's mean squares and their standardized values match mirt's personfit at the same abilities.
+
+  2PL, 3PL and 4PL items of fixed parameters, and four examinees whose variances fall under mirt's floor and whose
+  outfit's standard deviation exceeds its cap. With missing responses, the sums run over the answered items; mirt then
+  divides the first term of the outfit's variance by the square of the number of all items where irtlib takes that of
+  the answered items (R/personfit.R:204), so the standardized outfit is compared on complete responses only. Fails if
+  the examinee's sums run over the wrong axis or count a missing response, or a guard is dropped.
+  """
+  fit = person_mean_squares(responses(case["data"]), np.array(_PERSON_FIT["items"]), np.array(case["theta"]))
+  compared = _MEAN_SQUARES if case["id"] == "complete" else {"outfit": "outfit", "infit": "infit", "infit_t": "z_infit"}
+  for name, mirt_name in compared.items():
     np.testing.assert_allclose(getattr(fit, name), case[mirt_name], rtol=_CLOSED_FORM_RTOL, err_msg=name)
 
 
@@ -728,3 +824,66 @@ def test_ability_standard_errors(case: dict[str, Any]) -> None:
   estimates = _ability_estimates(case)
   rtol = _CLOSED_FORM_RTOL if case["method"] == "EAP" else _STANDARD_ERROR_RTOL
   np.testing.assert_allclose(estimates.standard_errors, _floats(case["se"]), rtol=rtol)
+
+
+@pytest.mark.parametrize("case", _ABILITY["number_correct"], ids=operator.itemgetter("id"))
+def test_number_correct_fixture_pools_the_patterns_of_each_number(case: dict[str, Any]) -> None:
+  """mirt's EAP of each number correct is the posterior given the number, its patterns written out on irtlib's grid.
+
+  The posterior weighs 121 nodes on [-6, 6] by the standard normal density and the summed 4PL likelihoods of the
+  patterns with each number correct; the expected counts are its normalizer times the rows of the model's data. A
+  fixture recorded on another grid or prior, or with its numbers correct out of order, fails.
+  """
+  items = np.array(_ABILITY["banks"][case["bank"]])
+  nodes = np.linspace(-6.0, 6.0, 121)
+  a, b, c, d = items.T
+  p = c + (d - c) / (1.0 + np.exp(-a * (nodes[:, np.newaxis] - b)))  # nodes x items
+  masses = np.exp(-(nodes**2) / 2) / np.sum(np.exp(-(nodes**2) / 2))
+  joint = np.zeros((items.shape[0] + 1, nodes.size))  # numbers correct x nodes
+  for pattern in itertools.product((0, 1), repeat=items.shape[0]):
+    answers = np.array(pattern)
+    joint[answers.sum()] += np.prod(np.where(answers == 1, p, 1 - p), axis=1) * masses
+  probability = joint.sum(axis=1)
+  mean = joint @ nodes / probability
+  sd = np.sqrt(np.sum(joint * (nodes - mean[:, np.newaxis]) ** 2, axis=1) / probability)
+  np.testing.assert_allclose(_floats(case["theta"]), mean, rtol=_CLOSED_FORM_RTOL)
+  np.testing.assert_allclose(_floats(case["se"]), sd, rtol=_CLOSED_FORM_RTOL)
+  np.testing.assert_allclose(_floats(case["expected"]), case["n_examinees"] * probability, rtol=_CLOSED_FORM_RTOL)
+
+
+@pytest.mark.parametrize("case", _ABILITY["number_correct"], ids=operator.itemgetter("id"))
+def test_number_correct_eap(case: dict[str, Any]) -> None:
+  """irtlib's EAP of each number correct, its standard error and the number's probability match mirt's EAPsum table.
+
+  mirt reports the probability as the expected number of examinees, times the rows of the model's data. The sums run
+  on the same grid, so they are compared as closed forms.
+  """
+  estimates = number_correct_eap(np.array(_ABILITY["banks"][case["bank"]]))
+  np.testing.assert_allclose(estimates.theta, _floats(case["theta"]), rtol=_CLOSED_FORM_RTOL)
+  np.testing.assert_allclose(estimates.standard_errors, _floats(case["se"]), rtol=_CLOSED_FORM_RTOL)
+  np.testing.assert_allclose(
+    estimates.probability * case["n_examinees"], _floats(case["expected"]), rtol=_CLOSED_FORM_RTOL
+  )
+
+
+@pytest.mark.parametrize("name", ["lsat6", "lsat7", "simulated"])
+def test_classical_fixture_data_are_the_calibration_fixtures(name: str) -> None:
+  """The classical statistics' data sets are those of the MML fixture, whose log-likelihoods are checked above.
+
+  Fails if the fixture's responses were drawn from another seed or with another share missing.
+  """
+  for key in ("patterns", "counts"):
+    assert _CLASSICAL["data"][name][key] == _MML_EM["data"][name][key], key
+
+
+@pytest.mark.parametrize("case", _CLASSICAL["cases"], ids=operator.itemgetter("data"))
+def test_classical_item_statistics(case: dict[str, Any]) -> None:
+  """Each item's proportion correct and item-rest correlation match mirt's itemstats, missing responses included.
+
+  On the simulated data, 10% of whose responses are missing, each item's statistics run over the examinees who
+  answered it, and the rest score over the other items each answered. Fails if a missing response counts as
+  incorrect, the rest score keeps the item, or the correlation runs over every examinee.
+  """
+  matrix = responses(_CLASSICAL["data"][case["data"]])
+  np.testing.assert_allclose(proportion_correct(matrix), case["proportion_correct"], rtol=_CLOSED_FORM_RTOL)
+  np.testing.assert_allclose(item_rest_correlation(matrix), case["item_rest_correlation"], rtol=_CLOSED_FORM_RTOL)

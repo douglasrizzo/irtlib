@@ -24,7 +24,8 @@ Rasch model and the 2PL. {doc}`methods/fit/index` and
 
 Researchers estimate each examinee's ability, with its standard error, from responses to items of
 known parameters: by {doc}`methods/ability/ml`, {doc}`methods/ability/map`,
-{doc}`methods/ability/eap` or {doc}`methods/ability/wle`.
+{doc}`methods/ability/eap` or {doc}`methods/ability/wle`; or by the number correct, with
+{doc}`methods/ability/number-correct-eap`.
 
 ## Build on irtlib
 

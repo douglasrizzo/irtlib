@@ -153,8 +153,9 @@ correction.
 
 **The estimates.** The estimates are the posterior means of $a$, $b$ and $c$ over the draws kept of
 every chain, and the standard errors their posterior standard deviations
-{cite:p}`Kim2007{p. 46}`; the result keeps those draws, and not the abilities'
-({doc}`ADR-0011 </adr/0011-mcmc-result>`). The log-likelihood reported is the marginal one at the
+{cite:p}`Kim2007{p. 46}`, the square roots of the variances of each item's posterior covariance over
+the same draws; the result keeps those draws, and not the abilities'
+({doc}`ADR-0012 </adr/0012-mcmc-result>`). The log-likelihood reported is the marginal one at the
 estimates, over the grid of {doc}`mml`, so that {doc}`/methods/fit/index` and
 {doc}`/methods/comparison` take the calibration. A posterior mode can be estimated "from a kernel density estimate or normal
 approximation" of the draws {cite:p}`Patz1999a{p. 156}`, and the normal approximation's mode is the
@@ -238,7 +239,7 @@ slowly: its draws had significant autocorrelations up to lag 350, where the 2PL'
    fall below `max_scale_reduction` says so in its result and warns with a
    {class}`~irtlib.calibration.ConvergenceWarning`.
 3. The result keeps every chain's draws of every item after the burn-in, of which the estimates and
-   standard errors are the means and standard deviations; the burn-in is not kept.
+   covariances are the means and covariances; the burn-in is not kept.
 4. Responses may be missing, and an examinee who answered no item changes no item's posterior.
 5. A model drawn without a prior on one of its parameters is refused.
 
