@@ -53,7 +53,7 @@ def item_curve(  # noqa: PLR0913 - items and item, the curve, its abilities and 
   Both curves of an item go on two axes that share the ability axis, one call each, as the first example shows.
 
   .. plot::
-      :filename-prefix: item_curve
+      :filename-prefix: item_curve-both
       :caption: One item's characteristic curve above and its information curve below. The dot marks the peak.
 
       import matplotlib.pyplot as plt
