@@ -90,15 +90,27 @@ calibration
 
 calibrator
 : An object that calibrates items by one method: {class}`~irtlib.mml.MMLCalibrator`,
-  {class}`~irtlib.cml.CMLCalibrator` or {class}`~irtlib.jml.JMLCalibrator`. Its `calibrate` method
-  returns a {class}`~irtlib.calibration.Calibration`.
+  {class}`~irtlib.mcmc.MCMCCalibrator`, {class}`~irtlib.cml.CMLCalibrator` or
+  {class}`~irtlib.jml.JMLCalibrator`. Its `calibrate` method returns a
+  {class}`~irtlib.calibration.Calibration`.
 
 marginal, conditional and joint likelihood
-: The likelihoods the three calibration methods maximize: with the abilities integrated out over a
+: The likelihoods the maximum likelihood methods maximize: with the abilities integrated out over a
   population distribution (marginal), given each examinee's number correct (conditional), or given
   every examinee's ability, estimated with the items (joint). The methods are *marginal maximum
   likelihood* (MML), *conditional maximum likelihood* (CML) and *joint maximum likelihood* (JML).
   In the API: {class}`~irtlib.calibration.Likelihood`.
+
+Markov chain Monte Carlo
+: Calibration by drawing the abilities and the item parameters, in turn, from their posterior given
+  the responses (MCMC). A *chain* is one sequence of such *draws*, from its own starting values; its
+  first iterations, the *burn-in*, are discarded. In the API: {class}`~irtlib.mcmc.MCMCCalibrator`,
+  whose result keeps the `draws` of every chain.
+
+potential scale reduction
+: The factor by which the spread of a parameter's draws could still shrink if the chains ran on:
+  near 1 once the chains agree. Also called *R-hat* or the *Gelman-Rubin statistic*. In the API:
+  {func}`~irtlib.mcmc.potential_scale_reduction`.
 
 quadrature grid
 : The abilities that calibration and ability estimation integrate over, the *nodes* $X_q$,
@@ -113,11 +125,13 @@ ability prior
 
 item priors
 : Priors on the item parameters, under which the calibrated parameters are *Bayes modal* estimates:
-  they maximize the likelihood times the priors. In the API: {class}`~irtlib.mml.Priors`.
+  they maximize the likelihood times the priors. Markov chain Monte Carlo draws from the posterior
+  they give. In the API: {class}`~irtlib.mml.Priors`.
 
 cycle
-: One round of a calibration's algorithm, such as an EM cycle. In the API: the `cycles` of a
-  {class}`~irtlib.calibration.Calibration`; `converged` says whether its stopping rule was met.
+: One round of a calibration's algorithm, such as an EM cycle or an iteration of a chain. In the
+  API: the `cycles` of a {class}`~irtlib.calibration.Calibration`; `converged` says whether its
+  stopping rule was met, or its chains agree.
 
 ## Ability Estimation
 
@@ -131,7 +145,9 @@ estimator
 
 posterior
 : An examinee's distribution of ability given its responses: proportional to the prior times the
-  likelihood. In the API: {func}`~irtlib.quadrature.posterior`, over the nodes of a grid.
+  likelihood. In the API: {func}`~irtlib.quadrature.posterior`, over the nodes of a grid. The
+  posterior of the item parameters, which Markov chain Monte Carlo draws from, is their distribution
+  given the responses in the same way.
 
 ## Checking a Calibration
 
@@ -164,6 +180,7 @@ model comparison
 | $X_q$ | node $q$ of the quadrature grid | `QuadratureGrid.nodes` |
 | $A_q$ | prior mass at node $X_q$ | {func}`~irtlib.quadrature.prior_masses` |
 | $Q$ | number of nodes | |
+| $\sqrt{\hat R}$ | potential scale reduction | {func}`~irtlib.mcmc.potential_scale_reduction` |
 
 $Q$ alone is the number of nodes, and $Q_i(\theta)$, with its subscript, the probability of an
 incorrect response. $I$ always denotes information, never a set of items.

@@ -11,9 +11,8 @@ likelihood (MML) integrates the abilities out over a population distribution and
 likelihood of the item parameters alone; Bock and Aitkin's EM algorithm makes it feasible for any
 number of items, with one small problem per item in each cycle {cite:p}`Bock1981{pp. 444, 447}`.
 
-It is irtlib's method for every model from the 1PL to the 4PL, and its only calibration method that
-takes a response matrix with missing responses
-({doc}`ADR-0006 </adr/0006-calibrator-contract>`). Its estimates assume a normal population of
+It is irtlib's method for every model from the 1PL to the 4PL, and takes a response matrix with
+missing responses ({doc}`ADR-0006 </adr/0006-calibrator-contract>`), as {doc}`mcmc` does. Its estimates assume a normal population of
 abilities, where {doc}`cml` assumes nothing about it, and its likelihood is the one that
 {doc}`/methods/fit/index` and {doc}`/methods/comparison` take. For the 3PL and 4PL, priors on the
 item parameters keep the estimates stable.

@@ -235,6 +235,7 @@ containers = ["irtlib"]
 exhaustive = true  # every new top-level module must be placed in a layer
 layers = [
   "comparison | fit",  # "|": siblings that never import each other
+  "mcmc",  # Markov chain Monte Carlo takes marginal maximum likelihood's priors and marginal log-likelihood
   "cml | jml | mml",
   "_m_step | calibration",
   "ability",

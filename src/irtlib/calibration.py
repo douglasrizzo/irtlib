@@ -24,17 +24,17 @@ _GRID_NODES = 61
 
 
 class ConvergenceWarning(RuntimeWarning):
-  """A calibration ran out of cycles before its stopping rule was met."""
+  """A calibration ran out of cycles before its stopping rule was met, or its chains did not agree."""
 
 
 class Likelihood(StrEnum):
   """The likelihood a calibration maximizes, whose logarithm at the estimates it reports.
 
   ``MARGINAL`` is the likelihood of the item parameters with abilities integrated out over a grid, which marginal
-  maximum likelihood maximizes; ``CONDITIONAL`` the likelihood of the responses given each examinee's number
-  correct, which conditional maximum likelihood maximizes; ``JOINT`` the likelihood of the responses given every
-  examinee's ability, which joint maximum likelihood maximizes over the abilities and the item parameters together. A
-  member equals its name in lower case.
+  maximum likelihood maximizes, and in whose posterior Markov chain Monte Carlo draws the items; ``CONDITIONAL`` the
+  likelihood of the responses given each examinee's number correct, which conditional maximum likelihood maximizes;
+  ``JOINT`` the likelihood of the responses given every examinee's ability, which joint maximum likelihood maximizes
+  over the abilities and the item parameters together. A member equals its name in lower case.
 
   Examples
   --------
@@ -76,14 +76,15 @@ class Calibration:
   item_parameters : numpy.ndarray
       The number of parameters estimated for each item, a parameter shared by every item counted for each.
   cycles : int
-      The cycles of its algorithm the calibration ran, such as EM cycles, Newton-Raphson iterations, or the item and
-      ability steps of joint maximum likelihood.
+      The cycles of its algorithm the calibration ran, such as EM cycles, Newton-Raphson iterations, the item and
+      ability steps of joint maximum likelihood, or the iterations of each chain of Markov chain Monte Carlo.
   converged : bool
       Whether the stopping rule was met; if not, the calibration ran out of cycles or could not go on, and warned with
-      :py:class:`ConvergenceWarning`.
+      :py:class:`ConvergenceWarning`. For Markov chain Monte Carlo, whether its chains agree.
   change : float
       The stopping rule's final value: the largest change of an estimated item parameter in the last cycle; for
-      Newton-Raphson, in the cycle's full step, before any halving.
+      Newton-Raphson, in the cycle's full step, before any halving; for Markov chain Monte Carlo, the largest potential
+      scale reduction.
   grid : irtlib.quadrature.QuadratureGrid or None
       The nodes abilities were integrated over, which item fit uses too: set when the likelihood is marginal, and None
       otherwise, since no other likelihood integrates over abilities.

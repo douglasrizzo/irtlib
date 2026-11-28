@@ -7,7 +7,8 @@ implementations, and its API.
 
 - {doc}`models/index`: the item response functions and the quantities derived from them, and the
   quadrature grid and ability priors that every method builds on.
-- {doc}`calibration/index`: marginal, conditional and joint maximum likelihood.
+- {doc}`calibration/index`: marginal, conditional and joint maximum likelihood, and Markov chain
+  Monte Carlo.
 - {doc}`ability/index`: maximum likelihood, maximum a posteriori, expected a posteriori and
   weighted likelihood.
 - {doc}`fit/index`: S-X² and the mean squares.

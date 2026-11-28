@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted 2026-11-27
+Accepted 2026-11-27; revised 2026-11-28
 
 ## Context
 
@@ -24,14 +24,16 @@ estimate; mirt's manual advises removing such items or using priors (p. 132).
 ## Decision
 
 - **Scale.**
-  - Marginal maximum likelihood: ability normal with mean 0 and variance 1, mirt's default
-    (manual pp. 122, 131).
+  - Marginal maximum likelihood and Markov chain Monte Carlo: ability normal with mean 0 and
+    variance 1, mirt's default (manual pp. 122, 131).
   - The 1PL: a common slope estimated with that normal ability distribution.
   - Conditional maximum likelihood: difficulties summing to zero.
   - Joint maximum likelihood: LOGIST's for the 2PL, BICAL's for the Rasch model (`irtlib.jml`).
 - **Priors.** mirt's densities on mirt's parameters: lognormal on the slope, normal on the
   intercept, and normal on the logits of $c$ and $d$. A prior is given per parameter and applies to
-  every item. There is no default prior; the 3PL's documentation recommends one.
+  every item. There is no default prior; the 3PL's documentation recommends one. Markov chain
+  Monte Carlo needs one on every parameter it draws (Kim & Bolt, 2007, p. 40), and refuses a model
+  without it.
 - **Fixed parameters.** A parameter can be fixed at one value for every item. Slopes fixed at 1 with
   the normal ability distribution give mirt's `"1PL"` (manual pp. 123, 133); $d$ fixed at 1 gives the
   3PL as a special case of the 4PL.

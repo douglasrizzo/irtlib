@@ -43,8 +43,9 @@ likelihood (source `R/04-PrepData.R:107`).
   mean squares.
 - **Layers,** lowest first: the item response functions and their derivatives; the quadrature grid,
   priors and posterior, and the item bank; ability estimation; calibration's checks, result and
-  M-step; the methods, with their own standard errors; then fit. Drawing responses is its own
-  module; import-linter enforces the order.
+  M-step; the methods, with their own standard errors; Markov chain Monte Carlo, which takes
+  marginal maximum likelihood's priors; then fit. Drawing responses is its own module;
+  import-linter enforces the order.
 
 ## Consequences
 
@@ -52,7 +53,7 @@ likelihood (source `R/04-PrepData.R:107`).
   checks and result.
 - A calibration's bank, in the bank format (ADR-0001), goes straight into catsim.
 - A calibration that stops short is never mistaken for a converged one.
-- Whether Markov chain Monte Carlo returns draws or summaries is its card's decision.
+- Markov chain Monte Carlo returns a subclass of the result, with its draws (ADR-0011).
 
 ## Alternatives Considered
 

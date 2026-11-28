@@ -17,11 +17,11 @@ adaptive tests on.
 irtlib is in its design phase. Marginal maximum likelihood calibration of the 1PL to 4PL, with
 priors, standard errors, item fit by S-X² and by the Rasch model's mean squares, and model
 comparison, is implemented and checked against the R package mirt; conditional maximum likelihood
-calibration of the Rasch model, and joint maximum likelihood calibration of the Rasch model and the
-2PL, against published values and closed forms. The response functions, the quadrature grid and
-priors, the item bank and ability estimation, taken from catsim, are implemented too, and irtlib
-runs on NumPy and SciPy alone. The other calibration methods come next. Nothing is published on
-PyPI.
+calibration of the Rasch model, joint maximum likelihood calibration of the Rasch model and the
+2PL, and Markov chain Monte Carlo calibration of the 1PL to 3PL, against published values, closed
+forms and brute force. The response functions, the quadrature grid and priors, the item bank and
+ability estimation, taken from catsim, are implemented too, and irtlib runs on NumPy and SciPy
+alone. Nothing is published on PyPI.
 
 ## Install from source
 

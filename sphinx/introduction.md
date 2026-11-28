@@ -62,7 +62,7 @@ documentation states.
 
 Calibration estimates the items' parameters, with their standard errors, from a response matrix.
 The examinees' abilities are unknown too, and the likelihood of the responses depends on them. The
-three methods irtlib implements differ in what they do with the abilities.
+four methods irtlib implements differ in what they do with the abilities.
 
 **Joint maximum likelihood** treats each examinee's ability as one more parameter and maximizes the
 likelihood of the responses over the abilities and the item parameters together, with no assumption
@@ -94,8 +94,17 @@ curves where the examinees are, so that the likelihood is "nearly flat along one
 {cite:p}`Mislevy1986{p. 189}`. Priors on the item parameters then make the estimates Bayes modal:
 they maximize the likelihood times the prior, and the EM algorithm carries over
 {cite:p}`Mislevy1986{p. 182}`. irtlib calibrates the 1PL to the 4PL this way, with or without
-priors, and it is the method that takes a response matrix with missing responses
-({mod}`irtlib.mml`).
+priors, and takes a response matrix with missing responses ({mod}`irtlib.mml`).
+
+**Markov chain Monte Carlo** draws the abilities and the item parameters, in turn, from their joint
+posterior given the responses, under priors on all of them {cite:p}`Patz1999a{p. 156}`;
+{cite:p}`Kim2007{p. 40}`. The draws of the items alone, the abilities left aside, behave
+asymptotically as marginal maximum likelihood's estimates do {cite:p}`Patz1999a{pp. 151-152}`, and
+their mean and standard deviation serve as the estimate and its standard error
+{cite:p}`Kim2007{p. 46}`. Several chains of draws run from dispersed starting values, and
+calibration checks that they agree {cite:p}`Gelman1992{p. 461}`. It costs far more than marginal
+maximum likelihood, and gives the whole posterior of each item rather than its mode. irtlib
+calibrates the 1PL to the 3PL this way, and also takes missing responses ({mod}`irtlib.mcmc`).
 
 ## Ability Estimation
 

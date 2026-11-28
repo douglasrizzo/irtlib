@@ -157,7 +157,7 @@ many situations in terms of the RMSE".
 
 ## Markov chain Monte Carlo, and MH-RM
 
-**Card:** [estimation/bayesian-mcmc.md](../estimation/bayesian-mcmc.md).
+**Implemented:** `irtlib.mcmc`, whose method page (`sphinx/methods/calibration/mcmc.md`) holds the design and its sources.
 
 Metropolis-within-Gibbs sampling fits the logistic models (Patz & Junker, 1999a, p. 159); its
 posterior means matched BILOG's estimates (Patz & Junker, 1999a, p. 163, Table 2; Kim & Bolt, 2007,
