@@ -1,11 +1,8 @@
 """Plots of fit: how the responses agree with the calibrated items, item by item and examinee by examinee."""
 
-import operator
-
 import numpy
 import numpy.typing as npt
 from matplotlib.axes import Axes
-from matplotlib.ticker import MaxNLocator
 from matplotlib.typing import ColorType
 from scipy.special import betaincinv, ndtri
 
@@ -18,10 +15,13 @@ from ..typing import BoolArray, FloatArray, IntArray
 from ._common import (
   HALF_WIDTH,
   POINTS,
+  Corner,
   abilities,
   as_bank,
   check_level,
   examinee_position,
+  integer,
+  integer_ticks,
   item_position,
   label_items,
   name_points,
@@ -48,11 +48,10 @@ def empirical_icc(  # noqa: PLR0913 - the items, the item, its responses and abi
 ) -> Axes:
   """Plot an item's characteristic curve with the proportion correct observed in groups of examinees by ability.
 
-  The examinees who answered the item are ranked by ability and split into groups whose sizes differ by at most one,
-  ten groups by default, as :cite:t:`Yen1981` (p. 246) groups them. Each group's dot is its proportion correct at the
-  median of its abilities, where :cite:t:`Yen1981` (p. 248) describes Bock evaluating the curve, with an exact
-  binomial (Clopper-Pearson) interval at ``level``. Dots off the curve, beyond their intervals, show misfit. The dots
-  take the curve's colour, so that several items compare on one axes.
+  The examinees who answered the item are ranked by ability and split into ten groups by default, of nearly equal
+  sizes, as :cite:t:`Yen1981` (p. 246) groups them; examinees of equal ability stay in one group, which can leave
+  fewer groups, or groups of less equal sizes. Each dot is a group's proportion correct at its median ability
+  (:cite:t:`Yen1981`, p. 248), with an exact binomial (Clopper-Pearson) interval at ``level``, in the curve's colour.
 
   .. plot::
       :filename-prefix: empirical_icc
@@ -86,7 +85,8 @@ def empirical_icc(  # noqa: PLR0913 - the items, the item, its responses and abi
       Each examinee's ability estimate, one per row of ``responses``, such as the ``theta`` of an
       :py:class:`~irtlib.ability.AbilityEstimates`; finite for every examinee who answered the item.
   groups : int, optional
-      The number of groups, at least 1 and at most the number of examinees who answered the item. Default is 10.
+      The number of groups, at least 1 and at most the number of examinees who answered the item; fewer when ties in
+      ability join groups. Default is 10.
   level : float, optional
       The confidence level of each group's interval, strictly between 0 and 1. Default is 0.95.
   ax : matplotlib.axes.Axes or None, optional
@@ -146,10 +146,10 @@ def sx2_item(  # noqa: PLR0913 - the items, the item and its fit, the statistic'
 ) -> Axes:
   """Plot an item's proportion correct at each number correct, observed and as S-X² expects it.
 
-  The examinees are grouped by their number correct, from 1 to M - 1 for M items, as S-X² groups them
-  (:cite:t:`Orlando2000`, p. 54), before any group is collapsed. A line joins the expected proportions, and dots of its
-  colour mark the observed ones; a number correct no examinee has leaves no dot. A box in the lower right corner gives
-  the item's name and its S-X² with its degrees of freedom and p-value, to three significant digits.
+  The score groups are those of S-X² (:cite:t:`Orlando2000`, p. 54), numbers correct 1 to M - 1 for M items, before
+  any is collapsed. A line joins the expected proportions and dots of its colour mark the observed ones, none where no
+  examinee has that number correct. A box in the lower right gives the item's name, S-X², its degrees of freedom and
+  its p-value, to three significant digits.
 
   .. plot::
       :filename-prefix: sx2_item
@@ -211,7 +211,7 @@ def sx2_item(  # noqa: PLR0913 - the items, the item and its fit, the statistic'
 
   (line,) = ax.plot(scores, fit.expected[item], label=label)
   ax.plot(scores, fit.observed[item], "o", color=line.get_color(), label=f"{label}, observed")
-  ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+  integer_ticks(ax.xaxis)
   ax.set_xlabel("Number correct")
   ax.set_ylabel("Proportion correct")
   if statistic:
@@ -224,7 +224,7 @@ def sx2_item(  # noqa: PLR0913 - the items, the item and its fit, the statistic'
       else "$S$-$X^2$ has no degrees of freedom"
     )
     # the proportions rise with the number correct, which leaves the lower right corner clear
-    text_box(ax, f"{name}\n{value}", lower_right=True)
+    text_box(ax, f"{name}\n{value}", Corner.LOWER_RIGHT)
   return ax
 
 
@@ -243,7 +243,8 @@ def pathway_map(
 
   .. plot::
       :filename-prefix: pathway_map
-      :caption: A 1PL calibration of 20 items, of which item_03 was simulated flatter and item_12 steeper.
+      :caption: A 1PL calibration of 20 items, item_03 simulated flatter and item_12 steeper than the rest. In this
+          sample most infits fall below 0, as they do when the abilities come from the same responses.
 
       import matplotlib.pyplot as plt
       import numpy
@@ -255,7 +256,7 @@ def pathway_map(
 
       items = ItemBank.generate(20, "1PL", rng=2).items.copy()
       items[[3, 12], 0] = [0.4, 2.5]
-      responses = draw_responses(numpy.random.default_rng(1).normal(size=300), items, rng=3)
+      responses = draw_responses(numpy.random.default_rng(8).normal(size=200), items, rng=108)
       calibration = MMLCalibrator("1PL").calibrate(responses)
       pathway_map(calibration.estimates, mean_squares(calibration, responses))
       plt.show()
@@ -358,8 +359,8 @@ def person_fit_map(
   TypeError
       If ``theta`` holds anything but numbers, before any figure is created.
   ValueError
-      If ``theta`` and ``fit`` do not hold one value per examinee each, for the same examinees, before any figure is
-      created.
+      If ``fit`` does not hold a one-dimensional array of standardized infits, or ``theta`` does not hold one ability
+      per entry of ``fit``, before any figure is created.
   """
   infit_t = numpy.asarray(fit.infit_t, dtype=float)
   if infit_t.ndim != 1:
@@ -385,11 +386,10 @@ def invariance(
 ) -> Axes:
   """Plot each item's difficulty from one calibration against its difficulty from another, with a confidence band.
 
-  Each calibration's difficulties are centred on 0 over the items both estimate, and drawn against the identity line,
-  with the confidence band at ``level`` that :cite:t:`Wright1982` (pp. 114-116, Figure 5.9) build from the standard
-  error of each item's difference: an item outside it differs between the calibrations by more than its standard
-  errors allow, and is named. The band takes the items' colour. An item without a difficulty and a standard error in
-  both calibrations is left out.
+  Each calibration's difficulties are centred on 0 over the items both estimate and drawn against the identity line,
+  with the confidence band at ``level`` of :cite:t:`Wright1982` (pp. 114-116, Figure 5.9), built from the standard
+  error of each item's difference, in the items' colour. The items outside the band are named; an item without a
+  difficulty and a standard error in both calibrations is left out.
 
   .. plot::
       :filename-prefix: invariance
@@ -470,11 +470,10 @@ def person_profile(  # noqa: PLR0913 - the items, the responses, the abilities a
 ) -> Axes:
   """Plot one examinee's standardized residual on each item, the items in order of difficulty.
 
-  A residual is the response less its probability at the examinee's ability, over its standard deviation: positive
-  for a correct response, negative for an incorrect one. The items run from the easiest to the hardest, as
-  :cite:t:`Wright1979` (pp. 166, 170) arrange them to read a response pattern, and a line joins the residuals, as in
-  their Figure 7.9.3 (p. 180). Dashed lines mark the band from -2 to 2, outside which :cite:t:`Wright1982` (p. 99)
-  call a response surprising, and a solid line 0. An item the examinee did not answer leaves a gap. With at most 30
+  A residual (:doc:`/methods/fit/mean-squares`) is positive for a correct response and negative for an incorrect one,
+  and infinite beyond the range of floats. The items run from the easiest to the hardest, as :cite:t:`Wright1979`
+  (pp. 166, 170) read a response pattern, joined as in their Figure 7.9.3 (p. 180), with dashed lines at -2 and 2,
+  beyond which :cite:t:`Wright1982` (p. 99) call a response surprising. A skipped item leaves a gap; with at most 30
   items, the ticks name them.
 
   .. plot::
@@ -561,15 +560,7 @@ def _check_finite(theta: FloatArray, needed: BoolArray, who: str) -> None:
 
 def _group_count(groups: object, n_answered: int) -> int:
   """Return the number of groups as an int, after checking that it is an integer from 1 to the examinees answering."""
-  # bool is an int to operator.index, but a flag passed by mistake is not a count.
-  if isinstance(groups, (bool, numpy.bool_)):
-    msg = f"groups is {groups!r}; the number of groups must be an integer, not a bool"
-    raise TypeError(msg)
-  try:
-    count = operator.index(groups)  # ty: ignore[invalid-argument-type]
-  except TypeError:
-    msg = f"groups is {groups!r}; the number of groups must be an integer"
-    raise TypeError(msg) from None
+  count = integer("groups", groups, "numbers of groups")
   if not 1 <= count <= n_answered:
     msg = f"groups is {count}; it must be between 1 and the {n_answered} examinees who answered the item"
     raise ValueError(msg)
@@ -588,13 +579,26 @@ def _observed(
   ability: FloatArray, correct: FloatArray, groups: int, level: float
 ) -> tuple[FloatArray, FloatArray, FloatArray]:
   """Return each ability group's median ability, proportion correct, and interval's reach below and above it."""
-  cells = numpy.array_split(numpy.argsort(ability, kind="stable"), groups)
+  cells = _groups(ability, groups)
   sizes = numpy.array([cell.size for cell in cells])
   counts = numpy.array([correct[cell].sum() for cell in cells])
   proportions = counts / sizes
   lower, upper = _exact_interval(counts, sizes, level)
   medians = numpy.array([numpy.median(ability[cell]) for cell in cells])
   return medians, proportions, numpy.stack([proportions - lower, upper - proportions])
+
+
+def _groups(ability: FloatArray, groups: int) -> list[IntArray]:
+  """Return the examinees of each group by ability: equal sizes, each cut moved past the examinees tied at it."""
+  order = numpy.argsort(ability, kind="stable")
+  ranked = ability[order]
+  # the cuts of numpy.array_split, which give groups whose sizes differ by at most one
+  size, extra = divmod(ranked.size, groups)
+  steps = numpy.arange(1, groups)
+  cuts = steps * size + numpy.minimum(steps, extra)
+  # an examinee tied with the last one before a cut joins that group, whatever the order of the rows
+  cuts = numpy.unique(numpy.searchsorted(ranked, ranked[cuts - 1], side="right"))
+  return numpy.split(order, cuts[cuts < ranked.size])
 
 
 def _exact_interval(counts: IntArray | FloatArray, sizes: IntArray, level: float) -> tuple[FloatArray, FloatArray]:
@@ -636,7 +640,9 @@ def _standardized_residuals(row: FloatArray, theta: float, items: FloatArray) ->
   # (u - P) / sqrt(P Q) is sqrt(Q / P) for a correct response and -sqrt(P / Q) for an incorrect one, which the
   # log-probabilities give without rounding P or Q to 0 far from the difficulty
   sign = 2 * row - 1
-  return sign * numpy.exp(sign * (log_q - log_p) / 2)
+  # a residual beyond the largest float, past some 1,420 units of a (theta - b) from the difficulty, is infinite
+  with numpy.errstate(over="ignore"):
+    return sign * numpy.exp(sign * (log_q - log_p) / 2)
 
 
 def _draw_fit_map(ax: Axes, x: FloatArray, fit_t: FloatArray, label: str | None) -> None:

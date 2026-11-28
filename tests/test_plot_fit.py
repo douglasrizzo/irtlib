@@ -123,6 +123,33 @@ def test_empirical_icc_splits_the_examinees_into_groups_of_equal_size(
   np.testing.assert_allclose(_x(curve)[[0, -1]], [B - 4, max(B + 4, medians[-1])])
 
 
+@pytest.mark.parametrize(
+  ("theta", "correct", "medians", "proportions"),
+  [
+    ([-1.0] * 4 + [0.0] * 6 + [1.0] * 2, [0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1], [-1.0, 0.0, 1.0], [0.25, 4 / 6, 1.0]),
+    ([0.5] * 6, [1, 1, 0, 0, 0, 0], [0.5], [1 / 3]),
+  ],
+  ids=["cut-inside-a-tie", "every-ability-equal"],
+)
+def test_empirical_icc_keeps_examinees_of_equal_ability_in_one_group(
+  theta: list[float], correct: list[int], medians: list[float], proportions: list[float]
+) -> None:
+  """A cut that falls inside a run of equal abilities moves to its end, so that tied examinees share one group.
+
+  Twelve examinees in three groups would be cut after the 4th and the 8th; the 8th sits among six tied at 0, so that
+  cut moves past the 10th, giving groups of 4, 6 and 2. Six examinees of one ability make one group. The tied
+  examinees' rows list the correct responses first, as in a file sorted by pattern. Fails if a tie is split by row
+  order, which here would draw dots at proportions 1 and 0.5 for examinees of one ability.
+  """
+  responses = np.column_stack([np.ones(len(theta)), correct])
+
+  ax = empirical_icc(ITEMS, 1, responses, np.array(theta), groups=3)
+  x, y, _, _ = _errorbars(ax)
+
+  np.testing.assert_allclose(x, medians)
+  np.testing.assert_allclose(y, proportions)
+
+
 def test_empirical_icc_draws_the_items_curve_with_the_dots_in_its_colour() -> None:
   """The curve is the item's characteristic curve over b - 4 to b + 4, and the dots take its colour and its label.
 
@@ -160,8 +187,8 @@ def test_empirical_icc_needs_no_finite_ability_from_examinees_who_skipped_the_it
     ({"item": 2}, ValueError, r"item is 2; item positions must be between 0 and 1"),
     ({"groups": 0}, ValueError, r"groups is 0; it must be between 1 and the 8 examinees who answered the item"),
     ({"groups": 9}, ValueError, r"groups is 9; it must be between 1 and the 8 examinees who answered the item"),
-    ({"groups": 3.0}, TypeError, r"groups is 3.0; the number of groups must be an integer"),
-    ({"groups": True}, TypeError, r"groups is True; the number of groups must be an integer, not a bool"),
+    ({"groups": 3.0}, TypeError, r"groups is 3.0; numbers of groups must be integers"),
+    ({"groups": True}, TypeError, r"groups is True; numbers of groups must be integers, not bools"),
     ({"level": 1.0}, ValueError, r"level is 1.0; a confidence level must lie strictly between 0 and 1"),
     ({"level": np.nan}, ValueError, r"level is nan; a confidence level must lie strictly between 0 and 1"),
     ({"theta": THETA[:-1]}, ValueError, r"theta must hold one ability per examinee, 10, got 9"),
@@ -344,10 +371,10 @@ def _calibration(difficulty: list[float], standard_errors: list[float] | None) -
     items=None,
     covariances=None if standard_errors is None else covariances,
     log_likelihood=0.0,
+    log_likelihoods=np.zeros(1),
     likelihood=Likelihood.CONDITIONAL,
     n_parameters=n_items - 1,
     item_parameters=np.ones(n_items, dtype=int),
-    cycles=1,
     converged=True,
     change=0.0,
     grid=None,
@@ -458,6 +485,21 @@ def test_person_profile_draws_the_standardized_residuals_from_the_easiest_item()
   np.testing.assert_allclose(_x(residuals), np.arange(5))
   np.testing.assert_allclose(_y(residuals), [-math.exp(20), -2.0, math.sqrt(2 / 3), np.nan, 2.0])
   assert [tick.get_text() for tick in ax.get_xticklabels()] == ["far", "easy", "guessing", "skipped", "hard"]
+
+
+def test_person_profile_draws_a_residual_beyond_the_floats_as_infinite() -> None:
+  """An incorrect response 2,000 units above the difficulty has residual -e^1000, beyond the floats: it is -inf.
+
+  Fails if the overflow raises a RuntimeWarning, which the test suite turns into an error, or if the figure cannot be
+  drawn with an infinite residual on it.
+  """
+  items = np.array([[1.0, -2000.0, 0.0, 1.0], [1.0, 0.0, 0.0, 1.0]])
+
+  ax = person_profile(items, np.array([[0.0, 1.0]]), np.zeros(1), 0, label="examinee")
+  ax.figure.canvas.draw()
+  (residuals,) = [line for line in ax.get_lines() if line.get_label() == "examinee"]
+
+  np.testing.assert_allclose(_y(residuals), [-np.inf, 1.0])
 
 
 def test_person_profile_ticks_whole_numbers_past_thirty_items() -> None:

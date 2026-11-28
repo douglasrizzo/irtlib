@@ -2,11 +2,14 @@
 
 import operator
 from collections.abc import Sequence
+from enum import StrEnum
+from typing import assert_never
 
 import matplotlib.pyplot as plt
 import numpy
 import numpy.typing as npt
 from matplotlib.axes import Axes
+from matplotlib.axis import Axis
 from matplotlib.ticker import MaxNLocator
 from matplotlib.typing import ColorType
 
@@ -166,18 +169,43 @@ def examinee_position(label: str, value: object, n_examinees: int) -> int:
   return _position(label, value, n_examinees, "examinee")
 
 
-def _position(label: str, value: object, size: int, kind: str) -> int:
-  """Return a position among ``size`` items or examinees as an int, after checking that it is an integer in range."""
-  # bool is an int to operator.index, but a flag passed by mistake is not a position.
+def integer(label: str, value: object, what: str) -> int:
+  """Return a number the caller passed as an int, after checking that it is an integer and not a bool.
+
+  Parameters
+  ----------
+  label : str
+      The argument's name, for the message.
+  value : object
+      The number the caller passed.
+  what : str
+      What the number counts or indexes, in the plural, for the message, such as ``"item positions"``.
+
+  Returns
+  -------
+  int
+      The number.
+
+  Raises
+  ------
+  TypeError
+      If ``value`` is not an integer, a bool included.
+  """
+  # bool is an int to operator.index, but a flag passed by mistake is not a number.
   if isinstance(value, (bool, numpy.bool_)):
-    msg = f"{label} is {value!r}; {kind} positions must be integers, not bools"
+    msg = f"{label} is {value!r}; {what} must be integers, not bools"
     raise TypeError(msg)
   try:
-    position = operator.index(value)  # ty: ignore[invalid-argument-type]
+    return operator.index(value)  # ty: ignore[invalid-argument-type]
   except TypeError:
     # NumPy would index with a float such as 3.7 as position 3.
-    msg = f"{label} is {value!r}; {kind} positions must be integers"
+    msg = f"{label} is {value!r}; {what} must be integers"
     raise TypeError(msg) from None
+
+
+def _position(label: str, value: object, size: int, kind: str) -> int:
+  """Return a position among ``size`` items or examinees as an int, after checking that it is an integer in range."""
+  position = integer(label, value, f"{kind} positions")
   # NumPy would read a negative position as one counted from the end.
   if not 0 <= position < size:
     msg = f"{label} is {position}; {kind} positions must be between 0 and {size - 1}"
@@ -226,8 +254,23 @@ def reference_style(ax: Axes) -> tuple[ColorType, float]:
   return spine.get_edgecolor(), spine.get_linewidth()
 
 
-def text_box(ax: Axes, text: str, *, lower_right: bool = False) -> None:
-  """Write ``text`` in a box in a corner of the axes, in the axes' face and edge colours.
+class Corner(StrEnum):
+  """The corner of the axes :py:func:`text_box` writes in.
+
+  Attributes
+  ----------
+  UPPER_LEFT
+      The upper left corner.
+  LOWER_RIGHT
+      The lower right corner.
+  """
+
+  UPPER_LEFT = "upper left"
+  LOWER_RIGHT = "lower right"
+
+
+def text_box(ax: Axes, text: str, corner: Corner = Corner.UPPER_LEFT) -> None:
+  """Write ``text`` in a box in a corner of the axes, in the axes' face colour and the reference lines' colour.
 
   The box takes its colours from the axes, so it follows the caller's style.
 
@@ -237,16 +280,23 @@ def text_box(ax: Axes, text: str, *, lower_right: bool = False) -> None:
       The axes to write on.
   text : str
       The text, which may hold mathtext between dollar signs.
-  lower_right : bool, optional
-      Whether the box goes in the lower right corner. Default is False, which puts it in the upper left one.
+  corner : Corner, optional
+      The corner. Default is the upper left one.
   """
+  match corner:
+    case Corner.UPPER_LEFT:
+      xy, horizontal, vertical = (0.02, 0.97), "left", "top"
+    case Corner.LOWER_RIGHT:
+      xy, horizontal, vertical = (0.98, 0.03), "right", "bottom"
+    case _:
+      assert_never(corner)
   ax.annotate(
     text,
-    bbox={"facecolor": ax.get_facecolor(), "edgecolor": ax.spines["left"].get_edgecolor()},
-    xy=(0.98, 0.03) if lower_right else (0.02, 0.97),
+    bbox={"facecolor": ax.get_facecolor(), "edgecolor": reference_style(ax)[0]},
+    xy=xy,
     xycoords="axes fraction",
-    ha="right" if lower_right else "left",
-    va="bottom" if lower_right else "top",
+    ha=horizontal,
+    va=vertical,
     multialignment="left",
   )
 
@@ -285,4 +335,15 @@ def label_items(ax: Axes, positions: IntArray, names: Sequence[str]) -> None:
   if len(names) <= _MAX_NAMED_TICKS:
     ax.set_xticks(positions, names, rotation=90, parse_math=False)
   else:
-    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+    integer_ticks(ax.xaxis)
+
+
+def integer_ticks(axis: Axis) -> None:
+  """Have matplotlib pick an axis's ticks among the whole numbers, as for numbers correct or item positions.
+
+  Parameters
+  ----------
+  axis : matplotlib.axis.Axis
+      The axis to tick.
+  """
+  axis.set_major_locator(MaxNLocator(integer=True))
