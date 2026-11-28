@@ -420,12 +420,13 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">assert_never</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.axes</span><span class="w"> </span><span class="kn">import</span> <span class="n">Axes</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">irt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">ItemBank</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_bank</span><span class="p">,</span> <span class="n">item_position</span><span class="p">,</span> <span class="n">prepare_axes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ability_grid</span><span class="p">,</span> <span class="n">as_bank</span><span class="p">,</span> <span class="n">item_position</span><span class="p">,</span> <span class="n">prepare_axes</span>
 
 <span class="n">_HALF_WIDTH</span> <span class="o">=</span> <span class="mf">4.0</span>
 <span class="sd">"""How far the curves of one item span on each side of its difficulty, in units of ability."""</span>
@@ -453,11 +454,12 @@
 
 <div class="viewcode-block" id="item_curve">
 <a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.item_curve">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">item_curve</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - the items and the item, the curve and its two marks, and every plot's ax, title, label</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">item_curve</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - items and item, the curve, its abilities and two marks, every plot's ax, title, label</span>
   <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
   <span class="n">item</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
   <span class="o">*</span><span class="p">,</span>
   <span class="n">kind</span><span class="p">:</span> <span class="n">Curve</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Curve</span><span class="o">.</span><span class="n">ICC</span><span class="p">,</span>
+  <span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
   <span class="n">max_info</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
   <span class="n">parameters</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
   <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -467,12 +469,12 @@
 <span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot one item's characteristic curve or its information curve.</span>
 
 <span class="sd">  The curve spans four units of ability on each side of the item's difficulty, and the information curve also four on</span>
-<span class="sd">  each side of its peak. It is labelled with the item's name for a legend. A box in the upper left corner gives the</span>
-<span class="sd">  item's name and parameters, to three significant digits. Both curves of an item go on two axes that share the</span>
-<span class="sd">  ability axis, one call each, as the example shows.</span>
+<span class="sd">  each side of its peak, unless ``theta`` gives the abilities. It is labelled with the item's name for a legend. A box</span>
+<span class="sd">  in the upper corner over the curve's lower end gives the item's name and parameters, to three significant digits.</span>
+<span class="sd">  Both curves of an item go on two axes that share the ability axis, one call each, as the first example shows.</span>
 
 <span class="sd">  .. plot::</span>
-<span class="sd">      :filename-prefix: item_curve</span>
+<span class="sd">      :filename-prefix: item_curve-both</span>
 <span class="sd">      :caption: One item's characteristic curve above and its information curve below. The dot marks the peak.</span>
 
 <span class="sd">      import matplotlib.pyplot as plt</span>
@@ -485,6 +487,45 @@
 <span class="sd">      item_curve(items, 0, kind="iic", parameters=False, ax=bottom)</span>
 <span class="sd">      plt.show()</span>
 
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: item_curve-items</span>
+<span class="sd">      :caption: The characteristic curves of four items above and their information curves below, on one range.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.plot import item_curve</span>
+
+<span class="sd">      items = ItemBank.generate(4, "3PL", rng=2)</span>
+<span class="sd">      theta = numpy.linspace(-4, 4, 161)</span>
+<span class="sd">      fig, (top, bottom) = plt.subplots(2, 1, sharex=True)</span>
+<span class="sd">      for item in range(items.n_items):</span>
+<span class="sd">          item_curve(items, item, theta=theta, parameters=False, ax=top)</span>
+<span class="sd">          item_curve(items, item, kind="iic", theta=theta, max_info=False, parameters=False, ax=bottom)</span>
+<span class="sd">      top.legend()</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: item_curve-recovered</span>
+<span class="sd">      :caption: The characteristic curve of a three-parameter item, and the curve of the two-parameter model calibrated</span>
+<span class="sd">          from 1,000 examinees' responses to it and nine other items.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.mml import MMLCalibrator</span>
+<span class="sd">      from irtlib.plot import item_curve</span>
+
+<span class="sd">      generating = ItemBank.generate(10, "3PL", rng=3)</span>
+<span class="sd">      abilities = numpy.random.default_rng(4).normal(size=1000)</span>
+<span class="sd">      calibration = MMLCalibrator("2PL").calibrate(draw_responses(abilities, generating.items, rng=5))</span>
+<span class="sd">      theta = numpy.linspace(-4, 4, 161)</span>
+<span class="sd">      ax = item_curve(generating, 9, theta=theta, parameters=False, label="Generating, 3PL")</span>
+<span class="sd">      item_curve(calibration.items, 9, theta=theta, parameters=False, ax=ax, label="Calibrated, 2PL")</span>
+<span class="sd">      ax.legend()</span>
+<span class="sd">      plt.show()</span>
+
 <span class="sd">  Parameters</span>
 <span class="sd">  ----------</span>
 <span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
@@ -494,9 +535,12 @@
 <span class="sd">  kind : Curve or str, optional</span>
 <span class="sd">      The curve: ``Curve.ICC`` or ``"icc"`` for the characteristic curve, the default, ``Curve.IIC`` or ``"iic"`` for</span>
 <span class="sd">      the information curve.</span>
+<span class="sd">  theta : array-like or None, optional</span>
+<span class="sd">      The abilities to draw the curve at, at least two, finite and increasing. Default is None, which spans the item as</span>
+<span class="sd">      described above.</span>
 <span class="sd">  max_info : bool, optional</span>
 <span class="sd">      Whether to mark the ability at which the item gives the most information with a dot, on the information curve</span>
-<span class="sd">      only. Default is True.</span>
+<span class="sd">      only, and when ``theta`` is given only if that ability lies within it, its ends included. Default is True.</span>
 <span class="sd">  parameters : bool, optional</span>
 <span class="sd">      Whether to write the item's name and parameters in a box. Default is True.</span>
 <span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
@@ -514,47 +558,56 @@
 <span class="sd">  Raises</span>
 <span class="sd">  ------</span>
 <span class="sd">  TypeError</span>
-<span class="sd">      If ``item`` is not an integer, before any figure is created.</span>
+<span class="sd">      If ``item`` is not an integer, or ``theta`` holds values that are not real numbers, bools included, before any</span>
+<span class="sd">      figure is created.</span>
 <span class="sd">  ValueError</span>
-<span class="sd">      If ``items`` is not a valid item matrix, ``item`` is not a position in it, or ``kind`` is not a</span>
-<span class="sd">      :py:class:`Curve` or one of its values, before any figure is created.</span>
+<span class="sd">      If ``items`` is not a valid item matrix, ``item`` is not a position in it, ``kind`` is not a :py:class:`Curve`</span>
+<span class="sd">      or one of its values, or ``theta`` is not a one-dimensional array of at least two finite and increasing</span>
+<span class="sd">      abilities, before any figure is created.</span>
 <span class="sd">  """</span>
   <span class="n">items</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
   <span class="n">item</span> <span class="o">=</span> <span class="n">item_position</span><span class="p">(</span><span class="s2">"item"</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">items</span><span class="o">.</span><span class="n">n_items</span><span class="p">)</span>
   <span class="n">kind</span> <span class="o">=</span> <span class="n">Curve</span><span class="p">(</span><span class="n">kind</span><span class="p">)</span>
   <span class="n">row</span> <span class="o">=</span> <span class="n">items</span><span class="o">.</span><span class="n">items</span><span class="p">[[</span><span class="n">item</span><span class="p">]]</span>
-  <span class="c1"># The information of a flat item with a guessing parameter peaks far from its difficulty, so its curve spans both.</span>
   <span class="n">peak</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">irt</span><span class="o">.</span><span class="n">max_info_theta</span><span class="p">(</span><span class="n">row</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
-  <span class="n">centres</span> <span class="o">=</span> <span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">difficulty</span><span class="p">[</span><span class="n">item</span><span class="p">],)</span> <span class="k">if</span> <span class="n">kind</span> <span class="ow">is</span> <span class="n">Curve</span><span class="o">.</span><span class="n">ICC</span> <span class="k">else</span> <span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">difficulty</span><span class="p">[</span><span class="n">item</span><span class="p">],</span> <span class="n">peak</span><span class="p">)</span>
-  <span class="n">theta</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">centres</span><span class="p">)</span> <span class="o">-</span> <span class="n">_HALF_WIDTH</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">centres</span><span class="p">)</span> <span class="o">+</span> <span class="n">_HALF_WIDTH</span><span class="p">,</span> <span class="n">_POINTS</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">theta</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># The information of a flat item with a guessing parameter peaks far from its difficulty, so its curve spans both.</span>
+    <span class="n">centres</span> <span class="o">=</span> <span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">difficulty</span><span class="p">[</span><span class="n">item</span><span class="p">],)</span> <span class="k">if</span> <span class="n">kind</span> <span class="ow">is</span> <span class="n">Curve</span><span class="o">.</span><span class="n">ICC</span> <span class="k">else</span> <span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">difficulty</span><span class="p">[</span><span class="n">item</span><span class="p">],</span> <span class="n">peak</span><span class="p">)</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">centres</span><span class="p">)</span> <span class="o">-</span> <span class="n">_HALF_WIDTH</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">centres</span><span class="p">)</span> <span class="o">+</span> <span class="n">_HALF_WIDTH</span><span class="p">,</span> <span class="n">_POINTS</span><span class="p">)</span>
+  <span class="k">else</span><span class="p">:</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">ability_grid</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
   <span class="n">label</span> <span class="o">=</span> <span class="n">items</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="n">item</span><span class="p">]</span> <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">label</span>
   <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
 
   <span class="k">match</span> <span class="n">kind</span><span class="p">:</span>
     <span class="k">case</span> <span class="n">Curve</span><span class="o">.</span><span class="n">ICC</span><span class="p">:</span>
-      <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">irt</span><span class="o">.</span><span class="n">icc</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">row</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+      <span class="n">values</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">icc</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">row</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">]</span>
+      <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
       <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$P(\theta)$"</span><span class="p">)</span>
     <span class="k">case</span> <span class="n">Curve</span><span class="o">.</span><span class="n">IIC</span><span class="p">:</span>
-      <span class="p">(</span><span class="n">line</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">irt</span><span class="o">.</span><span class="n">information</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">row</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+      <span class="n">values</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">information</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">row</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">]</span>
+      <span class="p">(</span><span class="n">line</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
       <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$I(\theta)$"</span><span class="p">)</span>
-      <span class="k">if</span> <span class="n">max_info</span><span class="p">:</span>
+      <span class="c1"># A dot beyond the end of the curve would mark a peak the curve does not show.</span>
+      <span class="k">if</span> <span class="n">max_info</span> <span class="ow">and</span> <span class="n">grid</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">peak</span> <span class="o">&lt;=</span> <span class="n">grid</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">peak</span><span class="p">,</span> <span class="n">irt</span><span class="o">.</span><span class="n">information</span><span class="p">(</span><span class="n">peak</span><span class="p">,</span> <span class="n">row</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">line</span><span class="o">.</span><span class="n">get_color</span><span class="p">(),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Maximum information"</span><span class="p">)</span>
     <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
       <span class="n">assert_never</span><span class="p">(</span><span class="n">kind</span><span class="p">)</span>
 
   <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\theta$"</span><span class="p">)</span>
   <span class="k">if</span> <span class="n">parameters</span><span class="p">:</span>
-    <span class="n">_annotate</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">items</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="n">item</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">_annotate</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">items</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="n">item</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">left</span><span class="o">=</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">values</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
   <span class="k">return</span> <span class="n">ax</span></div>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_annotate</span><span class="p">(</span><span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">parameters</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">  </span><span class="sd">"""Write the item's name and parameters, to three significant digits, in a box in the upper left corner of the axes.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_annotate</span><span class="p">(</span><span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">parameters</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">left</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Write the item's name and parameters, to three significant digits, in a box in an upper corner of the axes.</span>
 
-<span class="sd">  The curves of typical items keep clear of that corner: at the low end of the ability range the characteristic curve</span>
-<span class="sd">  is near its lower asymptote and the information curve near zero. The box takes the axes' face and edge colours, so it</span>
-<span class="sd">  follows the caller's style.</span>
+<span class="sd">  The corner is the left one with ``left`` and the right one otherwise, the one over the curve's lower end: a curve</span>
+<span class="sd">  keeps clear of it while it falls toward that end, as a characteristic curve does toward the left and an information</span>
+<span class="sd">  curve toward the side away from its peak. The box takes the axes' face and edge colours, so it follows the caller's</span>
+<span class="sd">  style.</span>
 <span class="sd">  """</span>
   <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">parameters</span>
   <span class="c1"># The parameters are mathtext, so a dollar sign in the name would pair up with theirs.</span>
@@ -562,9 +615,9 @@
   <span class="n">ax</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span>
     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="se">\n</span><span class="s2">$a = </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$</span><span class="se">\n</span><span class="s2">$b = </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$</span><span class="se">\n</span><span class="s2">$c = </span><span class="si">{</span><span class="n">c</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$</span><span class="se">\n</span><span class="s2">$d = </span><span class="si">{</span><span class="n">d</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$"</span><span class="p">,</span>
     <span class="n">bbox</span><span class="o">=</span><span class="p">{</span><span class="s2">"facecolor"</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_facecolor</span><span class="p">(),</span> <span class="s2">"edgecolor"</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span><span class="o">.</span><span class="n">get_edgecolor</span><span class="p">()},</span>
-    <span class="n">xy</span><span class="o">=</span><span class="p">(</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.97</span><span class="p">),</span>
+    <span class="n">xy</span><span class="o">=</span><span class="p">(</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.97</span><span class="p">)</span> <span class="k">if</span> <span class="n">left</span> <span class="k">else</span> <span class="p">(</span><span class="mf">0.98</span><span class="p">,</span> <span class="mf">0.97</span><span class="p">),</span>
     <span class="n">xycoords</span><span class="o">=</span><span class="s2">"axes fraction"</span><span class="p">,</span>
-    <span class="n">ha</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span>
+    <span class="n">ha</span><span class="o">=</span><span class="s2">"left"</span> <span class="k">if</span> <span class="n">left</span> <span class="k">else</span> <span class="s2">"right"</span><span class="p">,</span>
     <span class="n">va</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span>
   <span class="p">)</span>
 </pre></div>
