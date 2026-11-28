@@ -22,19 +22,22 @@ from ._examinees import (
   ability_histogram,
   item_person_map,
   likelihood,
+  number_correct_conversion,
   population_posterior,
   precision,
   prior_posterior,
 )
 from ._items import Curve, item_curve
-from ._screening import number_correct_histogram, rest_score_curve
+from ._screening import item_statistics, number_correct_histogram, rest_score_curve
 
 __all__ = [
   "Curve",
   "ability_histogram",
   "item_curve",
   "item_person_map",
+  "item_statistics",
   "likelihood",
+  "number_correct_conversion",
   "number_correct_histogram",
   "population_posterior",
   "precision",

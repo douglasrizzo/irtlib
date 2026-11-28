@@ -24,8 +24,9 @@ curves. The plots below remain; catsim deletes its copy of a plot once irtlib ha
   `prior_posterior`, `population_posterior` and `precision`: the examinees on the scale.
 - catsim's `catsim.plot` draws `bank_information` (with a second y axis for the standard error),
   `expected_score`, `item_person_map` and `likelihood` (of a CAT session), which move here.
-- `irtlib.plot.number_correct_histogram` and `rest_score_curve`, without a smooth: the screening of
-  the responses.
+- `irtlib.plot.number_correct_histogram` (with the counts a model expects), `item_statistics` and
+  `rest_score_curve`, without a smooth: the screening of the responses; `number_correct_conversion`,
+  the EAP by number correct.
 - A plot whose "Needs" column is filled waits for that quantity in irtlib's results.
 
 ## Proposal
@@ -59,7 +60,6 @@ hand-worked cases. A PR that draws a plot deletes its row; the last one deletes 
 | Plot | What it draws | catsim | Needs | Sources |
 |---|---|---|---|---|
 | Targeting (a figure in `ability_histogram`) | The examinees' abilities above, the test information below with a tick at each item's location: `ability_histogram` stacked over `bank_information` with its `locations=`, drawn in `ability_histogram`'s docstring once `bank_information` is on `dev`. |  |  | Wright & Stone 1979, p. 138, Fig. 6.7.1; PP 1.0.0, pp-plots 'precision' |
-| Sum score to θ (`sum_score_conversion`) | The EAP estimate of each sum score, with a band of one posterior standard deviation. |  | EAP estimates for sum scores | mirt 1.48 manual, p. 74, fscores method 'EAPsum' |
 
 ### Fit
 
@@ -67,7 +67,6 @@ hand-worked cases. A PR that draws a plot deletes its row; the last one deletes 
 |---|---|---|---|---|
 | Empirical characteristic curve (`empirical_icc`) | The model curve with the observed proportion correct in groups of examinees by ability estimate, with 95% intervals. |  |  | Yen 1981, p. 248, ten ability cells; mirt 1.48 manual, p. 85, itemfit empirical.plot, empirical.CI; mirt 1.48 manual, p. 94, itemplot empirical_proportions; eRm 1.0-10, plotICC empICC; TAM 4.3-25, plot.tam; iarm 0.4.3, ICCplot |
 | S-X² observed and expected (`sx2_item`) | The observed proportion correct at each sum score against the proportion S-X² expects, with the item's statistic. |  | each item's observed and expected proportions by sum score | Orlando & Thissen 2000, p. 54, S-X²; mirt 1.48 manual, p. 85, itemfit S_X2.plot |
-| Observed and expected sum scores (`sum_score_fit`) | How many examinees got each sum score, against the number the calibrated model expects. |  | the model's sum-score distribution | mirt 1.48 manual, p. 194, plot 'EAPsum'; source SingleGroup-methods.R:1262-1270 |
 | Item fit against location (`pathway_map`) | Each item's standardized infit against its difficulty, with the band from -2 to 2. |  |  | Wright & Masters 1982, pp. 102-103, Fig. 5.4c; eRm 1.0-10, plotPWmap |
 | Item estimates from two groups (`invariance`) | Each item's difficulty calibrated by CML on low and on high scorers, with 95% intervals, against the identity line. |  |  | Wright & Masters 1982, pp. 115-116, Fig. 5.9; eRm 1.0-10, plotGOF; Yen 1981, p. 254, Fig. 2 |
 | Person response profile (`person_profile`) | One examinee's standardized residual on each item, the items in order of difficulty. |  |  | Wright & Stone 1979, p. 180, Fig. 7.9.3; PP 1.0.0, pp-plots 'profile' |
@@ -87,7 +86,6 @@ hand-worked cases. A PR that draws a plot deletes its row; the last one deletes 
 
 | Plot | What it draws | catsim | Needs | Sources |
 |---|---|---|---|---|
-| Classical item statistics (`item_statistics`) | Each item's item-rest correlation against its proportion correct. |  | the proportion correct and item-rest correlation of each item, classical statistics irtlib does not compute | mirt 1.48 manual, p. 54, empirical_plot 'discrim_diff'; p. 55, discrim.cut |
 | Kernel smooth of the rest score curve (an option of `rest_score_curve`) | A kernel regression of the item's responses on the rest score, over the proportions correct that `rest_score_curve` draws. |  | a source on the shelf for the smooth (`discovery/sources-wanted`) | sirt 4.2-133, plot.np.dich (`R/np.dich.R:35`); eRm 1.0-10, plotICC empICC 'kernel'; mirt 1.48 manual, p. 54, empirical_plot 'prop' with smooth, a generalized additive model (`R/empirical_plot.R:310`) |
 
 ## Tests

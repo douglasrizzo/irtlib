@@ -1,4 +1,4 @@
-"""Plots that screen a response matrix before any calibration: its numbers correct and its items' rest score curves."""
+"""Plots that screen a response matrix: its numbers correct, its items' rest score curves and classical statistics."""
 
 import numpy
 import numpy.typing as npt
@@ -6,8 +6,10 @@ from matplotlib.axes import Axes
 from matplotlib.ticker import MaxNLocator
 
 from .._responses import response_matrix
+from ..ability import NumberCorrectEstimates
 from ..bank import _generated_names
-from ..classical import _rest_scores
+from ..classical import _rest_scores, item_rest_correlation, proportion_correct
+from ..typing import FloatArray
 from ._common import item_position, prepare_axes
 
 _BAR_WIDTH = 0.8
@@ -15,26 +17,118 @@ _BAR_WIDTH = 0.8
 
 
 def number_correct_histogram(
-  responses: npt.ArrayLike, *, ax: Axes | None = None, title: str | None = None, label: str | None = None
+  responses: npt.ArrayLike,
+  *,
+  expected: NumberCorrectEstimates | None = None,
+  ax: Axes | None = None,
+  title: str | None = None,
+  label: str | None = None,
 ) -> Axes:
-  """Plot how many examinees got each number correct, from 0 to the number of items.
+  """Plot how many examinees got each number correct, from 0 to the number of items, and how many a model expects.
 
   An examinee's number correct counts the items the examinee answered correctly, so a missing response adds nothing.
-  Every number from 0 to the number of items has a bar, empty or not, and the x axis ticks whole numbers.
+  Every number from 0 to the number of items has a bar, empty or not, and the x axis ticks whole numbers. With
+  ``expected``, dots joined by a line in the axes' edge colour mark the number of examinees the model expects at each
+  number correct, its probability times the number of examinees, and both are labelled for a legend. The
+  :doc:`/methods/ability/number-correct-eap` page gives the probabilities.
 
   .. plot::
       :filename-prefix: number_correct_histogram
-      :caption: The numbers correct of 1,000 examinees on a 20-item test.
+      :caption: 1,000 examinees on a 20-item test, against the counts a 2PL calibration of their responses expects.
+
+      import matplotlib.pyplot as plt
+      import numpy
+      from irtlib import ItemBank
+      from irtlib.ability import number_correct_eap
+      from irtlib.drawing import draw_responses
+      from irtlib.mml import MMLCalibrator
+      from irtlib.plot import number_correct_histogram
+
+      items = ItemBank.generate(20, "2PL", rng=0)
+      theta = numpy.random.default_rng(1).normal(0, 1, 1000)
+      responses = draw_responses(theta, items.items, rng=2)
+      calibration = MMLCalibrator("2PL").calibrate(responses)
+      expected = number_correct_eap(calibration.estimates, grid=calibration.grid)
+      number_correct_histogram(responses, expected=expected)
+      plt.show()
+
+  Parameters
+  ----------
+  responses : array_like
+      The response matrix, one row per examinee and one column per item: 1 or True for a correct response, 0 or
+      False for an incorrect one, and NaN for a missing one, which ``expected`` does not allow.
+  expected : irtlib.ability.NumberCorrectEstimates or None, optional
+      The model's estimates by number correct on the same items, such as
+      ``number_correct_eap(calibration.estimates, grid=calibration.grid)``, whose probabilities give the counts the
+      model expects. Default is None, which draws the observed counts alone.
+  ax : matplotlib.axes.Axes or None, optional
+      The axes to draw on. Default is None, which draws on the axes of a new figure.
+  title : str or None, optional
+      The plot title. Default is None, which sets none.
+  label : str or None, optional
+      The bars' label, for a legend. Default is None, which sets none, or "Observed" with ``expected``.
+
+  Returns
+  -------
+  matplotlib.axes.Axes
+      The axes the bars are on.
+
+  Raises
+  ------
+  TypeError
+      If the responses are neither Booleans, integers nor floats, before any figure is created.
+  ValueError
+      If ``responses`` is not a matrix with at least one row, or a response is not 0, 1 or NaN; or, with
+      ``expected``, a response is missing or ``expected`` is not of the same number of items, before any figure is
+      created.
+  """
+  matrix = response_matrix(responses)
+  if matrix.shape[0] == 0:
+    msg = "responses has no rows; pass the responses of at least one examinee"
+    raise ValueError(msg)
+  n_items = matrix.shape[1]
+  if expected is not None:
+    _check_expected(matrix, expected)
+  counts = numpy.bincount(numpy.nansum(matrix, axis=1).astype(int), minlength=n_items + 1)
+  scores = numpy.arange(n_items + 1)
+  ax = prepare_axes(ax, title)
+  if expected is None:
+    ax.bar(scores, counts, _BAR_WIDTH, label=label)
+  else:
+    ax.bar(scores, counts, _BAR_WIDTH, label="Observed" if label is None else label)
+    # The bars and a line take the first colour of their cycles alike, so the line takes the axes' edge colour.
+    expected_counts = matrix.shape[0] * expected.probability
+    ax.plot(scores, expected_counts, "o-", color=ax.spines["bottom"].get_edgecolor(), label="Expected")
+    ax.legend()
+  ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+  ax.set_xlabel("Number correct")
+  ax.set_ylabel("Examinees")
+  return ax
+
+
+def item_statistics(
+  responses: npt.ArrayLike, *, ax: Axes | None = None, title: str | None = None, label: str | None = None
+) -> Axes:
+  """Plot each item's item-rest correlation against its proportion correct, one dot per item.
+
+  An item whose proportion correct or item-rest correlation is undefined, NaN, is left out. The
+  :doc:`/methods/classical` page gives both statistics.
+
+  .. plot::
+      :filename-prefix: item_statistics
+      :caption: The 20 items of a test taken by 1,000 examinees, item 3 miskeyed.
 
       import matplotlib.pyplot as plt
       import numpy
       from irtlib import ItemBank
       from irtlib.drawing import draw_responses
-      from irtlib.plot import number_correct_histogram
+      from irtlib.plot import item_statistics
 
       items = ItemBank.generate(20, "3PL", rng=0)
       theta = numpy.random.default_rng(1).normal(0, 1, 1000)
-      number_correct_histogram(draw_responses(theta, items.items, rng=2))
+      responses = draw_responses(theta, items.items, rng=2)
+      responses[:, 3] = 1 - responses[:, 3]
+      item_statistics(responses)
       plt.show()
 
   Parameters
@@ -47,32 +141,30 @@ def number_correct_histogram(
   title : str or None, optional
       The plot title. Default is None, which sets none.
   label : str or None, optional
-      The bars' label, for a legend. Default is None, which sets none.
+      The dots' label, for a legend. Default is None, which sets none.
 
   Returns
   -------
   matplotlib.axes.Axes
-      The axes the bars are on.
+      The axes the dots are on.
 
   Raises
   ------
   TypeError
       If the responses are neither Booleans, integers nor floats, before any figure is created.
   ValueError
-      If ``responses`` is not a matrix with at least one row, or a response is not 0, 1 or NaN, before any figure is
-      created.
+      If ``responses`` is not a matrix, a response is not 0, 1 or NaN, or no item has both statistics, before any
+      figure is created.
   """
-  matrix = response_matrix(responses)
-  if matrix.shape[0] == 0:
-    msg = "responses has no rows; pass the responses of at least one examinee"
+  proportions, correlations = proportion_correct(responses), item_rest_correlation(responses)
+  defined = numpy.isfinite(proportions) & numpy.isfinite(correlations)
+  if not defined.any():
+    msg = "no item has both a proportion correct and an item-rest correlation; there is no dot to draw"
     raise ValueError(msg)
-  n_items = matrix.shape[1]
-  counts = numpy.bincount(numpy.nansum(matrix, axis=1).astype(int), minlength=n_items + 1)
   ax = prepare_axes(ax, title)
-  ax.bar(numpy.arange(n_items + 1), counts, _BAR_WIDTH, label=label)
-  ax.xaxis.set_major_locator(MaxNLocator(integer=True))
-  ax.set_xlabel("Number correct")
-  ax.set_ylabel("Examinees")
+  ax.plot(proportions[defined], correlations[defined], "o", label=label)
+  ax.set_xlabel("Proportion correct")
+  ax.set_ylabel("Item-rest correlation")
   return ax
 
 
@@ -157,3 +249,17 @@ def rest_score_curve(
   ax.set_xlabel("Rest score")
   ax.set_ylabel("Proportion correct")
   return ax
+
+
+def _check_expected(matrix: FloatArray, expected: NumberCorrectEstimates) -> None:
+  """Check that a model's estimates by number correct fit a complete response matrix, raising ValueError if not."""
+  if numpy.isnan(matrix).any():
+    row, column = (int(index) for index in numpy.argwhere(numpy.isnan(matrix))[0])
+    msg = f"responses[{row}, {column}] is missing; the counts a model expects are of examinees who answered every item"
+    raise ValueError(msg)
+  if expected.probability.shape != (matrix.shape[1] + 1,):
+    msg = (
+      f"expected has the probabilities of {expected.probability.size} numbers correct, and responses has "
+      f"{matrix.shape[1]} items; it needs one for each number from 0 to {matrix.shape[1]}"
+    )
+    raise ValueError(msg)

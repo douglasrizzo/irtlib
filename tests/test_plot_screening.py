@@ -8,7 +8,10 @@ import pytest
 from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 
-from irtlib.plot import number_correct_histogram, rest_score_curve
+from irtlib.ability import NumberCorrectEstimates, number_correct_eap
+from irtlib.classical import item_rest_correlation
+from irtlib.plot import item_statistics, number_correct_histogram, rest_score_curve
+from irtlib.quadrature import QuadratureGrid
 
 NAN = np.nan
 # Six examinees, three items. Item 0's rest scores, the correct responses to items 1 and 2: 2, 2, 1, 0, -, 1, the fifth
@@ -61,6 +64,47 @@ class TestNumberCorrectHistogram:
     """
     with pytest.raises(ValueError, match="responses has no rows"):
       number_correct_histogram(np.empty((0, 3)))
+    assert plt.get_fignums() == []
+
+  def test_number_correct_histogram_draws_the_counts_a_model_expects(self) -> None:
+    """Six examinees and a Rasch item at 0 under a symmetric prior expect 3 at each number correct, dotted in black.
+
+    The item's numbers correct 0 and 1 have probability 1/2 each on a grid symmetric about 0. Fails if the expected
+    counts are drawn as probabilities, or times another number than the examinees, or in the bars' colour, or if the
+    series are left unlabelled.
+    """
+    expected = number_correct_eap(np.array([[1.0, 0.0, 0.0, 1.0]]), grid=QuadratureGrid.uniform(5, -1.0, 1.0))
+    ax = number_correct_histogram(np.array([[1], [1], [0], [1], [0], [1]]), expected=expected)
+    (line,) = ax.get_lines()
+
+    assert _bars(ax) == [(0.0, 2), (1.0, 4)]
+    np.testing.assert_allclose(np.asarray(line.get_xydata()), [[0, 3.0], [1, 3.0]])
+    assert line.get_color() == ax.spines["bottom"].get_edgecolor()
+    assert ax.get_legend_handles_labels()[1] == ["Expected", "Observed"]
+
+  @pytest.mark.parametrize(
+    ("responses", "probability", "message"),
+    [
+      (RESPONSES, np.full(4, 0.25), r"responses\[4, 0\] is missing; the counts a model expects are of examinees who"),
+      (
+        RESPONSES[:4],
+        np.full(3, 1 / 3),
+        "expected has the probabilities of 3 numbers correct, and responses has 3 items",
+      ),
+    ],
+    ids=["missing-response", "other-items"],
+  )
+  def test_number_correct_histogram_rejects_expected_counts_that_do_not_fit_before_drawing(
+    self, responses: np.ndarray, probability: np.ndarray, message: str
+  ) -> None:
+    """Expected counts with missing responses, or for another number of items, raise before any figure exists.
+
+    Fails if an examinee with a missing response is counted against a model of examinees who answered every item, or
+    if counts of other items are drawn against these, or if a figure is left open behind the error.
+    """
+    expected = NumberCorrectEstimates(np.zeros(probability.size), np.ones(probability.size), probability)
+    with pytest.raises(ValueError, match=message):
+      number_correct_histogram(responses, expected=expected)
     assert plt.get_fignums() == []
 
 
@@ -118,9 +162,41 @@ class TestRestScoreCurve:
     assert plt.get_fignums() == []
 
 
+class TestItemStatistics:
+  """Tests for item_statistics()."""
+
+  # Items 0 and 1 are each other's rest score, 1, 1, 0, 1 and 1, 1, 0, 0, whose correlation is 1 / sqrt(3); item 2,
+  # correct for everyone, has no correlation.
+  RESPONSES = np.array([[1, 1, 1], [1, 1, 1], [0, 0, 1], [1, 0, 1]])
+
+  def test_item_statistics_draws_each_items_correlation_against_its_proportion_correct(self) -> None:
+    """Items 0 and 1 are at (0.75, 1 / sqrt(3)) and (0.5, 1 / sqrt(3)), and item 2, with no correlation, is left out.
+
+    Fails if the axes are swapped, if the item's correlation with the total score is drawn in place of the rest score,
+    or if an item whose correlation is NaN is drawn at a value.
+    """
+    ax = item_statistics(self.RESPONSES, label="form A")
+    (dots,) = ax.get_lines()
+
+    np.testing.assert_allclose(np.asarray(dots.get_xydata()), [[0.75, 1 / np.sqrt(3)], [0.5, 1 / np.sqrt(3)]])
+    np.testing.assert_allclose(np.asarray(dots.get_ydata()), item_rest_correlation(self.RESPONSES)[:2])
+    assert (ax.get_xlabel(), ax.get_ylabel()) == ("Proportion correct", "Item-rest correlation")
+    assert dots.get_label() == "form A"
+
+  def test_item_statistics_rejects_responses_without_a_correlation_before_drawing(self) -> None:
+    """One examinee gives no item a correlation, which raises before any figure exists.
+
+    Fails if an empty plot is drawn, or a figure is left open behind the error.
+    """
+    with pytest.raises(ValueError, match="no item has both a proportion correct and an item-rest correlation"):
+      item_statistics(np.array([[1, 0, 1]]))
+    assert plt.get_fignums() == []
+
+
 _DRAW: dict[str, Callable[[Axes, str], Axes]] = {
   "number_correct_histogram": lambda ax, title: number_correct_histogram(RESPONSES, ax=ax, title=title),
   "rest_score_curve": lambda ax, title: rest_score_curve(RESPONSES, 0, ax=ax, title=title),
+  "item_statistics": lambda ax, title: item_statistics(TestItemStatistics.RESPONSES, ax=ax, title=title),
 }
 
 

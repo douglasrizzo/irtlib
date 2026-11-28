@@ -5,11 +5,11 @@ import math
 import numpy
 import numpy.typing as npt
 from matplotlib.axes import Axes
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 from .. import irt
 from .._responses import response_matrix
-from ..ability import AbilityEstimates, maximum_likelihood
+from ..ability import AbilityEstimates, NumberCorrectEstimates, maximum_likelihood
 from ..bank import ItemBank
 from ..irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED
 from ..quadrature import LogPrior, QuadratureGrid, normal_log_prior, posterior, prior_masses
@@ -470,6 +470,51 @@ def precision(
   ax.set_xlabel(r"$\hat\theta$")
   ax.set_ylabel("Standard error")
   ax.legend()
+  return ax
+
+
+def number_correct_conversion(
+  estimates: NumberCorrectEstimates, *, ax: Axes | None = None, title: str | None = None, label: str | None = None
+) -> Axes:
+  r"""Plot the EAP estimate of each number correct, with bars of one standard error on each side.
+
+  The dots, joined by a line, are the conversion table of a test scored by its number correct, from 0 to the number of
+  items; the x axis ticks whole numbers. The :doc:`/methods/ability/number-correct-eap` page gives the estimates.
+
+  .. plot::
+      :filename-prefix: number_correct_conversion
+      :caption: The EAP estimate of each number correct on a 20-item test, under a standard normal prior.
+
+      import matplotlib.pyplot as plt
+      from irtlib import ItemBank
+      from irtlib.ability import number_correct_eap
+      from irtlib.plot import number_correct_conversion
+
+      number_correct_conversion(number_correct_eap(ItemBank.generate(20, "3PL", rng=0).items))
+      plt.show()
+
+  Parameters
+  ----------
+  estimates : irtlib.ability.NumberCorrectEstimates
+      The estimates by number correct, as :py:func:`irtlib.ability.number_correct_eap` returns them.
+  ax : matplotlib.axes.Axes or None, optional
+      The axes to draw on. Default is None, which draws on the axes of a new figure.
+  title : str or None, optional
+      The plot title. Default is None, which sets none.
+  label : str or None, optional
+      The line's label, for a legend. Default is None, which sets none.
+
+  Returns
+  -------
+  matplotlib.axes.Axes
+      The axes the estimates are on.
+  """
+  scores = numpy.arange(estimates.theta.size)
+  ax = prepare_axes(ax, title)
+  ax.errorbar(scores, estimates.theta, yerr=estimates.standard_errors, fmt="o-", label=label)
+  ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+  ax.set_xlabel("Number correct")
+  ax.set_ylabel(r"$\hat\theta$")
   return ax
 
 

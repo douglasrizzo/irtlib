@@ -26,6 +26,8 @@
 .. autofunction:: irtlib.plot.population_posterior
 
 .. autofunction:: irtlib.plot.precision
+
+.. autofunction:: irtlib.plot.number_correct_conversion
 ```
 
 ## Screening
@@ -34,4 +36,6 @@
 .. autofunction:: irtlib.plot.number_correct_histogram
 
 .. autofunction:: irtlib.plot.rest_score_curve
+
+.. autofunction:: irtlib.plot.item_statistics
 ```
