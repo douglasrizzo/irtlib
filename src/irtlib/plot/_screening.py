@@ -185,9 +185,9 @@ def rest_score_curve(
 
   Only the examinees who answered the item count, and a missing response to another item adds nothing to a rest
   score, as the :doc:`/methods/classical` page sets out. Each rest score that some examinee has is a dot, and the dots
-  are joined in order; the x axis ticks whole numbers. With ``smooth``, a line in the dots' colour is a kernel smooth
-  of the item's responses on the rest scores, Ramsay's (1991) estimator as :cite:t:`Mazza2014` (pp. 3-6) describe
-  it, with the rest score in place of their ordinal ability estimate.
+  are joined in order; the x axis ticks whole numbers. With ``smooth``, the dots stand alone, and a line in their
+  colour is a kernel smooth of the item's responses on the rest scores: Ramsay's (1991) estimator as
+  :cite:t:`Mazza2014` (pp. 3-6) describe it, with the rest score in place of their ordinal ability estimate.
 
   .. plot::
       :filename-prefix: rest_score_curve
