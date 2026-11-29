@@ -27,13 +27,13 @@ from ._search import (
   _SEARCH_POINTS,
   _BatchObjective,
   _Bounds,
-  _brent,
-  _brent_rows,
   _Derivatives,
   _Examinee,
   _maxima,
   _maximum,
   _PriorTerms,
+  _root,
+  _roots,
   _Rows,
 )
 from .irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED
@@ -849,7 +849,7 @@ def _weighted_likelihood_root(
   candidates: list[float] = []
   for index in _brackets(values).tolist():
     ends, ends_values = scan[index : index + 2].tolist(), values[index : index + 2].tolist()
-    root, used = _brent(score, ends[0], ends[1], ends_values[0], ends_values[1], tol=tol)
+    root, used = _root(score, ends[0], ends[1], ends_values[0], ends_values[1], tol=tol)
     candidates.append(root)
     evaluations += used
   candidates.extend(_outward_bounds(values, bounds))
@@ -944,7 +944,7 @@ class _Scans:
     scan = numpy.linspace(*bounds, _SCAN_POINTS)
     values = batch.modified_score_grid(scan, rows)
     owner, index = numpy.divmod(_brackets(values), scan.size - 1)
-    roots, used, failed = _brent_rows(
+    roots, used, failed = _roots(
       batch.modified_score,
       rows[owner],
       (scan[index], scan[index + 1]),

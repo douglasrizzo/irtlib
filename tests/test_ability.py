@@ -702,120 +702,34 @@ class TestMaximumLikelihood:
 
 
 class TestRootSearch:
-  """The WLE's root search: SciPy's brentq, step by step, for one bracket and for many at once."""
+  """The WLE's root search over many brackets, one bracket at a time."""
 
-  # q (x - low) (x - high) - tanh(s (x - r)) - e (x - r)^3 on [low, high]: gentle, steep, cubic, flat, roots near the
-  # ends, values exactly opposite at the ends, and a triple root far from 0, where brentq's relative tolerance counts
-  _SHAPES = np.array([
-    [1.0, 0.3, 0.0, 0.0],
-    [50.0, 0.3, 0.0, 0.0],
-    [0.2, -0.7, 5.0, 0.0],
-    [3.0, 2.0 / 3.0, 1.0, 0.0],
-    [1e-3, 0.123, 0.0, 0.0],
-    [8.0, 0.999, 0.0, 0.0],
-    [1.0, 1e-3, 0.0, 0.0],
-    [200.0, -0.25, 0.0, 0.0],
-    [2.0, 0.5, 0.0, 1.0],
-    [1e-9, 1000.3, 1.0, 0.0],
-  ])
-  _ENDS = np.array(
-    [[0, 1], [0, 1], [-1, 1], [0, 1], [-1, 1], [0, 1], [-1, 1], [-1, 1], [0, 1], [999, 1001]], dtype=float
-  )
+  @staticmethod
+  def _lines(theta: FloatArray, rows: IntArray) -> FloatArray:
+    """Row 0: 1 - 2 theta, NaN at 0.5; row 1: a step from 1 to -1 at 1e-200; row 2: 1.1 - 2 theta."""
+    nan_at_half = np.where(theta == 0.5, _NAN, 1.0 - 2.0 * theta)
+    step = np.where(theta > 1e-200, -1.0, 1.0)
+    return np.select([rows == 0, rows == 1], [nan_at_half, step], 1.1 - 2.0 * theta)
 
-  def _shapes(self, theta: FloatArray, rows: IntArray) -> FloatArray:
-    scale, root, cubic, bend = self._SHAPES[rows].T
-    low, high = self._ENDS[rows].T
-    return bend * ((theta - low) * (theta - high)) - (np.tanh(scale * (theta - root)) + cubic * (theta - root) ** 3)
+  def test_a_failed_search_fails_its_own_bracket_alone(self) -> None:
+    """A NaN value or a search out of iterations fails only its bracket, and the ends are not evaluated again.
 
-  def _shape(self, row: int) -> Callable[[float], float]:
-    return lambda theta: float(self._shapes(np.array([theta]), np.array([row]))[0])
-
-  @pytest.mark.parametrize("tol", [1e-6, 1e-12])
-  def test_the_root_search_takes_scipys_brentq_steps(self, tol: float) -> None:
-    """Brent's method finds brentq's root exactly, with its evaluations less the two at the ends, one bracket or many.
-
-    The functions take brentq through interpolation, extrapolation and bisection. A port that took another step, such
-    as one that swapped ends of equal size or took another relative tolerance, lands elsewhere or counts differently;
-    one over many brackets that let a bracket's state reach another's, or kept stepping a bracket that converged,
-    differs from the bracket alone.
+    Row 0's line has values of equal size at the ends of [0, 1], so brentq first tries 0.5, where it is NaN. Row 1's
+    step leaves brentq only bisection, and with a tolerance of 1e-300 it needs about 700 halvings of [-1, 1], beyond
+    its 100 iterations. Row 2's line is exact under interpolation: one step from the ends' values lands on its root,
+    1.1 / 2 = 0.55, where it is 0. A search that let one bracket's failure reach another's, or raised, fails, and so
+    does one that evaluated the ends again, which counts 3 evaluations for row 2.
     """
-    rows = np.arange(len(self._SHAPES))
-    low, high = self._ENDS.T
+    rows = np.array([0, 1, 2])
+    ends = (np.array([0.0, -1.0, 0.0]), np.array([1.0, 1.0, 1.0]))
+    values = (self._lines(ends[0], rows), self._lines(ends[1], rows))
 
-    roots, used, failed = _search._brent_rows(  # noqa: SLF001
-      self._shapes, rows, (low, high), (self._shapes(low, rows), self._shapes(high, rows)), tol=tol
-    )
+    roots, used, failed = _search._roots(self._lines, rows, ends, values, tol=1e-300)  # noqa: SLF001
 
-    for row, (start, end) in enumerate(self._ENDS.tolist()):
-      f = self._shape(row)
-      reference, result = brentq(f, start, end, xtol=tol, full_output=True)
-      root, evaluations = _search._brent(f, start, end, f(start), f(end), tol=tol)  # noqa: SLF001
-      assert root == reference, row
-      assert evaluations == result.function_calls - 2, row
-      assert (roots[row], used[row], failed[row]) == (root, evaluations, False), row
-
-  def test_an_overflowing_step_is_taken_in_floats_as_brentq_takes_it(self) -> None:
-    """A trial step that overflows gives brentq's root as a float, without NumPy's overflow warning.
-
-    On [-1, 1], 1e300 (0.4 - x)^3 overflows in the extrapolated step, which C's doubles and Python's floats take
-    silently; a port whose tolerance was a NumPy float did its arithmetic in NumPy scalars, which warn, an error here.
-    """
-
-    def cubic(theta: float) -> float:
-      return 1e300 * (0.4 - theta) ** 3
-
-    reference, result = brentq(cubic, -1.0, 1.0, xtol=1e-6, full_output=True)
-    root, evaluations = _search._brent(cubic, -1.0, 1.0, cubic(-1.0), cubic(1.0), tol=1e-6)  # noqa: SLF001
-
-    assert type(root) is float
-    assert root == reference
-    assert evaluations == result.function_calls - 2
-
-  def test_a_nan_value_stops_the_root_search_as_scipys_brentq_does(self) -> None:
-    """A NaN value raises SciPy's brentq's ValueError for one bracket, and fails only its own bracket among many.
-
-    On [0, 1] the line 1 - 2 x has values of equal size at the ends, so the first step bisects to 0.5, where the
-    function is NaN. A search that went on from a NaN value, or a batched one that marked every bracket failed or
-    none, fails.
-    """
-
-    def line(theta: float) -> float:
-      return math.nan if theta == 0.5 else 1.0 - 2.0 * theta
-
-    def lines(theta: FloatArray, rows: IntArray) -> FloatArray:
-      return np.where((rows == 0) & (theta == 0.5), math.nan, 1.0 - 2.0 * theta + (rows == 1) * 0.1)
-
-    with pytest.raises(ValueError, match=r"x=0\.5 is NaN; solver cannot continue") as scipys:
-      brentq(line, 0.0, 1.0, xtol=1e-6)
-    with pytest.raises(ValueError, match=re.escape(str(scipys.value))):
-      _search._brent(line, 0.0, 1.0, 1.0, -1.0, tol=1e-6)  # noqa: SLF001
-    _, _, failed = _search._brent_rows(  # noqa: SLF001
-      lines, np.array([0, 1]), (np.zeros(2), np.ones(2)), (np.array([1.0, 1.1]), np.array([-1.0, -0.9])), tol=1e-6
-    )
-    np.testing.assert_array_equal(failed, [True, False])
-
-  def test_a_root_search_out_of_iterations_raises_as_scipys_brentq_does(self) -> None:
-    """Brent's method out of its 100 iterations raises brentq's RuntimeError, and fails that bracket among many.
-
-    A step from 1 to -1 at 1e-200 leaves Brent's method only bisection, and with a tolerance of 1e-300 it needs about
-    700 halvings of [-1, 1] to reach the step. A search that returned its last point as a root, or ran on, fails.
-    """
-
-    def step(theta: float) -> float:
-      return -1.0 if theta > 1e-200 else 1.0
-
-    def steps(theta: FloatArray, rows: IntArray) -> FloatArray:
-      return np.where(theta > np.where(rows == 0, 1e-200, 0.25), -1.0, 1.0)
-
-    with pytest.raises(RuntimeError, match="Failed to converge after 100 iterations"):
-      brentq(step, -1.0, 1.0, xtol=1e-300)
-    with pytest.raises(RuntimeError, match="Failed to converge after 100 iterations"):
-      _search._brent(step, -1.0, 1.0, 1.0, -1.0, tol=1e-300)  # noqa: SLF001
-    _, used, failed = _search._brent_rows(  # noqa: SLF001
-      steps, np.array([0, 1]), (np.full(2, -1.0), np.ones(2)), (np.ones(2), np.full(2, -1.0)), tol=1e-300
-    )
-    np.testing.assert_array_equal(failed, [True, False])
-    assert used[0] == 100
+    np.testing.assert_array_equal(failed, [True, True, False])
+    assert np.isnan(roots[:2]).all()
+    assert roots[2] == 1.1 / 2.0
+    np.testing.assert_array_equal(used, [0, 0, 1])
 
 
 class TestFallback:
