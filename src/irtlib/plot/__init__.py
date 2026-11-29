@@ -27,20 +27,27 @@ from ._examinees import (
   precision,
   prior_posterior,
 )
+from ._fit import empirical_icc, invariance, pathway_map, person_fit_map, person_profile, sx2_item
 from ._items import Curve, item_curve
 from ._screening import item_statistics, number_correct_histogram, rest_score_curve
 
 __all__ = [
   "Curve",
   "ability_histogram",
+  "empirical_icc",
+  "invariance",
   "item_curve",
   "item_person_map",
   "item_statistics",
   "likelihood",
   "number_correct_conversion",
   "number_correct_histogram",
+  "pathway_map",
+  "person_fit_map",
+  "person_profile",
   "population_posterior",
   "precision",
   "prior_posterior",
   "rest_score_curve",
+  "sx2_item",
 ]
