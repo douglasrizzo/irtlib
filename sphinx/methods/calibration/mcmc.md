@@ -172,8 +172,9 @@ parameters or the responses {cite:p}`Patz1999b{p. 351}`, and note that this is s
 of the likelihood averages over it exactly.
 
 **Run time.** On 20 items and 1,000 simulated examinees, a calibration with the default settings
-took 42 seconds for the 2PL, 57 for the 3PL and 59 for the 1PL, whose shared slope adds a step to
-each iteration, against at most 0.2 seconds for {doc}`mml` (measured 2026-11-28). Patz and
+took 46 seconds for the 2PL, 64 for the 3PL and 66 for the 1PL, whose shared slope adds a step to
+each iteration, against at most 0.2 seconds for {doc}`mml` (measured 2026-11-28). The marginal
+log-likelihood recorded after each iteration takes about a tenth of that. Patz and
 Junker's chains of 7,400 iterations took about 5.7 hours each in S-Plus {cite:p}`Patz1999a{p. 170}`,
 and Kim and Bolt's of 10,000 about 3 hours in WinBUGS {cite:p}`Kim2007{p. 46}`. The 3PL mixes
 slowly: its draws had significant autocorrelations up to lag 350, where the 2PL's had none at lag
