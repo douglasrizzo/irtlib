@@ -89,8 +89,8 @@ def _named(ax: Axes) -> list[tuple[str, tuple[float, float]]]:
 
 # Four items, each parameter in its own range so that a plot reading another column shows it: a near 1, b near 0, c
 # near 0.2 and d near 0.9. The true items are a bank whose second name holds a dollar sign; the estimates miss them by
-# 0.25, 0.5, NaN and 0.3 in every column, with standard errors 0.1, 0.1, 0.1 and 0.3: 2.5, 5 and 1 standard errors.
-# The third item has no estimate and is left out.
+# 0.198, 0.5, infinity and 0.3 in every column, with standard errors 0.1, 0.1, 0.1 and 0.3: 1.98, 5 and 1 standard
+# errors. The third item's estimate is not finite, so it is left out.
 TRUE = np.array([
   [1.0, -1.0, 0.20, 0.90],
   [1.2, 0.0, 0.21, 0.91],
@@ -98,7 +98,7 @@ TRUE = np.array([
   [1.6, 1.0, 0.23, 0.93],
 ])
 TRUE_ITEMS = ItemBank(TRUE, names=["first", "$2 item", "third", "fourth"])
-MISS = np.array([0.25, 0.5, np.nan, 0.3])
+MISS = np.array([0.198, 0.5, np.inf, 0.3])
 ESTIMATED = _calibration(TRUE + MISS[:, None], np.tile([0.1, 0.1, 0.1, 0.3], (4, 1)).T)
 
 
@@ -110,16 +110,17 @@ def test_parameter_recovery_draws_each_estimate_against_its_true_value_with_its_
 ) -> None:
   """Each item with an estimate is a dot at its true value and its estimate, its bar 1.96 standard errors each side.
 
-  The dots sit at the true values of the parameter's column and 0.25, 0.5 and 0.3 above them, the bars 0.196, 0.196
+  The dots sit at the true values of the parameter's column and 0.198, 0.5 and 0.3 above them, the bars 0.196, 0.196
   and 0.588 on each side. Fails if the plot reads another column of the items or the estimates, puts the estimates on
-  the x axis, builds the bars from the variances or from another quantile, or draws the item without an estimate.
+  the x axis, builds the bars from the variances or from another quantile, or draws the item whose estimate is
+  infinite.
   """
   ax = parameter_recovery(ESTIMATED, TRUE_ITEMS, parameter=parameter)
   x, y, lower, upper = _errorbars(ax)
   truth = TRUE[[0, 1, 3], column]
 
   np.testing.assert_allclose(x, truth)
-  np.testing.assert_allclose(y, truth + np.array([0.25, 0.5, 0.3]))
+  np.testing.assert_allclose(y, truth + np.array([0.198, 0.5, 0.3]))
   np.testing.assert_allclose(y - lower, K_95 * np.array([0.1, 0.1, 0.3]))
   np.testing.assert_allclose(upper - y, K_95 * np.array([0.1, 0.1, 0.3]))
 
@@ -137,16 +138,16 @@ def test_parameter_recovery_names_the_parameter_on_both_axes(parameter: Paramete
 
 @pytest.mark.parametrize(
   ("level", "named"),
-  [(0.95, ["first", "$2 item"]), (LEVEL_OF_2, ["first", "$2 item"]), (0.5, ["first", "$2 item", "fourth"])],
+  [(0.95, ["first", "$2 item"]), (LEVEL_OF_2, ["$2 item"]), (0.5, ["first", "$2 item", "fourth"])],
   ids=["95%", "k-of-2", "50%"],
 )
 def test_parameter_recovery_names_the_items_whose_interval_misses_the_truth(level: float, named: list[str]) -> None:
   """The items whose estimate lies more than k standard errors from their true value are named, as plain text.
 
-  The first item misses by 2.5 standard errors, the second by 5 and the fourth by 1: at 95% and at k = 2 the first two
-  are named; at 50%, where k is 0.674, the fourth too. Fails if the items inside the interval are
-  named, the names come from the item matrix's positions rather than the bank, or a name's dollar sign starts
-  mathtext.
+  The first item misses by 1.98 standard errors, the second by 5 and the fourth by 1: at 95%, where k is 1.96, the
+  first two are named; at k = 2 the second only; at 50%, where k is 0.674, all three. Fails if the items inside the
+  interval are named, if k does not follow the level, if the names come from the item matrix's positions rather than
+  the bank, or if a name's dollar sign starts mathtext.
   """
   ax = parameter_recovery(ESTIMATED, TRUE_ITEMS, level=level)
   rows = [TRUE_ITEMS.index(name) for name in named]
@@ -171,11 +172,11 @@ def test_parameter_recovery_names_the_items_of_a_matrix_by_position() -> None:
 
 
 def test_parameter_recovery_draws_the_identity_line_in_the_axes_colour() -> None:
-  """A line through (0, 0) of slope 1 marks perfect recovery, in the colour and width of the axes' spines, on axes of
-  equal scales.
+  """A line through (0, 0) of slope 1 marks perfect recovery, in the axes' colour, on axes of equal scales.
 
-  Fails if the line is missing, is a regression line, takes a colour of the style's cycle, which shifts the items'
-  colour, or if a unit of the true values is drawn longer than a unit of the estimates.
+  The line takes the colour and width of the axes' spines, and the scales are equalized by the axes' limits. Fails if
+  the line is missing, is a regression line, takes a colour of the style's cycle, which shifts the items' colour, or
+  if a unit of the true values is drawn longer than a unit of the estimates.
   """
   with plt.style.context("dark_background"):
     ax = parameter_recovery(ESTIMATED, TRUE_ITEMS)
@@ -184,7 +185,22 @@ def test_parameter_recovery_draws_the_identity_line_in_the_axes_colour() -> None
 
   assert (line.get_xy1(), line.get_slope()) == ((0, 0), 1)
   assert (line.get_color(), line.get_linewidth()) == (spine.get_edgecolor(), spine.get_linewidth())
-  assert ax.get_aspect() == 1
+  assert (ax.get_aspect(), ax.get_adjustable()) == (1, "datalim")
+
+
+def test_parameter_recovery_draws_on_axes_that_share_both_scales() -> None:
+  """Two calibrations side by side on axes that share x and y are drawn with equal scales, the boxes resized.
+
+  Fails if the plot equalizes the scales by the limits, which matplotlib refuses for axes sharing both scales with a
+  RuntimeError when the figure is drawn, far from the call.
+  """
+  figure, (left, right) = plt.subplots(1, 2, sharex=True, sharey=True)
+
+  parameter_recovery(ESTIMATED, TRUE_ITEMS, ax=left)
+  parameter_recovery(ESTIMATED, TRUE_ITEMS, ax=right)
+  figure.canvas.draw()
+
+  assert [(ax.get_aspect(), ax.get_adjustable()) for ax in (left, right)] == [(1, "box"), (1, "box")]
 
 
 @pytest.mark.parametrize(
@@ -208,12 +224,13 @@ def test_parameter_recovery_rejects_bad_input_before_drawing(
   assert plt.get_fignums() == []
 
 
-# Five items whose difficulties rank 1, 4, 0, 3; the third has no estimate, and the fourth's standard error is 0.4.
-ESTIMATES_B = np.array([0.5, -1.0, np.nan, 2.0, 0.0])
-ERRORS_B = np.array([0.1, 0.2, 0.3, 0.4, 0.5])
+# Six items; from the lowest difficulty, items 1, 4, 0 and 3. The third has no estimate, and the sixth an infinite
+# standard error, so both are left out.
+ESTIMATES_B = np.array([0.5, -1.0, np.nan, 2.0, 0.0, 1.0])
+ERRORS_B = np.array([0.1, 0.2, 0.3, 0.4, 0.5, np.inf])
 RANKED = _calibration(
-  np.column_stack([np.ones(5), ESTIMATES_B, np.zeros(5), np.ones(5)]),
-  np.column_stack([np.full(5, np.nan), ERRORS_B, np.full(5, np.nan), np.full(5, np.nan)]),
+  np.column_stack([np.ones(6), ESTIMATES_B, np.zeros(6), np.ones(6)]),
+  np.column_stack([np.full(6, np.nan), ERRORS_B, np.full(6, np.nan), np.full(6, np.nan)]),
 )
 
 
@@ -223,7 +240,8 @@ def test_item_estimates_ci_draws_the_items_in_order_of_their_estimates(level: fl
 
   The rows from 0 hold items 1, 4, 0 and 3, at -1, 0, 0.5 and 2, with bars of k times 0.2, 0.5, 0.1 and 0.4 on each
   side, k 1.96 at 0.95 and 2 at 0.9545. Fails if the items keep their order in the calibration, if the bars are
-  vertical, if the bars are not k standard errors wide, or if the item without an estimate takes a row.
+  vertical, if the bars are not k standard errors wide, or if the item without an estimate or the one with an infinite
+  standard error takes a row.
   """
   ax = item_estimates_ci(RANKED, level=level)
   x, y, lower, upper = _errorbars(ax, horizontal=True)
@@ -238,8 +256,8 @@ def test_item_estimates_ci_draws_the_items_in_order_of_their_estimates(level: fl
 def test_item_estimates_ci_names_each_row_by_the_items_position() -> None:
   """The rows' ticks read item_1, item_4, item_0 and item_3, across, as the calibration's items name them.
 
-  Fails if the names follow the rows rather than the items on them, count only the items drawn, or are written
-  vertically on the y axis, where they would run into one another.
+  The axis says the rows run from the lowest estimate. Fails if the names follow the rows rather than the items on
+  them, count only the items drawn, or are written vertically on the y axis, where they would run into one another.
   """
   ax = item_estimates_ci(RANKED)
   ticks = ax.get_yticklabels()
@@ -247,6 +265,7 @@ def test_item_estimates_ci_names_each_row_by_the_items_position() -> None:
   np.testing.assert_allclose(ax.get_yticks(), np.arange(4))
   assert [tick.get_text() for tick in ticks] == ["item_1", "item_4", "item_0", "item_3"]
   assert {tick.get_rotation() for tick in ticks} == {0.0}
+  assert ax.get_ylabel() == "Item, from the lowest estimate to the highest"
 
 
 def test_item_estimates_ci_ticks_whole_numbers_past_thirty_items() -> None:

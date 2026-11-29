@@ -57,10 +57,10 @@ def parameter_recovery(  # noqa: PLR0913 - the calibration and the true items, t
   """Plot each item's estimate of one parameter against its true value, with a confidence interval, as in a simulation.
 
   Each item is a dot at its true and its estimated value, with a vertical bar of k standard errors on each side of the
-  estimate, k the standard normal quantile of (1 + ``level``) / 2: 1.96 at 0.95, near the k = 2 that
-  :cite:t:`Wright1982` (p. 115) take for about 95 percent. The identity line marks perfect recovery, as the line of
-  their Figure 4.3b (p. 74) marks agreement between two calibrations. An item whose interval misses its true value is
-  named. An item without a finite estimate and standard error is left out.
+  estimate, k the standard normal quantile of (1 + ``level``) / 2 (1.96 at 0.95). The identity line marks perfect
+  recovery, as the line of Figure 4.3b of :cite:t:`Wright1982` (p. 74) marks agreement between two calibrations, on
+  axes of equal scales. An item whose interval misses its true value is named; an item without a finite estimate and
+  standard error is left out.
 
   .. plot::
       :filename-prefix: parameter_recovery
@@ -124,7 +124,9 @@ def parameter_recovery(  # noqa: PLR0913 - the calibration and the true items, t
   ax.errorbar(truth, estimates, yerr=reach, fmt="o", label=label)
   missed = numpy.abs(estimates - truth) > reach
   name_points(ax, truth[missed], estimates[missed], [bank.names[item] for item in shown[missed]])
-  ax.set_aspect("equal", adjustable="datalim")
+  # matplotlib refuses to equalize the scales by the limits of axes that share both, so those resize their box
+  shared = all(len(group.get_siblings(ax)) > 1 for group in (ax.get_shared_x_axes(), ax.get_shared_y_axes()))
+  ax.set_aspect("equal", adjustable="box" if shared else "datalim")
   ax.set_xlabel(f"True {_name(parameter)}")
   ax.set_ylabel(f"Estimated {_name(parameter)}")
   return ax
@@ -142,10 +144,9 @@ def item_estimates_ci(
   """Plot each item's estimate of one parameter with its confidence interval, the items sorted by their estimates.
 
   Each item is a dot at its estimate on a row of its own, the lowest at the bottom, with a horizontal bar of k standard
-  errors on each side, k the standard normal quantile of (1 + ``level``) / 2: 1.96 at 0.95, near the k = 2 that
-  :cite:t:`Wright1982` (p. 115) take for about 95 percent. The items are named by their positions in the calibration,
-  as in its ``items``, on the ticks when there are at most 30 of them. An item without a finite estimate and standard
-  error is left out.
+  errors on each side, k the standard normal quantile of (1 + ``level``) / 2 (1.96 at 0.95). With at most 30 items
+  drawn, the ticks name them by their positions in the calibration, as in its ``items``; with more, they number the
+  rows from 0. An item without a finite estimate and standard error is left out.
 
   .. plot::
       :filename-prefix: item_estimates_ci
@@ -200,6 +201,7 @@ def item_estimates_ci(
 
   ax.errorbar(estimates[order], rows, xerr=reach[order], fmt="o", label=label)
   label_items(ax, rows, [names[item] for item in shown[order]], on_y=True)
+  ax.set_ylabel("Item, from the lowest estimate to the highest")
   ax.set_xlabel(f"{_name(parameter).capitalize()}, with its {100 * level:g}% confidence interval")
   return ax
 

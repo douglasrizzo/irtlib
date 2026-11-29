@@ -67,7 +67,7 @@ calibrated items, item by item and examinee by examinee.
 
 The plots of a calibration: how close its estimates come to the items a simulation drew the
 responses from, how precise they are and how its algorithm converged; and how close ability
-estimates come to the abilities they were drawn at.
+estimates come to the abilities the responses were drawn at.
 
 ```{eval-rst}
 .. autofunction:: irtlib.plot.parameter_recovery
