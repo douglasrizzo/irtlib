@@ -4,6 +4,15 @@ irtlib is in its design phase: the planned work, and the order it comes in, is i
 [backlog](https://github.com/douglasrizzo/irtlib/blob/dev/backlog/README.md). Pick a card, do its
 work in a pull request into `dev`, and delete the card in that pull request.
 
+## Licensing
+
+A contribution is licensed under irtlib's
+[BSD 3-Clause License](https://github.com/douglasrizzo/irtlib/blob/dev/LICENSE), as GitHub's Terms
+of Service set for a repository with a license (section D.6, "Contributions Under Repository
+License"); there is no contributor agreement to sign. Code is written for irtlib from the published
+source of its method, or calls a dependency; code translated from another project, whatever its
+license, is not accepted (ADR-0013).
+
 ## Development setup
 
 Clone the repository, then install the development tools with [uv](https://docs.astral.sh/uv/) and

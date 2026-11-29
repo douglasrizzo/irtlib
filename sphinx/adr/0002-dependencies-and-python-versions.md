@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted 2026-11-26; catsim removed 2026-11-27; plot extra added 2026-11-28
+Accepted 2026-11-26; catsim removed 2026-11-27; plot extra added 2026-11-28; license check added
+2026-11-29
 
 ## Context
 
@@ -33,7 +34,8 @@ development lock file:
 - catsim, at a fixed commit, is a development dependency of the benchmarks alone (ADR-0004), in a
   dependency group of its own that neither the tests nor CI install.
 - It supports Python 3.12 and later. Its development lock and local tools use 3.13, as catsim's do.
-- A new runtime dependency needs an ADR of its own.
+- A new runtime dependency needs an ADR of its own. A runtime dependency or an optional extra needs a
+  permissive license compatible with irtlib's BSD-3-Clause (ADR-0013).
 
 ## Consequences
 
