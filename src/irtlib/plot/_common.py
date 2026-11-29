@@ -25,6 +25,8 @@ _MAX_NAMED_TICKS = 30
 
 _MIN_ABILITIES = 2
 """The fewest abilities a curve is drawn at: a line needs two points."""
+_NUMBER_CORRECT_MARGIN = 0.5
+"""How far an axis of numbers correct reaches past 0 and past the number of items."""
 
 
 def prepare_axes(ax: Axes | None, title: str | None) -> Axes:
@@ -396,6 +398,24 @@ def label_items(ax: Axes, positions: IntArray, names: Sequence[str], *, on_y: bo
     axis.set_ticks(positions, names, rotation=0 if on_y else 90, parse_math=False)
   else:
     integer_ticks(axis)
+
+
+def number_correct_axis(ax: Axes, n_items: int) -> None:
+  """Label the x axis as the number correct, ticked at whole numbers from 0 to ``n_items`` and at none beyond.
+
+  The axis reaches half a unit past each end, so that a bar or a dot at 0 or at ``n_items`` fits and no whole number
+  past them gets a tick.
+
+  Parameters
+  ----------
+  ax : matplotlib.axes.Axes
+      The axes whose x axis counts numbers correct.
+  n_items : int
+      The number of items, the highest number correct.
+  """
+  integer_ticks(ax.xaxis)
+  ax.set_xlim(-_NUMBER_CORRECT_MARGIN, n_items + _NUMBER_CORRECT_MARGIN)
+  ax.set_xlabel("Number correct")
 
 
 def integer_ticks(axis: Axis) -> None:

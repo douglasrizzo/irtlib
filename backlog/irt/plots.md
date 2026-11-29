@@ -22,14 +22,19 @@ tables remain. catsim deletes its copy of a plot once irtlib has it.
 - `irtlib.plot.item_curve`, with the calling conventions of ADR-0011. Called once per curve with
   one `theta`, it draws the curves of several items, or an item's generating and calibrated curves,
   on one range.
+- `irtlib.plot.bank_information` (with each item's peak and the information over an interval),
+  `standard_error`, `expected_score`, `reliability` and `relative_efficiency`: the test functions.
 - `irtlib.plot.item_person_map`, `likelihood` (of one examinee's responses), `ability_histogram`,
   `prior_posterior`, `population_posterior` and `precision`: the examinees on the scale.
 - The fit plots `empirical_icc`, `sx2_item`, `pathway_map`, `invariance`, `person_profile` and
   `person_fit_map`.
+- `irtlib.plot.number_correct_histogram` (with the counts a model expects), `item_statistics` and
+  `rest_score_curve` (with a kernel smooth): the screening of the responses; and
+  `number_correct_conversion`, the EAP by number correct.
 - The calibration diagnostics `parameter_recovery`, `item_estimates_ci`, `estimator_bias` and
   `convergence`.
-- catsim's `catsim.plot` draws `bank_information` (with a second y axis for the standard error),
-  `expected_score`, `item_person_map` and `likelihood` (of a CAT session), which move here.
+- catsim's `catsim.plot` draws `bank_information`, `expected_score`, `item_person_map` and
+  `likelihood` (of a CAT session), which irtlib has.
 - A plot whose "Needs" column is filled waits for that quantity in irtlib's results.
 
 ## Proposal
@@ -43,44 +48,11 @@ hand-worked cases. A PR that draws a plot deletes its row; the last one deletes 
 |---|---|---|---|---|
 | Characteristic curve with a confidence envelope (`item_envelope`) | An item's estimated curve with a 95% band from the uncertainty of its parameter estimates. |  |  | mirt 1.48 manual, p. 94, itemplot CE, CEalpha, CEdraws |
 
-### Test functions
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| Test information (`test_information`) | The sum of the items' information against ability, for a bank or chosen sets of its items. | `bank_information(se=False)` |  | Chalmers 2012, p. 27, Fig. 1; Rizopoulos 2006, p. 13, Fig. 1; mirt 1.48 manual, p. 194, plot 'info'; TAM 4.3-25, IRT.informationCurves; eRm 1.0-10, plotINFO |
-| Test information and standard error (`test_information_se`) | Test information above, its standard error 1/√I(θ) below, sharing the ability axis. | `bank_information(se=True)` |  | mirt 1.48 manual, p. 194, plot 'infoSE'; PP 1.0.0, pp-plots 'precision' |
-| Standard error of measurement (`test_se`) | The test's standard error 1/√I(θ) against ability, for one or more item sets. |  |  | mirt 1.48 manual, p. 194, plot 'SE'; Wright & Masters 1982, p. 177, Fig. 8.3f |
-| Test characteristic curve (`test_characteristic`) | The expected number correct against ability: the sum of the items' characteristic curves. | `expected_score` |  | mirt 1.48 manual, p. 194, plot 'score'; Wright & Stone 1979, p. 132, Fig. 6.3.1 |
-| Conditional reliability (`test_reliability`) | irtlib.irt.reliability against ability: I(θ) / (I(θ) + 1/σ²). |  |  | mirt 1.48 manual, p. 194, plot 'rxx' |
-| Relative efficiency of two forms (`relative_efficiency`) | The ratio of two item sets' information at each ability, on a log scale around 1. |  |  | mirt 1.48 manual, p. 94, itemplot 'RE'; p. 93, relative test information; Wright & Masters 1982, p. 177, Fig. 8.3f |
-| Information over an interval (`information_area`) | Test information with the area over an ability interval shaded and its share of the total. |  |  | Rizopoulos 2006, p. 13, Fig. 1; mirt 1.48 manual, p. 7, areainfo |
-
-### Examinees on the scale
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| Targeting (a figure in `ability_histogram`) | The examinees' abilities above, the test information below with a tick at each item's location: `ability_histogram` stacked over `bank_information` with its `locations=`, drawn in `ability_histogram`'s docstring once `bank_information` is on `dev`. |  |  | Wright & Stone 1979, p. 138, Fig. 6.7.1; PP 1.0.0, pp-plots 'precision' |
-| Sum score to θ (`sum_score_conversion`) | The EAP estimate of each sum score, with a band of one posterior standard deviation. |  | EAP estimates for sum scores | mirt 1.48 manual, p. 74, fscores method 'EAPsum' |
-
-### Fit
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| Observed and expected sum scores (`sum_score_fit`) | How many examinees got each sum score, against the number the calibrated model expects. |  | the model's sum-score distribution | mirt 1.48 manual, p. 194, plot 'EAPsum'; source SingleGroup-methods.R:1262-1270 |
-
 ### Calibration diagnostics
 
 | Plot | What it draws | catsim | Needs | Sources |
 |---|---|---|---|---|
 | MCMC trace (`mcmc_trace`) | The draws of one item parameter from three chains with dispersed starting values. |  | a Markov chain Monte Carlo calibration (card estimation/bayesian-mcmc) | Kim & Bolt 2007, p. 43, Fig. 2; p. 45, Fig. 3; sirt 4.2-133, plot.mcmc.sirt |
-
-### Screening the responses
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| Sum score distribution (`sum_score_histogram`) | How many examinees got each number correct. |  |  | mirt 1.48 manual, p. 54, empirical_plot 'hist' |
-| Classical item statistics (`item_statistics`) | Each item's item-rest correlation against its proportion correct. |  | the proportion correct and item-rest correlation of each item, classical statistics irtlib does not compute | mirt 1.48 manual, p. 54, empirical_plot 'discrim_diff'; p. 55, discrim.cut |
-| Proportion correct by rest score (`rest_score_curve`) | The proportion correct at each score on the other items, with a kernel smooth. |  |  | mirt 1.48 manual, p. 54, empirical_plot 'prop' with smooth; sirt 4.2-133, plot.np.dich; eRm 1.0-10, plotICC empICC 'kernel'; iarm 0.4.3, ICCplot |
 
 ## Tests
 
@@ -91,11 +63,5 @@ hand-worked cases. A PR that draws a plot deletes its row; the last one deletes 
 
 Every location above was read on the shelf on 2026-11-28.
 
-- Chalmers, R. P. (2012). mirt: A multidimensional item response theory package for the R environment. Journal of Statistical Software, 48(6), 1-29. doi:10.18637/jss.v048.i06
 - Kim, J.-S., & Bolt, D. M. (2007). Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4), 38-51. doi:10.1111/j.1745-3992.2007.00107.x
-- Magis, D. (2013). A note on the item information function of the four-parameter logistic model. Applied Psychological Measurement, 37(4), 304-315. doi:10.1177/0146621613475471
-- Orlando, M., & Thissen, D. (2000). Likelihood-based item-fit indices for dichotomous item response theory models. Applied Psychological Measurement, 24(1), 50-64. doi:10.1177/01466216000241003
-- Rizopoulos, D. (2006). ltm: An R package for latent variable modeling and item response theory analyses. Journal of Statistical Software, 17(5), 1-25. doi:10.18637/jss.v017.i05
-- Wright, B. D., & Masters, G. N. (1982). Rating scale analysis. MESA Press.
-- Wright, B. D., & Stone, M. H. (1979). Best test design. MESA Press.
-- R packages, read on the shelf as their manuals and help pages: mirt 1.48 (CRAN reference manual of 2026-10-06), eRm 1.0-10, TAM 4.3-25, sirt 4.2-133, iarm 0.4.3, PP 1.0.0.
+- R packages, read on the shelf as their manuals and help pages: mirt 1.48 (CRAN reference manual of 2026-10-06), sirt 4.2-133.

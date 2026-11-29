@@ -84,7 +84,7 @@ def item_rest_correlation(responses: npt.ArrayLike) -> FloatArray:
   matrix = response_matrix(responses)
   answered = ~numpy.isnan(matrix)
   scores = numpy.where(answered, matrix, 0.0)
-  rest = scores.sum(axis=1, keepdims=True) - scores
+  rest = _rest_scores(matrix)
   n_answered = answered.sum(axis=0)
   # an item nobody answered divides 0 by 0, which leaves its means NaN
   with numpy.errstate(invalid="ignore"):
@@ -96,3 +96,9 @@ def item_rest_correlation(responses: npt.ArrayLike) -> FloatArray:
   correlation = numpy.divide(covariance, numpy.sqrt(spread), out=numpy.full(spread.shape, numpy.nan), where=spread > 0)
   # rounding can carry a perfect correlation one unit in the last place past -1 or 1; NaN passes through
   return numpy.clip(correlation, -1.0, 1.0)
+
+
+def _rest_scores(matrix: FloatArray) -> FloatArray:
+  """Return each examinee's rest score for each item, the number correct on the other items the examinee answered."""
+  correct = numpy.where(numpy.isnan(matrix), 0.0, matrix)
+  return correct.sum(axis=1, keepdims=True) - correct

@@ -23,25 +23,33 @@ from ._examinees import (
   ability_histogram,
   item_person_map,
   likelihood,
+  number_correct_conversion,
   population_posterior,
   precision,
   prior_posterior,
 )
 from ._fit import empirical_icc, invariance, pathway_map, person_fit_map, person_profile, sx2_item
 from ._items import Curve, item_curve
+from ._screening import item_statistics, number_correct_histogram, rest_score_curve
+from ._test_functions import bank_information, expected_score, relative_efficiency, reliability, standard_error
 
 __all__ = [
   "Curve",
   "Parameter",
   "ability_histogram",
+  "bank_information",
   "convergence",
   "empirical_icc",
   "estimator_bias",
+  "expected_score",
   "invariance",
   "item_curve",
   "item_estimates_ci",
   "item_person_map",
+  "item_statistics",
   "likelihood",
+  "number_correct_conversion",
+  "number_correct_histogram",
   "parameter_recovery",
   "pathway_map",
   "person_fit_map",
@@ -49,5 +57,9 @@ __all__ = [
   "population_posterior",
   "precision",
   "prior_posterior",
+  "relative_efficiency",
+  "reliability",
+  "rest_score_curve",
+  "standard_error",
   "sx2_item",
 ]
