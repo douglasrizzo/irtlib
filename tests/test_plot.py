@@ -19,9 +19,14 @@ from matplotlib.axes import Axes
 import irtlib
 import irtlib.plot
 from irtlib import ItemBank, plot
+from irtlib.cml import CMLCalibrator
+from irtlib.drawing import draw_responses
 
 # Items that every plot of items takes, and each such plot, given its data and waiting for its keyword options.
 _ITEMS = ItemBank(np.array([[1.0, 0.0, 0.0, 1.0]]))
+# A conditional calibration of three Rasch items, with their covariances, for the plots of a calibrated item.
+_RASCH = np.array([[1.0, -1.0, 0.0, 1.0], [1.0, 0.0, 0.0, 1.0], [1.0, 1.0, 0.0, 1.0]])
+_CALIBRATION = CMLCalibrator().calibrate(draw_responses(np.linspace(-2, 2, 60), _RASCH, rng=0))
 _PLOTS: dict[str, Callable[..., Axes]] = {
   "item_curve": partial(plot.item_curve, _ITEMS, 0),
   "bank_information": partial(plot.bank_information, _ITEMS),
@@ -29,6 +34,7 @@ _PLOTS: dict[str, Callable[..., Axes]] = {
   "expected_score": partial(plot.expected_score, _ITEMS),
   "reliability": partial(plot.reliability, _ITEMS),
   "relative_efficiency": partial(plot.relative_efficiency, _ITEMS, _ITEMS),
+  "item_envelope": partial(plot.item_envelope, _CALIBRATION, 0, rng=0),
 }
 
 

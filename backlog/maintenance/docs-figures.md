@@ -1,10 +1,10 @@
 ---
 title: Draw the documentation's figures
 kind: docs
-status: blocked
+status: needs-decision
 priority: 4
 effort: M
-blocked_by: [irt/plots]
+blocked_by: []
 raised_by: [maintainer on 2026-11-28]
 ---
 
@@ -21,7 +21,7 @@ docstring carries one figure of its own.
 ## What irtlib and catsim have now
 
 - `irtlib.plot` draws one item's characteristic and information curves, with matplotlib as the
-  `plot` extra (ADR-0011); the rest of the plots the maintainer chose are listed in `irt/plots`.
+  `plot` extra (ADR-0011), and every other plot of the catalogue the maintainer chose on 2026-11-28.
   The docs build has matplotlib's plot directive, drawing SVG in the style of
   `sphinx/_static/figures.mplstyle`, a copy of catsim's, not yet recolored.
 - catsim draws its documentation's figures the same way, calling `catsim.plot`. irtlib's docs build
