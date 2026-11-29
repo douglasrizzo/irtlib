@@ -5,7 +5,7 @@ import math
 import numpy
 import numpy.typing as npt
 from matplotlib.axes import Axes
-from matplotlib.ticker import FuncFormatter, MaxNLocator
+from matplotlib.ticker import FuncFormatter
 
 from .. import irt
 from .._responses import response_matrix
@@ -14,7 +14,7 @@ from ..bank import ItemBank
 from ..irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED
 from ..quadrature import LogPrior, QuadratureGrid, normal_log_prior, posterior, prior_masses
 from ..typing import FloatArray
-from ._common import abilities, as_bank, prepare_axes, reference_style
+from ._common import abilities, as_bank, number_correct_axis, prepare_axes, reference_style
 
 _LIKELIHOOD_THETAS = numpy.linspace(THETA_MIN_EXTENDED, THETA_MAX_EXTENDED, 481)
 """The abilities a likelihood is drawn at: -6 to 6, 0.025 apart."""
@@ -480,7 +480,7 @@ def number_correct_conversion(
   r"""Plot the EAP estimate of each number correct, with bars of one standard error on each side.
 
   The dots, joined by a line, are the conversion table of a test scored by its number correct, from 0 to the number of
-  items; the x axis ticks whole numbers. The :doc:`/methods/ability/number-correct-eap` page gives the estimates.
+  items. The :doc:`/methods/ability/number-correct-eap` page gives the estimates.
 
   .. plot::
       :filename-prefix: number_correct_conversion
@@ -513,8 +513,7 @@ def number_correct_conversion(
   scores = numpy.arange(estimates.theta.size)
   ax = prepare_axes(ax, title)
   ax.errorbar(scores, estimates.theta, yerr=estimates.standard_errors, fmt="o-", label=label)
-  ax.xaxis.set_major_locator(MaxNLocator(integer=True))
-  ax.set_xlabel("Number correct")
+  number_correct_axis(ax, estimates.theta.size - 1)
   ax.set_ylabel(r"$\hat\theta$")
   return ax
 

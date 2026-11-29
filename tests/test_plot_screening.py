@@ -9,7 +9,6 @@ from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 
 from irtlib.ability import NumberCorrectEstimates, number_correct_eap
-from irtlib.classical import item_rest_correlation
 from irtlib.plot import item_statistics, number_correct_histogram, rest_score_curve
 from irtlib.quadrature import QuadratureGrid
 
@@ -57,14 +56,33 @@ class TestNumberCorrectHistogram:
     assert _bars(ax) == [(0.0, 1), (1.0, 0), (2.0, 1), (3.0, 0)]
     assert ax.get_legend_handles_labels()[1] == ["form A"]
 
-  def test_number_correct_histogram_rejects_a_matrix_without_examinees_before_drawing(self) -> None:
-    """A response matrix with no rows raises before any figure exists.
+  @pytest.mark.parametrize(
+    ("shape", "message"),
+    [((0, 3), "responses has no rows"), ((4, 0), "responses has no columns")],
+    ids=["no-examinees", "no-items"],
+  )
+  def test_number_correct_histogram_rejects_a_matrix_without_examinees_or_items_before_drawing(
+    self, shape: tuple[int, int], message: str
+  ) -> None:
+    """A response matrix with no rows, or no columns, raises before any figure exists.
 
-    Fails if an empty histogram is drawn, or a figure is left open behind the error.
+    Fails if an empty histogram is drawn, or one bar at 0 for a test of no items, or a figure is left open behind the
+    error.
     """
-    with pytest.raises(ValueError, match="responses has no rows"):
-      number_correct_histogram(np.empty((0, 3)))
+    with pytest.raises(ValueError, match=message):
+      number_correct_histogram(np.zeros(shape))
     assert plt.get_fignums() == []
+
+  def test_number_correct_histogram_ticks_no_number_past_the_items(self) -> None:
+    """On a 20-item test the x axis runs from -0.5 to 20.5, so that it ticks no whole number past 20.
+
+    Fails if matplotlib's margins stretch the axis to 21 or beyond, where a tick names a number correct nobody can get.
+    """
+    ax = number_correct_histogram(np.ones((3, 20)))
+    ax.figure.canvas.draw()
+
+    assert ax.get_xlim() == (-0.5, 20.5)
+    assert max(tick for tick in ax.get_xticks() if ax.get_xlim()[0] <= tick <= ax.get_xlim()[1]) <= 20
 
   def test_number_correct_histogram_draws_the_counts_a_model_expects(self) -> None:
     """Six examinees and a Rasch item at 0 under a symmetric prior expect 3 at each number correct, dotted in black.
@@ -235,7 +253,6 @@ class TestItemStatistics:
     (dots,) = ax.get_lines()
 
     np.testing.assert_allclose(np.asarray(dots.get_xydata()), [[0.75, 1 / np.sqrt(3)], [0.5, 1 / np.sqrt(3)]])
-    np.testing.assert_allclose(np.asarray(dots.get_ydata()), item_rest_correlation(self.RESPONSES)[:2])
     assert (ax.get_xlabel(), ax.get_ylabel()) == ("Proportion correct", "Item-rest correlation")
     assert dots.get_label() == "form A"
 

@@ -3,14 +3,13 @@
 import numpy
 import numpy.typing as npt
 from matplotlib.axes import Axes
-from matplotlib.ticker import MaxNLocator
 
 from .._responses import response_matrix
 from ..ability import NumberCorrectEstimates
 from ..bank import _generated_names
 from ..classical import _rest_scores, item_rest_correlation, proportion_correct
 from ..typing import FloatArray, IntArray
-from ._common import item_position, prepare_axes
+from ._common import integer_ticks, item_position, number_correct_axis, prepare_axes, reference_style
 
 _BAR_WIDTH = 0.8
 """The width of a bar at each number correct, which leaves a gap between neighbouring numbers."""
@@ -18,6 +17,8 @@ _SMOOTH_POINTS = 201
 """The rest scores a kernel smooth is evaluated at, evenly spaced from the lowest to the highest."""
 _BANDWIDTH_FACTOR = 1.06
 """The factor of the rule-of-thumb bandwidth, 1.06 s n^(-1/5), of Mazza, Punzo and McGuire (2014, p. 6, Equation 5)."""
+_MIN_SMOOTH_SCORES = 2
+"""The fewest distinct rest scores a kernel smooth needs: with one, their standard deviation and bandwidth are 0."""
 
 
 def number_correct_histogram(
@@ -30,10 +31,9 @@ def number_correct_histogram(
 ) -> Axes:
   """Plot how many examinees got each number correct, from 0 to the number of items, and how many a model expects.
 
-  An examinee's number correct counts the items the examinee answered correctly, so a missing response adds nothing.
-  Every number from 0 to the number of items has a bar, empty or not, and the x axis ticks whole numbers. With
-  ``expected``, dots joined by a line in the axes' edge colour mark the number of examinees the model expects at each
-  number correct, its probability times the number of examinees, and both are labelled for a legend. The
+  An examinee's number correct counts the items answered correctly, and every number from 0 to the number of items
+  has a bar, empty or not. With ``expected``, dots joined by a line mark the number of examinees the model expects at
+  each number correct, its probability times the number of examinees, both labelled for a legend; the
   :doc:`/methods/ability/number-correct-eap` page gives the probabilities.
 
   .. plot::
@@ -82,7 +82,7 @@ def number_correct_histogram(
   TypeError
       If the responses are neither Booleans, integers nor floats, before any figure is created.
   ValueError
-      If ``responses`` is not a matrix with at least one row, or a response is not 0, 1 or NaN; or, with
+      If ``responses`` is not a matrix with at least one row and one column, or a response is not 0, 1 or NaN; or, with
       ``expected``, a response is missing or ``expected`` is not of the same number of items, before any figure is
       created.
   """
@@ -91,21 +91,23 @@ def number_correct_histogram(
     msg = "responses has no rows; pass the responses of at least one examinee"
     raise ValueError(msg)
   n_items = matrix.shape[1]
+  if n_items == 0:
+    msg = "responses has no columns; pass the responses to at least one item"
+    raise ValueError(msg)
   if expected is not None:
     _check_expected(matrix, expected)
   counts = numpy.bincount(numpy.nansum(matrix, axis=1).astype(int), minlength=n_items + 1)
   scores = numpy.arange(n_items + 1)
+  if label is None and expected is not None:
+    label = "Observed"
   ax = prepare_axes(ax, title)
-  if expected is None:
-    ax.bar(scores, counts, _BAR_WIDTH, label=label)
-  else:
-    ax.bar(scores, counts, _BAR_WIDTH, label="Observed" if label is None else label)
+  ax.bar(scores, counts, _BAR_WIDTH, label=label)
+  if expected is not None:
     # The bars and a line take the first colour of their cycles alike, so the line takes the axes' edge colour.
     expected_counts = matrix.shape[0] * expected.probability
-    ax.plot(scores, expected_counts, "o-", color=ax.spines["bottom"].get_edgecolor(), label="Expected")
+    ax.plot(scores, expected_counts, "o-", color=reference_style(ax)[0], label="Expected")
     ax.legend()
-  ax.xaxis.set_major_locator(MaxNLocator(integer=True))
-  ax.set_xlabel("Number correct")
+  number_correct_axis(ax, n_items)
   ax.set_ylabel("Examinees")
   return ax
 
@@ -183,11 +185,10 @@ def rest_score_curve(
 ) -> Axes:
   """Plot an item's proportion correct at each rest score, the number correct on the other items.
 
-  Only the examinees who answered the item count, and a missing response to another item adds nothing to a rest
-  score, as the :doc:`/methods/classical` page sets out. Each rest score that some examinee has is a dot, and the dots
-  are joined in order; the x axis ticks whole numbers. With ``smooth``, the dots stand alone, and a line in their
-  colour is a kernel smooth of the item's responses on the rest scores: Ramsay's (1991) estimator as
-  :cite:t:`Mazza2014` (pp. 3-6) describe it, with the rest score in place of their ordinal ability estimate.
+  Only examinees who answered the item count; a missing response elsewhere adds nothing to a rest score
+  (:doc:`/methods/classical`). Each rest score some examinee has is a dot, joined in order. With ``smooth``, the dots
+  stand alone and a line in their colour is the kernel smooth of :cite:t:`Mazza2014` (pp. 3-6), over rest scores
+  rather than ability estimates, with their sample standard deviation in the bandwidth.
 
   .. plot::
       :filename-prefix: rest_score_curve
@@ -247,7 +248,7 @@ def rest_score_curve(
   examinees = numpy.bincount(rest, minlength=n_items)
   right = numpy.bincount(rest, weights=matrix[answered, item], minlength=n_items)
   scores = numpy.flatnonzero(examinees)
-  if smooth and scores.size < 2:  # noqa: PLR2004 - a smooth needs two rest scores, a spread
+  if smooth and scores.size < _MIN_SMOOTH_SCORES:
     msg = f"the rest scores of item {item} take the single value {scores[0]}; there is nothing to smooth"
     raise ValueError(msg)
   label = _generated_names(n_items)[item] if label is None else label
@@ -256,7 +257,7 @@ def rest_score_curve(
   if smooth:
     span = numpy.linspace(scores[0], scores[-1], _SMOOTH_POINTS)
     ax.plot(span, _kernel_smooth(scores, examinees[scores], right[scores], span), color=dots.get_color(), label=label)
-  ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+  integer_ticks(ax.xaxis)
   ax.set_xlabel("Rest score")
   ax.set_ylabel("Proportion correct")
   return ax
@@ -279,10 +280,13 @@ def _check_expected(matrix: FloatArray, expected: NumberCorrectEstimates) -> Non
 def _kernel_smooth(scores: IntArray, examinees: IntArray, right: FloatArray, span: FloatArray) -> FloatArray:
   """Return the Nadaraya-Watson regression of the responses on the rest scores at each point of ``span``.
 
-  ``examinees`` and ``right`` count, at each rest score of ``scores``, the examinees and the correct responses, so each
-  sum over the examinees of Mazza et al. (2014, p. 4, Equation 3) is a sum over the rest scores. The kernel is the
-  Gaussian (p. 4), and the bandwidth 1.06 times the rest scores' sample standard deviation times the number of
-  examinees to the power -1/5 (p. 6, Equation 5).
+  It is Ramsay's (1991) estimator as Mazza et al. (2014, pp. 3-4, Equations 1-3) describe it, with a Gaussian kernel
+  (p. 4) and the bandwidth 1.06 s n^(-1/5) (p. 6, Equation 5). ``examinees`` and ``right`` count, at each rest score of
+  ``scores``, the examinees and the correct responses, so each of Equation 3's sums over the examinees is a sum over
+  the rest scores. It departs from them twice. The regression runs on the rest scores, where theirs runs on ordinal
+  ability estimates, normal quantiles of the ranks of the total score (pp. 4-5). And s is the rest scores' sample
+  standard deviation, with divisor n - 1, irtlib's choice where Equation 5 takes the ability's standard deviation and
+  names no divisor (p. 6).
 
   Returns
   -------

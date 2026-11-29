@@ -410,7 +410,7 @@ class TestNumberCorrectConversion:
     """The estimates -1, 0 and 1.2 sit at 0, 1 and 2 correct, with bars from -1.5 to -0.5, -0.4 to 0.4 and 0.6 to 1.8.
 
     Fails if the estimates are drawn against another x than the number correct, or the bars span two standard errors
-    each side, or a posterior variance in place of the standard error.
+    each side, or a posterior variance in place of the standard error, or the x axis reaches a whole number past 2.
     """
     ax = number_correct_conversion(self.ESTIMATES, label="form A")
     (container,) = ax.containers
@@ -422,6 +422,7 @@ class TestNumberCorrectConversion:
     )
     assert ax.get_legend_handles_labels()[1] == ["form A"]
     assert ax.get_xlabel() == "Number correct"
+    assert ax.get_xlim() == (-0.5, 2.5)
 
   def test_number_correct_conversion_of_a_rasch_item_is_symmetric(self) -> None:
     """A Rasch item at 0 under a prior symmetric about 0 gives numbers correct 0 and 1 opposite estimates.
