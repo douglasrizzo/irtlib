@@ -425,12 +425,12 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">irt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">response_matrix</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..ability</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbilityEstimates</span><span class="p">,</span> <span class="n">maximum_likelihood</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..ability</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbilityEstimates</span><span class="p">,</span> <span class="n">NumberCorrectEstimates</span><span class="p">,</span> <span class="n">maximum_likelihood</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">ItemBank</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..irt</span><span class="w"> </span><span class="kn">import</span> <span class="n">THETA_MAX_EXTENDED</span><span class="p">,</span> <span class="n">THETA_MIN_EXTENDED</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..quadrature</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogPrior</span><span class="p">,</span> <span class="n">QuadratureGrid</span><span class="p">,</span> <span class="n">normal_log_prior</span><span class="p">,</span> <span class="n">posterior</span><span class="p">,</span> <span class="n">prior_masses</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">abilities</span><span class="p">,</span> <span class="n">as_bank</span><span class="p">,</span> <span class="n">prepare_axes</span><span class="p">,</span> <span class="n">reference_style</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">abilities</span><span class="p">,</span> <span class="n">as_bank</span><span class="p">,</span> <span class="n">number_correct_axis</span><span class="p">,</span> <span class="n">prepare_axes</span><span class="p">,</span> <span class="n">reference_style</span>
 
 <span class="n">_LIKELIHOOD_THETAS</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">THETA_MIN_EXTENDED</span><span class="p">,</span> <span class="n">THETA_MAX_EXTENDED</span><span class="p">,</span> <span class="mi">481</span><span class="p">)</span>
 <span class="sd">"""The abilities a likelihood is drawn at: -6 to 6, 0.025 apart."""</span>
@@ -516,17 +516,23 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
 <span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot how many examinees have each ability, as a histogram.</span>
 
-<span class="sd">  The bins are NumPy's ``"auto"`` bins of the abilities.</span>
+<span class="sd">  The bins are NumPy's ``"auto"`` bins of the abilities. Stacked over :py:func:`bank_information` with ``peaks``,</span>
+<span class="sd">  sharing the ability axis, it shows whether a test measures where its examinees are, as the example does.</span>
 
 <span class="sd">  .. plot::</span>
 <span class="sd">      :filename-prefix: ability_histogram</span>
-<span class="sd">      :caption: The abilities of 500 examinees.</span>
+<span class="sd">      :caption: The abilities of 500 examinees, above the information of a 20-item test with its items' peaks.</span>
 
 <span class="sd">      import matplotlib.pyplot as plt</span>
 <span class="sd">      import numpy</span>
-<span class="sd">      from irtlib.plot import ability_histogram</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.plot import ability_histogram, bank_information</span>
 
-<span class="sd">      ability_histogram(numpy.random.default_rng(1).normal(0, 1, 500))</span>
+<span class="sd">      theta = numpy.random.default_rng(1).normal(0, 1, 500)</span>
+<span class="sd">      fig, (top, bottom) = plt.subplots(2, 1, sharex=True, layout="constrained")</span>
+<span class="sd">      ability_histogram(theta, ax=top)</span>
+<span class="sd">      top.label_outer()</span>
+<span class="sd">      bank_information(ItemBank.generate(20, "2PL", rng=0), peaks=True, ax=bottom)</span>
 <span class="sd">      plt.show()</span>
 
 <span class="sd">  Parameters</span>
@@ -904,6 +910,53 @@
   <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\hat\theta$"</span><span class="p">)</span>
   <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Standard error"</span><span class="p">)</span>
   <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="number_correct_conversion">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.number_correct_conversion">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">number_correct_conversion</span><span class="p">(</span>
+  <span class="n">estimates</span><span class="p">:</span> <span class="n">NumberCorrectEstimates</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot the EAP estimate of each number correct, with bars of one standard error on each side.</span>
+
+<span class="sd">  The dots, joined by a line, are the conversion table of a test scored by its number correct, from 0 to the number of</span>
+<span class="sd">  items. The :doc:`/methods/ability/number-correct-eap` page gives the estimates.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: number_correct_conversion</span>
+<span class="sd">      :caption: The EAP estimate of each number correct on a 20-item test, under a standard normal prior.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.ability import number_correct_eap</span>
+<span class="sd">      from irtlib.plot import number_correct_conversion</span>
+
+<span class="sd">      number_correct_conversion(number_correct_eap(ItemBank.generate(20, "3PL", rng=0).items))</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  estimates : irtlib.ability.NumberCorrectEstimates</span>
+<span class="sd">      The estimates by number correct, as :py:func:`irtlib.ability.number_correct_eap` returns them.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The line's label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the estimates are on.</span>
+<span class="sd">  """</span>
+  <span class="n">scores</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">estimates</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">errorbar</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">estimates</span><span class="o">.</span><span class="n">theta</span><span class="p">,</span> <span class="n">yerr</span><span class="o">=</span><span class="n">estimates</span><span class="o">.</span><span class="n">standard_errors</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">"o-"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">number_correct_axis</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">estimates</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\hat\theta$"</span><span class="p">)</span>
   <span class="k">return</span> <span class="n">ax</span></div>
 
 

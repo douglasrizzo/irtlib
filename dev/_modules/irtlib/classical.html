@@ -505,7 +505,7 @@
   <span class="n">matrix</span> <span class="o">=</span> <span class="n">response_matrix</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span>
   <span class="n">answered</span> <span class="o">=</span> <span class="o">~</span><span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
   <span class="n">scores</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">answered</span><span class="p">,</span> <span class="n">matrix</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
-  <span class="n">rest</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">-</span> <span class="n">scores</span>
+  <span class="n">rest</span> <span class="o">=</span> <span class="n">_rest_scores</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
   <span class="n">n_answered</span> <span class="o">=</span> <span class="n">answered</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
   <span class="c1"># an item nobody answered divides 0 by 0, which leaves its means NaN</span>
   <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
@@ -518,6 +518,12 @@
   <span class="c1"># rounding can carry a perfect correlation one unit in the last place past -1 or 1; NaN passes through</span>
   <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">correlation</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rest_scores</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return each examinee's rest score for each item, the number correct on the other items the examinee answered."""</span>
+  <span class="n">correct</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">matrix</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">matrix</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">correct</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">-</span> <span class="n">correct</span>
 </pre></div>
 
                 </article>

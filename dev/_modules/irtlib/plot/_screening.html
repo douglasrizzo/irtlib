@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>irtlib.plot._screening &#8212; irtlib 0.1.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/irtlib.css?v=7e338c6b" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/irtlib/plot/_screening';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/horizontal-light.svg" class="logo__image only-light" alt="irtlib 0.1.0 documentation - Home"/>
+    <img src="../../../_static/horizontal-dark.svg" class="logo__image only-dark pst-js-only" alt="irtlib 0.1.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../methods/index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../methods/index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">irtlib.plot._screening</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for irtlib.plot._screening</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Plots that screen a response matrix: its numbers correct, its items' rest score curves and classical statistics."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.axes</span><span class="w"> </span><span class="kn">import</span> <span class="n">Axes</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">response_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..ability</span><span class="w"> </span><span class="kn">import</span> <span class="n">NumberCorrectEstimates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">_generated_names</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..classical</span><span class="w"> </span><span class="kn">import</span> <span class="n">_rest_scores</span><span class="p">,</span> <span class="n">item_rest_correlation</span><span class="p">,</span> <span class="n">proportion_correct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">IntArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">integer_ticks</span><span class="p">,</span> <span class="n">item_position</span><span class="p">,</span> <span class="n">number_correct_axis</span><span class="p">,</span> <span class="n">prepare_axes</span><span class="p">,</span> <span class="n">reference_style</span>
+
+<span class="n">_BAR_WIDTH</span> <span class="o">=</span> <span class="mf">0.8</span>
+<span class="sd">"""The width of a bar at each number correct, which leaves a gap between neighbouring numbers."""</span>
+<span class="n">_SMOOTH_POINTS</span> <span class="o">=</span> <span class="mi">201</span>
+<span class="sd">"""The rest scores a kernel smooth is evaluated at, evenly spaced from the lowest to the highest."""</span>
+<span class="n">_BANDWIDTH_FACTOR</span> <span class="o">=</span> <span class="mf">1.06</span>
+<span class="sd">"""The factor of the rule-of-thumb bandwidth, 1.06 s n^(-1/5), of Mazza, Punzo and McGuire (2014, p. 6, Equation 5)."""</span>
+<span class="n">_MIN_SMOOTH_SCORES</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="sd">"""The fewest distinct rest scores a kernel smooth needs: with one, their standard deviation and bandwidth are 0."""</span>
+
+
+<div class="viewcode-block" id="number_correct_histogram">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.number_correct_histogram">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">number_correct_histogram</span><span class="p">(</span>
+  <span class="n">responses</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">expected</span><span class="p">:</span> <span class="n">NumberCorrectEstimates</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Plot how many examinees got each number correct, from 0 to the number of items, and how many a model expects.</span>
+
+<span class="sd">  An examinee's number correct counts the items answered correctly, and every number from 0 to the number of items</span>
+<span class="sd">  has a bar, empty or not. With ``expected``, dots joined by a line mark the number of examinees the model expects at</span>
+<span class="sd">  each number correct, its probability times the number of examinees, both labelled for a legend; the</span>
+<span class="sd">  :doc:`/methods/ability/number-correct-eap` page gives the probabilities.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: number_correct_histogram</span>
+<span class="sd">      :caption: 1,000 examinees on a 20-item test, against the counts a 2PL calibration of their responses expects.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.ability import number_correct_eap</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.mml import MMLCalibrator</span>
+<span class="sd">      from irtlib.plot import number_correct_histogram</span>
+
+<span class="sd">      items = ItemBank.generate(20, "2PL", rng=0)</span>
+<span class="sd">      theta = numpy.random.default_rng(1).normal(0, 1, 1000)</span>
+<span class="sd">      responses = draw_responses(theta, items.items, rng=2)</span>
+<span class="sd">      calibration = MMLCalibrator("2PL").calibrate(responses)</span>
+<span class="sd">      expected = number_correct_eap(calibration.estimates, grid=calibration.grid)</span>
+<span class="sd">      number_correct_histogram(responses, expected=expected)</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  responses : array_like</span>
+<span class="sd">      The response matrix, one row per examinee and one column per item: 1 or True for a correct response, 0 or</span>
+<span class="sd">      False for an incorrect one, and NaN for a missing one, which ``expected`` does not allow.</span>
+<span class="sd">  expected : irtlib.ability.NumberCorrectEstimates or None, optional</span>
+<span class="sd">      The model's estimates by number correct on the same items, such as</span>
+<span class="sd">      ``number_correct_eap(calibration.estimates, grid=calibration.grid)``, whose probabilities give the counts the</span>
+<span class="sd">      model expects. Default is None, which draws the observed counts alone.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The bars' label, for a legend. Default is None, which sets none, or "Observed" with ``expected``.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the bars are on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If the responses are neither Booleans, integers nor floats, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``responses`` is not a matrix with at least one row and one column, or a response is not 0, 1 or NaN; or, with</span>
+<span class="sd">      ``expected``, a response is missing or ``expected`` is not of the same number of items, before any figure is</span>
+<span class="sd">      created.</span>
+<span class="sd">  """</span>
+  <span class="n">matrix</span> <span class="o">=</span> <span class="n">response_matrix</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"responses has no rows; pass the responses of at least one examinee"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">n_items</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+  <span class="k">if</span> <span class="n">n_items</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"responses has no columns; pass the responses to at least one item"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">expected</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">_check_expected</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">expected</span><span class="p">)</span>
+  <span class="n">counts</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">nansum</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="n">minlength</span><span class="o">=</span><span class="n">n_items</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="n">scores</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_items</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">expected</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">label</span> <span class="o">=</span> <span class="s2">"Observed"</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">_BAR_WIDTH</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">expected</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># The bars and a line take the first colour of their cycles alike, so the line takes the axes' edge colour.</span>
+    <span class="n">expected_counts</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">expected</span><span class="o">.</span><span class="n">probability</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">expected_counts</span><span class="p">,</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">reference_style</span><span class="p">(</span><span class="n">ax</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Expected"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+  <span class="n">number_correct_axis</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">n_items</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Examinees"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="item_statistics">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.item_statistics">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">item_statistics</span><span class="p">(</span>
+  <span class="n">responses</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Plot each item's item-rest correlation against its proportion correct, one dot per item.</span>
+
+<span class="sd">  An item whose proportion correct or item-rest correlation is undefined, NaN, is left out. The</span>
+<span class="sd">  :doc:`/methods/classical` page gives both statistics.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: item_statistics</span>
+<span class="sd">      :caption: The 20 items of a test taken by 1,000 examinees, item 3 miskeyed.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.plot import item_statistics</span>
+
+<span class="sd">      items = ItemBank.generate(20, "3PL", rng=0)</span>
+<span class="sd">      theta = numpy.random.default_rng(1).normal(0, 1, 1000)</span>
+<span class="sd">      responses = draw_responses(theta, items.items, rng=2)</span>
+<span class="sd">      responses[:, 3] = 1 - responses[:, 3]</span>
+<span class="sd">      item_statistics(responses)</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  responses : array_like</span>
+<span class="sd">      The response matrix, one row per examinee and one column per item: 1 or True for a correct response, 0 or</span>
+<span class="sd">      False for an incorrect one, and NaN for a missing one.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The dots' label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the dots are on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If the responses are neither Booleans, integers nor floats, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``responses`` is not a matrix, a response is not 0, 1 or NaN, or no item has both statistics, before any</span>
+<span class="sd">      figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">proportions</span><span class="p">,</span> <span class="n">correlations</span> <span class="o">=</span> <span class="n">proportion_correct</span><span class="p">(</span><span class="n">responses</span><span class="p">),</span> <span class="n">item_rest_correlation</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span>
+  <span class="n">defined</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">proportions</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">correlations</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">defined</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"no item has both a proportion correct and an item-rest correlation; there is no dot to draw"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">proportions</span><span class="p">[</span><span class="n">defined</span><span class="p">],</span> <span class="n">correlations</span><span class="p">[</span><span class="n">defined</span><span class="p">],</span> <span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Proportion correct"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Item-rest correlation"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="rest_score_curve">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.rest_score_curve">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">rest_score_curve</span><span class="p">(</span>
+  <span class="n">responses</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+  <span class="n">item</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">smooth</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Plot an item's proportion correct at each rest score, the number correct on the other items.</span>
+
+<span class="sd">  Only examinees who answered the item count; a missing response elsewhere adds nothing to a rest score</span>
+<span class="sd">  (:doc:`/methods/classical`). Each rest score some examinee has is a dot, joined in order. With ``smooth``, the dots</span>
+<span class="sd">  stand alone and a line in their colour is the kernel smooth of :cite:t:`Mazza2014` (pp. 3-6), over rest scores</span>
+<span class="sd">  rather than ability estimates, with their sample standard deviation in the bandwidth.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: rest_score_curve</span>
+<span class="sd">      :caption: An item with a guessing parameter of 0.25, on a 15-item test taken by 3,000 examinees.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.plot import rest_score_curve</span>
+
+<span class="sd">      items = ItemBank.generate(15, "2PL", rng=0).items.copy()</span>
+<span class="sd">      items[0, 2] = 0.25</span>
+<span class="sd">      theta = numpy.random.default_rng(1).normal(0, 1, 3000)</span>
+<span class="sd">      rest_score_curve(draw_responses(theta, items, rng=2), 0, smooth=True)</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  responses : array_like</span>
+<span class="sd">      The response matrix, one row per examinee and one column per item: 1 or True for a correct response, 0 or</span>
+<span class="sd">      False for an incorrect one, and NaN for a missing one.</span>
+<span class="sd">  item : int</span>
+<span class="sd">      The item's position, its column in ``responses``.</span>
+<span class="sd">  smooth : bool, optional</span>
+<span class="sd">      Whether to draw the kernel smooth, in place of the lines that join the dots. Default is False.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The curve's label, for a legend, on the smooth when there is one. Default is None, which names the item by its</span>
+<span class="sd">      position, as a bank built from the item matrix does.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the curve is on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If the responses are neither Booleans, integers nor floats, or ``item`` is not an integer, before any figure is</span>
+<span class="sd">      created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``responses`` is not a matrix, a response is not 0, 1 or NaN, ``item`` is not a column of it, no examinee</span>
+<span class="sd">      answered the item, or, with ``smooth``, the rest scores take a single value, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">matrix</span> <span class="o">=</span> <span class="n">response_matrix</span><span class="p">(</span><span class="n">responses</span><span class="p">)</span>
+  <span class="n">n_items</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+  <span class="n">item</span> <span class="o">=</span> <span class="n">item_position</span><span class="p">(</span><span class="s2">"item"</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">n_items</span><span class="p">)</span>
+  <span class="n">answered</span> <span class="o">=</span> <span class="o">~</span><span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">matrix</span><span class="p">[:,</span> <span class="n">item</span><span class="p">])</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">answered</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"no examinee answered item </span><span class="si">{</span><span class="n">item</span><span class="si">}</span><span class="s2">; its proportion correct is undefined at every rest score"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">rest</span> <span class="o">=</span> <span class="n">_rest_scores</span><span class="p">(</span><span class="n">matrix</span><span class="p">)[</span><span class="n">answered</span><span class="p">,</span> <span class="n">item</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+  <span class="n">examinees</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">rest</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="n">n_items</span><span class="p">)</span>
+  <span class="n">right</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">rest</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">matrix</span><span class="p">[</span><span class="n">answered</span><span class="p">,</span> <span class="n">item</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="n">n_items</span><span class="p">)</span>
+  <span class="n">scores</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">examinees</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">smooth</span> <span class="ow">and</span> <span class="n">scores</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="n">_MIN_SMOOTH_SCORES</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the rest scores of item </span><span class="si">{</span><span class="n">item</span><span class="si">}</span><span class="s2"> take the single value </span><span class="si">{</span><span class="n">scores</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">; there is nothing to smooth"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">label</span> <span class="o">=</span> <span class="n">_generated_names</span><span class="p">(</span><span class="n">n_items</span><span class="p">)[</span><span class="n">item</span><span class="p">]</span> <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">label</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="p">(</span><span class="n">dots</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">right</span><span class="p">[</span><span class="n">scores</span><span class="p">]</span> <span class="o">/</span> <span class="n">examinees</span><span class="p">[</span><span class="n">scores</span><span class="p">],</span> <span class="s2">"o"</span> <span class="k">if</span> <span class="n">smooth</span> <span class="k">else</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">smooth</span> <span class="k">else</span> <span class="n">label</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">smooth</span><span class="p">:</span>
+    <span class="n">span</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">scores</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">_SMOOTH_POINTS</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">span</span><span class="p">,</span> <span class="n">_kernel_smooth</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">examinees</span><span class="p">[</span><span class="n">scores</span><span class="p">],</span> <span class="n">right</span><span class="p">[</span><span class="n">scores</span><span class="p">],</span> <span class="n">span</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="n">dots</span><span class="o">.</span><span class="n">get_color</span><span class="p">(),</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">integer_ticks</span><span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Rest score"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Proportion correct"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_expected</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="n">NumberCorrectEstimates</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Check that a model's estimates by number correct fit a complete response matrix, raising ValueError if not."""</span>
+  <span class="k">if</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+    <span class="n">row</span><span class="p">,</span> <span class="n">column</span> <span class="o">=</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">index</span><span class="p">)</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">numpy</span><span class="o">.</span><span class="n">argwhere</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">matrix</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"responses[</span><span class="si">{</span><span class="n">row</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">column</span><span class="si">}</span><span class="s2">] is missing; the counts a model expects are of examinees who answered every item"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">expected</span><span class="o">.</span><span class="n">probability</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+      <span class="sa">f</span><span class="s2">"expected has the probabilities of </span><span class="si">{</span><span class="n">expected</span><span class="o">.</span><span class="n">probability</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> numbers correct, and responses has "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> items; it needs one for each number from 0 to </span><span class="si">{</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_kernel_smooth</span><span class="p">(</span><span class="n">scores</span><span class="p">:</span> <span class="n">IntArray</span><span class="p">,</span> <span class="n">examinees</span><span class="p">:</span> <span class="n">IntArray</span><span class="p">,</span> <span class="n">right</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">span</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the Nadaraya-Watson regression of the responses on the rest scores at each point of ``span``.</span>
+
+<span class="sd">  It is Ramsay's (1991) estimator as Mazza et al. (2014, pp. 3-4, Equations 1-3) describe it, with a Gaussian kernel</span>
+<span class="sd">  (p. 4) and the bandwidth 1.06 s n^(-1/5) (p. 6, Equation 5). ``examinees`` and ``right`` count, at each rest score of</span>
+<span class="sd">  ``scores``, the examinees and the correct responses, so each of Equation 3's sums over the examinees is a sum over</span>
+<span class="sd">  the rest scores. It departs from them twice. The regression runs on the rest scores, where theirs runs on ordinal</span>
+<span class="sd">  ability estimates, normal quantiles of the ranks of the total score (pp. 4-5). And s is the rest scores' sample</span>
+<span class="sd">  standard deviation, with divisor n - 1, irtlib's choice where Equation 5 takes the ability's standard deviation and</span>
+<span class="sd">  names no divisor (p. 6).</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  numpy.ndarray</span>
+<span class="sd">      The smooth's proportion correct at each point of ``span``.</span>
+<span class="sd">  """</span>
+  <span class="n">n</span> <span class="o">=</span> <span class="n">examinees</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+  <span class="n">mean</span> <span class="o">=</span> <span class="p">(</span><span class="n">scores</span> <span class="o">*</span> <span class="n">examinees</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">n</span>
+  <span class="n">spread</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">examinees</span> <span class="o">*</span> <span class="p">(</span><span class="n">scores</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+  <span class="n">bandwidth</span> <span class="o">=</span> <span class="n">_BANDWIDTH_FACTOR</span> <span class="o">*</span> <span class="n">spread</span> <span class="o">*</span> <span class="n">n</span> <span class="o">**</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">5</span><span class="p">)</span>
+  <span class="n">log_kernel</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">span</span><span class="p">[:,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span> <span class="o">-</span> <span class="n">scores</span><span class="p">[</span><span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="p">:])</span> <span class="o">/</span> <span class="n">bandwidth</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+  <span class="c1"># Each point's largest kernel weight is set to 1 before the sums, so that no point's weights all underflow to 0.</span>
+  <span class="n">weights</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">log_kernel</span> <span class="o">-</span> <span class="n">log_kernel</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+  <span class="k">return</span> <span class="p">(</span><span class="n">weights</span> <span class="o">@</span> <span class="n">right</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">weights</span> <span class="o">@</span> <span class="n">examinees</span><span class="p">)</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, Douglas De Rizzo Meneghetti.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
