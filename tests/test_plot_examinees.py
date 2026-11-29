@@ -11,11 +11,12 @@ from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 
 from irtlib import ItemBank
-from irtlib.ability import AbilityEstimates, expected_a_posteriori
+from irtlib.ability import AbilityEstimates, NumberCorrectEstimates, expected_a_posteriori, number_correct_eap
 from irtlib.plot import (
   ability_histogram,
   item_person_map,
   likelihood,
+  number_correct_conversion,
   population_posterior,
   precision,
   prior_posterior,
@@ -398,6 +399,44 @@ class TestPrecision:
     assert plt.get_fignums() == []
 
 
+class TestNumberCorrectConversion:
+  """Tests for number_correct_conversion()."""
+
+  ESTIMATES = NumberCorrectEstimates(
+    theta=np.array([-1.0, 0.0, 1.2]), standard_errors=np.array([0.5, 0.4, 0.6]), probability=np.full(3, 1 / 3)
+  )
+
+  def test_number_correct_conversion_draws_each_estimate_with_one_standard_error_each_side(self) -> None:
+    """The estimates -1, 0 and 1.2 sit at 0, 1 and 2 correct, with bars from -1.5 to -0.5, -0.4 to 0.4 and 0.6 to 1.8.
+
+    Fails if the estimates are drawn against another x than the number correct, or the bars span two standard errors
+    each side, or a posterior variance in place of the standard error, or the x axis reaches a whole number past 2.
+    """
+    ax = number_correct_conversion(self.ESTIMATES, label="form A")
+    (container,) = ax.containers
+    line, _, (bars,) = container
+
+    np.testing.assert_array_equal(np.asarray(line.get_xydata()), [[0, -1.0], [1, 0.0], [2, 1.2]])
+    np.testing.assert_allclose(
+      [segment[:, 1] for segment in bars.get_segments()], [[-1.5, -0.5], [-0.4, 0.4], [0.6, 1.8]]
+    )
+    assert ax.get_legend_handles_labels()[1] == ["form A"]
+    assert ax.get_xlabel() == "Number correct"
+    assert ax.get_xlim() == (-0.5, 2.5)
+
+  def test_number_correct_conversion_of_a_rasch_item_is_symmetric(self) -> None:
+    """A Rasch item at 0 under a prior symmetric about 0 gives numbers correct 0 and 1 opposite estimates.
+
+    Fails if number_correct_eap's estimates are drawn out of order, so that 0 correct sits above 1 correct.
+    """
+    estimates = number_correct_eap(RASCH_ITEM, grid=GRID)
+    line, _, _ = number_correct_conversion(estimates).containers[0]
+    y = np.asarray(line.get_ydata(), dtype=float)
+
+    assert y[0] < 0 < y[1]
+    assert y[0] == pytest.approx(-y[1])
+
+
 @pytest.mark.parametrize("plot", [item_person_map, ability_histogram], ids=["item_person_map", "ability_histogram"])
 @pytest.mark.parametrize(
   ("theta", "error", "message"),
@@ -437,6 +476,9 @@ _DRAW: dict[str, Callable[[Axes, str], Axes]] = {
   "prior_posterior": lambda ax, title: prior_posterior([1], RASCH_ITEM, ax=ax, title=title),
   "population_posterior": lambda ax, title: population_posterior([[1], [0]], RASCH_ITEM, ax=ax, title=title),
   "precision": lambda ax, title: precision(TestPrecision.ESTIMATES, TestPrecision.ITEM, ax=ax, title=title),
+  "number_correct_conversion": lambda ax, title: number_correct_conversion(
+    TestNumberCorrectConversion.ESTIMATES, ax=ax, title=title
+  ),
 }
 
 

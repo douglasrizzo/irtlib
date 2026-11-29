@@ -12,6 +12,20 @@
 .. autoclass:: irtlib.plot.Curve
 ```
 
+## Test functions
+
+```{eval-rst}
+.. autofunction:: irtlib.plot.bank_information
+
+.. autofunction:: irtlib.plot.standard_error
+
+.. autofunction:: irtlib.plot.expected_score
+
+.. autofunction:: irtlib.plot.reliability
+
+.. autofunction:: irtlib.plot.relative_efficiency
+```
+
 ## Examinees
 
 ```{eval-rst}
@@ -26,6 +40,8 @@
 .. autofunction:: irtlib.plot.population_posterior
 
 .. autofunction:: irtlib.plot.precision
+
+.. autofunction:: irtlib.plot.number_correct_conversion
 ```
 
 ## Fit
@@ -45,6 +61,16 @@ calibrated items, item by item and examinee by examinee.
 .. autofunction:: irtlib.plot.person_profile
 
 .. autofunction:: irtlib.plot.person_fit_map
+```
+
+## Screening
+
+```{eval-rst}
+.. autofunction:: irtlib.plot.number_correct_histogram
+
+.. autofunction:: irtlib.plot.rest_score_curve
+
+.. autofunction:: irtlib.plot.item_statistics
 ```
 
 ## References

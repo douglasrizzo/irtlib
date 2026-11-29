@@ -9,12 +9,12 @@ from matplotlib.ticker import FuncFormatter
 
 from .. import irt
 from .._responses import response_matrix
-from ..ability import AbilityEstimates, maximum_likelihood
+from ..ability import AbilityEstimates, NumberCorrectEstimates, maximum_likelihood
 from ..bank import ItemBank
 from ..irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED
 from ..quadrature import LogPrior, QuadratureGrid, normal_log_prior, posterior, prior_masses
 from ..typing import FloatArray
-from ._common import abilities, as_bank, prepare_axes, reference_style
+from ._common import abilities, as_bank, number_correct_axis, prepare_axes, reference_style
 
 _LIKELIHOOD_THETAS = numpy.linspace(THETA_MIN_EXTENDED, THETA_MAX_EXTENDED, 481)
 """The abilities a likelihood is drawn at: -6 to 6, 0.025 apart."""
@@ -95,17 +95,23 @@ def ability_histogram(
 ) -> Axes:
   r"""Plot how many examinees have each ability, as a histogram.
 
-  The bins are NumPy's ``"auto"`` bins of the abilities.
+  The bins are NumPy's ``"auto"`` bins of the abilities. Stacked over :py:func:`bank_information` with ``peaks``,
+  sharing the ability axis, it shows whether a test measures where its examinees are, as the example does.
 
   .. plot::
       :filename-prefix: ability_histogram
-      :caption: The abilities of 500 examinees.
+      :caption: The abilities of 500 examinees, above the information of a 20-item test with its items' peaks.
 
       import matplotlib.pyplot as plt
       import numpy
-      from irtlib.plot import ability_histogram
+      from irtlib import ItemBank
+      from irtlib.plot import ability_histogram, bank_information
 
-      ability_histogram(numpy.random.default_rng(1).normal(0, 1, 500))
+      theta = numpy.random.default_rng(1).normal(0, 1, 500)
+      fig, (top, bottom) = plt.subplots(2, 1, sharex=True, layout="constrained")
+      ability_histogram(theta, ax=top)
+      top.label_outer()
+      bank_information(ItemBank.generate(20, "2PL", rng=0), peaks=True, ax=bottom)
       plt.show()
 
   Parameters
@@ -471,6 +477,50 @@ def precision(
   ax.set_xlabel(r"$\hat\theta$")
   ax.set_ylabel("Standard error")
   ax.legend()
+  return ax
+
+
+def number_correct_conversion(
+  estimates: NumberCorrectEstimates, *, ax: Axes | None = None, title: str | None = None, label: str | None = None
+) -> Axes:
+  r"""Plot the EAP estimate of each number correct, with bars of one standard error on each side.
+
+  The dots, joined by a line, are the conversion table of a test scored by its number correct, from 0 to the number of
+  items. The :doc:`/methods/ability/number-correct-eap` page gives the estimates.
+
+  .. plot::
+      :filename-prefix: number_correct_conversion
+      :caption: The EAP estimate of each number correct on a 20-item test, under a standard normal prior.
+
+      import matplotlib.pyplot as plt
+      from irtlib import ItemBank
+      from irtlib.ability import number_correct_eap
+      from irtlib.plot import number_correct_conversion
+
+      number_correct_conversion(number_correct_eap(ItemBank.generate(20, "3PL", rng=0).items))
+      plt.show()
+
+  Parameters
+  ----------
+  estimates : irtlib.ability.NumberCorrectEstimates
+      The estimates by number correct, as :py:func:`irtlib.ability.number_correct_eap` returns them.
+  ax : matplotlib.axes.Axes or None, optional
+      The axes to draw on. Default is None, which draws on the axes of a new figure.
+  title : str or None, optional
+      The plot title. Default is None, which sets none.
+  label : str or None, optional
+      The line's label, for a legend. Default is None, which sets none.
+
+  Returns
+  -------
+  matplotlib.axes.Axes
+      The axes the estimates are on.
+  """
+  scores = numpy.arange(estimates.theta.size)
+  ax = prepare_axes(ax, title)
+  ax.errorbar(scores, estimates.theta, yerr=estimates.standard_errors, fmt="o-", label=label)
+  number_correct_axis(ax, estimates.theta.size - 1)
+  ax.set_ylabel(r"$\hat\theta$")
   return ax
 
 
