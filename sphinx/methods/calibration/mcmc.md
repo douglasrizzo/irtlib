@@ -19,43 +19,43 @@ Its estimates agree closely with BILOG's marginal maximum likelihood estimates
 higher cost, so its value is the posterior itself: for highly discriminating items of the
 normal-ogive model, the posterior standard deviations were 20% to 60% larger than the standard
 errors of the EM algorithm, a sign that the normal approximation at the mode "may be a poor
-approximation" {cite:p}`Albert1992{p. 262}`. Carrying the items' uncertainty into the abilities "can
-be especially important when the ratio of examinees to parameters is relatively small"
-{cite:p}`Patz1999a{p. 148}`. irtlib calibrates the 1PL to the 3PL this way; {doc}`mml` is the faster
-route to the estimates alone.
+approximation" {cite:p}`Albert1992{p. 262}`. irtlib calibrates the 1PL to the 3PL this way, and
+keeps the item draws but not the abilities' ({doc}`ADR-0012 </adr/0012-mcmc-result>`);
+{doc}`mml` is the faster route to the estimates alone.
 
 ## Definition
 
-The posterior of the abilities $\theta$ and the item parameters $\beta$ given the response matrix
-$X$ is proportional to the likelihood times the priors, which are independent across examinees and
-items {cite:p}`Patz1999a{p. 156}`:
+The posterior of the abilities $\theta$ and the item parameters $\beta$, $\beta_i$ those of item
+$i$, given the responses $u$ is proportional to the likelihood times the priors, which are
+independent across examinees and items {cite:p}`Patz1999a{p. 156}`:
 
 $$
-p(\theta, \beta \mid X) \propto p(X \mid \theta, \beta) \prod_j p(\theta_j) \prod_i p(\beta_i).
+p(\theta, \beta \mid u) \propto p(u \mid \theta, \beta) \prod_j \pi(\theta_j) \prod_i p(\beta_i),
 $$
 
-Each iteration $k$ of a chain draws every ability and then every item from its distribution given
-the rest, by a Metropolis-Hastings step where that distribution has no standard form: from the
-current value a step proposes a new one, which the chain accepts with probability $\min(1, R)$ and
-otherwise keeps the current value {cite:p}`Patz1999a{pp. 160-161}`. For examinee $j$, a normal step
-gives $\theta_j^*$ and, with $L_j$ the likelihood of the examinee's responses and $\phi$ the standard
-normal prior,
+with $\pi$ the prior density of ability, here the standard normal. Each iteration $t$ of a chain
+draws every ability and then every item from its distribution given the rest, by a
+Metropolis-Hastings step where that distribution has no standard form: from the current value a step
+proposes a new one, which the chain accepts with probability $\min(1, R)$ and otherwise keeps the
+current value {cite:p}`Patz1999a{pp. 160-161}`. For examinee $j$, a normal step gives $\theta_j^*$
+and, with $L_j$ the likelihood of the examinee's responses,
 
 $$
-R_\theta = \frac{L_j(\theta_j^*) \, \phi(\theta_j^*)}{L_j(\theta_j^{k-1}) \, \phi(\theta_j^{k-1})}
+R_\theta = \frac{L_j(\theta_j^*) \, \pi(\theta_j^*)}{L_j(\theta_j^{t-1}) \, \pi(\theta_j^{t-1})}
 $$
 
 {cite:p}`Patz1999a{p. 160}`. For item $i$, a proposal density $q(\beta, \beta^*)$ of drawing $\beta^*$
-from $\beta$ gives $\beta_i^*$, and, with $X_i$ the item's responses,
+from $\beta$ gives $\beta_i^*$, and, with $u_i$ the responses to item $i$, $u_{ij}$ over the
+examinees $j$,
 
 $$
-R_\beta = \frac{p(X_i \mid \theta^k, \beta_i^*) \, p(\beta_i^*) \, q(\beta_i^*, \beta_i^{k-1})}
-{p(X_i \mid \theta^k, \beta_i^{k-1}) \, p(\beta_i^{k-1}) \, q(\beta_i^{k-1}, \beta_i^*)}
+R_\beta = \frac{p(u_i \mid \theta^t, \beta_i^*) \, p(\beta_i^*) \, q(\beta_i^*, \beta_i^{t-1})}
+{p(u_i \mid \theta^t, \beta_i^{t-1}) \, p(\beta_i^{t-1}) \, q(\beta_i^{t-1}, \beta_i^*)}
 $$
 
 {cite:p}`Patz1999a{p. 156, Equation 8}`. The proposal densities cancel when the step is symmetric.
 The intercept takes a normal step, and the slope $a_i$ a lognormal one, a normal step of $\log a_i$
-{cite:p}`Patz1999b{p. 349, Equation 12}`, whose densities leave the factor $a_i^* / a_i^{k-1}$ in
+{cite:p}`Patz1999b{p. 349, Equation 12}`, whose densities leave the factor $a_i^* / a_i^{t-1}$ in
 $R_\beta$.
 
 Several chains run from dispersed starting values {cite:p}`Patz1999a{p. 159}`. For each parameter,
@@ -103,7 +103,7 @@ the calibrator refuses a parameter drawn without one. The abilities are standard
 item's parameters proposed independently and accepted together {cite:p}`Patz1999a{p. 161}`;
 {cite:p}`Patz1999b{p. 349}`.
 {cite:t}`Patz1999a{p. 161}` print $R_\beta$ with the two proposal densities the other way round
-from their Equation 8, which leaves the factor $a_i^{k-1} / a_i^*$ instead; irtlib follows
+from their Equation 8, which leaves the factor $a_i^{t-1} / a_i^*$ instead; irtlib follows
 Equation 8, under which the factor cancels the $1/a$ of the lognormal prior's density. The 3PL's
 guessing parameter takes a normal step on its logit, where the priors are; Patz and Junker draw $c$
 itself uniformly within $\delta$ of its current value under a beta prior
@@ -117,20 +117,22 @@ counted once; the sources give no step for it.
 examinees: 0.8 for the abilities, and 0.09 for the 2PL's or 0.12 for the 3PL's slopes, on the log
 scale, and intercepts {cite:p}`Patz1999b{p. 353}`. The 1PL takes the 2PL's. For the logit of $c$,
 0.15 is the standard deviation of their uniform step of $c$ within $\delta = 0.05$, $0.05/\sqrt 3$,
-at their prior mean $c = 1/4$, where the logit's derivative is $1/(c(1 - c))$. Steps should be
-accepted about 50% of the time for one parameter, and toward 25% for a block of several
-{cite:p}`Patz1999a{p. 159}`; Patz and Junker tuned their steps to these rates in preliminary runs
-{cite:p}`Patz1999a{p. 163}`; {cite:p}`Patz1999b{p. 353}`. A calibration reports how often each step
-was accepted after the burn-in, so that its steps can be tuned. Posteriors narrow as examinees are
-added, so the defaults suit samples of thousands: on 20 items and 1,000 examinees of the 2PL, they
-were accepted 49% of the time for the abilities and for the items; on 8 items and 300 examinees,
-1,000 iterations left a largest potential scale reduction of 1.29 with them, and 1.05 with steps of
-0.2 (measured 2026-11-28).
+at their prior mean $c = 1/4$, where the logit's derivative is $1/(c(1 - c))$. Gelman, Roberts and
+Gilks (1996) recommend acceptance rates of about 50% for one parameter, decreasing toward 25% for a
+block of several, as {cite:t}`Patz1999a{p. 159}` describe them, and Patz and Junker tuned their steps
+to these rates in preliminary runs {cite:p}`Patz1999a{p. 163}`; {cite:p}`Patz1999b{p. 353}`. A
+calibration reports how often each step was accepted after the burn-in, so that its steps can be
+tuned. With the defaults, on 20 items and 1,000 examinees of the 2PL, 49% of the steps of the
+abilities and of the items were accepted; on 8 items and 300 examinees, 1,000 iterations left a
+largest potential scale reduction of 1.29, against 1.05 with steps of 0.2 for the slopes and
+intercepts (measured 2026-11-28).
 
-**Starting values.** Each chain starts from its own random values, as {cite:t}`Culpepper2016{Section
-3.1}` starts five: abilities and intercepts standard normal, slopes uniform on $(0, 3)$, and guessing
-parameters uniform on $(0, 1)$, dispersed as the potential scale reduction needs
-{cite:p}`Gelman1992{p. 460}`. Culpepper's are the parameters of the normal-ogive model.
+**Starting values.** Each chain starts from its own random values, dispersed as the potential scale
+reduction needs {cite:p}`Gelman1992{p. 460}`, as {cite:t}`Culpepper2016{Section 3.1}` starts five:
+abilities and intercepts standard normal, and slopes uniform on $(0, 3)$. Culpepper's are the
+parameters of the normal-ogive model, and he draws the guessing and slipping parameters of the 4PL
+jointly, uniform where their sum is below 1; the 3PL has no slipping parameter, and irtlib draws its
+guessing parameter uniform on $(0, 1)$.
 
 **Chains, iterations and burn-in.** Five chains of 10,000 iterations by default, as
 {cite:t}`Kim2007{p. 45}` ran. The first half of each chain is discarded as burn-in, as
@@ -173,9 +175,9 @@ of the likelihood averages over it exactly.
 
 **Run time.** On 20 items and 1,000 simulated examinees, a calibration with the default settings
 took 46 seconds for the 2PL, 64 for the 3PL and 66 for the 1PL, whose shared slope adds a step to
-each iteration, against at most 0.2 seconds for {doc}`mml` (measured 2026-11-28). The marginal
-log-likelihood recorded after each iteration takes about a tenth of that. Patz and
-Junker's chains of 7,400 iterations took about 5.7 hours each in S-Plus {cite:p}`Patz1999a{p. 170}`,
+each iteration, against at most 0.2 seconds for {doc}`mml` (measured 2026-11-28). Of these,
+recording the marginal log-likelihood after each iteration took 4.5, 7.0 and 7.0 seconds, 10% to
+11% of each run, measured against the same runs without it. Patz and Junker's chains of 7,400 iterations took about 5.7 hours each in S-Plus {cite:p}`Patz1999a{p. 170}`,
 and Kim and Bolt's of 10,000 about 3 hours in WinBUGS {cite:p}`Kim2007{p. 46}`. The 3PL mixes
 slowly: its draws had significant autocorrelations up to lag 350, where the 2PL's had none at lag
 100 {cite:p}`Patz1999b{p. 353}`.

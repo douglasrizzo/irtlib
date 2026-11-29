@@ -13,12 +13,12 @@ raised_by: [Markov chain Monte Carlo PR on 2026-11-28]
 ## Problem
 
 `irtlib.mcmc.MCMCCalibrator` takes fixed spreads for its random-walk steps, by default Patz and
-Junker's (1999b, p. 353) for 3,000 examinees and 12 items. A posterior narrows as examinees are
-added, so on smaller samples the default steps are short, accepted too often, and mix slowly; on
-larger ones they are long and rejected too often. The calibration reports the acceptance rates, and
-a caller tunes the spreads toward about 50% for one parameter and 25% for a block (Patz & Junker,
-1999a, p. 159), as Patz and Junker did by hand in preliminary runs (1999a, p. 163; 1999b, p. 353).
-A calibration that tuned its own steps would need no preliminary runs.
+Junker's (1999b, p. 353) for 3,000 examinees and 12 items. On a smaller sample they mixed slowly
+(Evidence). The calibration reports the acceptance rates, and a caller tunes the spreads toward
+Gelman, Roberts and Gilks's (1996) rates, about 50% for one parameter and decreasing toward 25% for
+a block, as Patz and Junker (1999a, p. 159) describe them, which Patz and Junker reached by hand in
+preliminary runs (1999a, p. 163; 1999b, p. 353). A calibration that tuned its own steps would need
+no preliminary runs.
 
 ## Evidence
 

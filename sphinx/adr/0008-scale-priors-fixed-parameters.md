@@ -6,9 +6,9 @@ Accepted 2026-11-27; revised 2026-11-28
 
 ## Context
 
-Item estimates mean something only on a scale, which every method fixes its own way. The 3PL and
+Item estimates mean something only on a scale, which each method fixes. The 3PL and
 4PL need priors to keep their estimates finite and plausible, and the same priors serve the 2PL
-(Mislevy, 1986, p. 189; Baker, 1987, pp. 130-131). Two families of priors were on the table:
+(Mislevy, 1986, p. 189; Baker, 1987, pp. 130-131). Two families of priors competed:
 Mislevy's (1986, p. 183) normal priors on $\log a$, $b$ and the logit of $c$; and mirt's, on the
 slope, the intercept and the logits of $c$ and $d$ that mirt estimates (mirt 1.48 manual, p. 155).
 The two give different estimates from the same hyperparameters: mirt's lognormal prior on the slope
@@ -24,16 +24,15 @@ estimate; mirt's manual advises removing such items or using priors (p. 132).
 ## Decision
 
 - **Scale.**
-  - Marginal maximum likelihood and Markov chain Monte Carlo: ability normal with mean 0 and
-    variance 1, mirt's default (manual pp. 122, 131).
+  - Marginal maximum likelihood and Markov chain Monte Carlo: ability $N(0, 1)$, mirt's default
+    (manual pp. 122, 131).
   - The 1PL: a common slope estimated with that normal ability distribution.
   - Conditional maximum likelihood: difficulties summing to zero.
   - Joint maximum likelihood: LOGIST's for the 2PL, BICAL's for the Rasch model (`irtlib.jml`).
 - **Priors.** mirt's densities on mirt's parameters: lognormal on the slope, normal on the
-  intercept, and normal on the logits of $c$ and $d$. A prior is given per parameter and applies to
-  every item. There is no default prior; the 3PL's documentation recommends one. Markov chain
-  Monte Carlo needs one on every parameter it draws (Kim & Bolt, 2007, p. 40), and refuses a model
-  without it.
+  intercept, and normal on the logits of $c$ and $d$. One prior per parameter applies to every item.
+  There is no default prior; the 3PL's documentation recommends one. Markov chain Monte Carlo needs
+  one on every parameter it draws.
 - **Fixed parameters.** A parameter can be fixed at one value for every item. Slopes fixed at 1 with
   the normal ability distribution give mirt's `"1PL"` (manual pp. 123, 133); $d$ fixed at 1 gives the
   3PL as a special case of the 4PL.
@@ -45,7 +44,7 @@ estimate; mirt's manual advises removing such items or using priors (p. 132).
 
 ## Consequences
 
-- Priors use mirt's definitions, so the parity tests cover calibrations with priors.
+- Priors use mirt's definitions, so the parity tests cover them.
 - A caller who wants Mislevy's priors must translate them: BILOG's defaults are not mirt's.
 - The `"Rasch"` form, which needs an estimated variance, waits for a need.
 - A 3PL calibrated without a prior may put guessing estimates at the boundary.

@@ -222,6 +222,11 @@ def _chain_covariance(first: FloatArray, second: FloatArray) -> FloatArray:
   return deviations.sum(axis=0) / (first.shape[0] - 1)
 
 
+def _open_uniform(generator: numpy.random.Generator, high: float, size: int) -> FloatArray:
+  """Return draws uniform on the open interval (0, high), whose lower end, unlike NumPy's, is never drawn."""
+  return generator.uniform(math.nextafter(0.0, 1.0), high, size)
+
+
 @dataclass(frozen=True, slots=True)
 class _Posterior:
   """The posterior a chain draws from: the responses, the item priors, and which parameters each step draws."""
@@ -295,7 +300,7 @@ class _Chain:
         The items ``[a, b, c, d]`` drawn.
     """
     abilities = self.abilities()
-    slope = self.slope() if self.posterior.shared_slope else False
+    slope = int(self.slope()) if self.posterior.shared_slope else 0
     items = self.items()
     if count:
       self.ability_accepted += abilities
@@ -539,11 +544,11 @@ class MCMCCalibrator:
     if self._fixed_slope is not None:
       values[:, _SLOPE] = self._fixed_slope
     elif posterior.shared_slope:
-      values[:, _SLOPE] = generator.uniform(0.0, _START_SLOPE_HIGH)
+      values[:, _SLOPE] = _open_uniform(generator, _START_SLOPE_HIGH, 1)
     else:
-      values[:, _SLOPE] = generator.uniform(0.0, _START_SLOPE_HIGH, n_items)
+      values[:, _SLOPE] = _open_uniform(generator, _START_SLOPE_HIGH, n_items)
     values[:, _INTERCEPT] = generator.standard_normal(n_items)
-    values[:, _GUESSING] = logit(generator.uniform(size=n_items)) if self._estimated[_GUESSING] else -numpy.inf
+    values[:, _GUESSING] = logit(_open_uniform(generator, 1.0, n_items)) if self._estimated[_GUESSING] else -numpy.inf
     values[:, _UPPER] = numpy.inf  # d = 1
     theta = generator.standard_normal(n_examinees)
     terms = posterior.terms(theta, values)

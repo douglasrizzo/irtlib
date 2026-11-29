@@ -205,6 +205,11 @@ model comparison
 | $X_q$ | node $q$ of the quadrature grid | `QuadratureGrid.nodes` |
 | $A_q$ | prior mass at node $X_q$ | {func}`~irtlib.quadrature.prior_masses` |
 | $Q$ | number of nodes | |
+| $\beta$, $\beta_i$ | the item parameters drawn by Markov chain Monte Carlo, and those of item $i$ | |
+| $t$ | an iteration of a chain | |
+| $m$, $n$ | number of chains, and of draws each keeps | `chains`, `draws.shape[1]` |
+| $B/n$, $W$ | variance between the chains' means, and mean variance within the chains | |
+| $\hat V$, $df$ | pooled variance of the draws, and its degrees of freedom | |
 | $\sqrt{\hat R}$ | potential scale reduction | {func}`~irtlib.mcmc.potential_scale_reduction` |
 
 $Q$ alone is the number of nodes, and $Q_i(\theta)$, with its subscript, the probability of an
