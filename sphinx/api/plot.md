@@ -9,6 +9,8 @@
 ```{eval-rst}
 .. autofunction:: irtlib.plot.item_curve
 
+.. autofunction:: irtlib.plot.item_envelope
+
 .. autoclass:: irtlib.plot.Curve
 ```
 

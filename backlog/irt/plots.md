@@ -21,7 +21,7 @@ tables remain. catsim deletes its copy of a plot once irtlib has it.
 
 - `irtlib.plot.item_curve`, with the calling conventions of ADR-0011. Called once per curve with
   one `theta`, it draws the curves of several items, or an item's generating and calibrated curves,
-  on one range.
+  on one range. `item_envelope` draws a calibrated item's curve with a pointwise confidence envelope.
 - `irtlib.plot.bank_information` (with each item's peak and the information over an interval),
   `standard_error`, `expected_score`, `reliability` and `relative_efficiency`: the test functions.
 - `irtlib.plot.item_person_map`, `likelihood` (of one examinee's responses), `ability_histogram`,
@@ -39,12 +39,6 @@ tables remain. catsim deletes its copy of a plot once irtlib has it.
 
 One pull request per family, each plot with a figure in its docstring and tests on closed forms or
 hand-worked cases. A PR that draws a plot deletes its row; the last one deletes the card.
-
-### Item curves
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| Characteristic curve with a confidence envelope (`item_envelope`) | An item's estimated curve with a 95% band from the uncertainty of its parameter estimates. |  |  | mirt 1.48 manual, p. 94, itemplot CE, CEalpha, CEdraws |
 
 ### Calibration diagnostics
 
@@ -66,12 +60,9 @@ hand-worked cases. A PR that draws a plot deletes its row; the last one deletes 
 Every location above was read on the shelf on 2026-11-28.
 
 - Kim, J.-S., & Bolt, D. M. (2007). Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4), 38-51. doi:10.1111/j.1745-3992.2007.00107.x
-- Magis, D. (2013). A note on the item information function of the four-parameter logistic model. Applied Psychological Measurement, 37(4), 304-315. doi:10.1177/0146621613475471
-- Orlando, M., & Thissen, D. (2000). Likelihood-based item-fit indices for dichotomous item response theory models. Applied Psychological Measurement, 24(1), 50-64. doi:10.1177/01466216000241003
 - Varadhan, R., & Roland, C. (2004). Squared extrapolation methods (SQUAREM): A new class of simple and efficient numerical schemes for accelerating the convergence of the EM algorithm (Working Paper 63). Johns Hopkins University, Department of Biostatistics.
 - Waller, N. G., & Feuerstahler, L. (2017). Bayesian modal estimation of the four-parameter item response model in real, realistic, and idealized data sets. Multivariate Behavioral Research, 52(3), 350-370. doi:10.1080/00273171.2017.1292893
 - Warm, T. A. (1989). Weighted likelihood estimation of ability in item response theory. Psychometrika, 54(3), 427-450. doi:10.1007/BF02294627
 - Wright, B. D., & Masters, G. N. (1982). Rating scale analysis. MESA Press.
-- Wright, B. D., & Stone, M. H. (1979). Best test design. MESA Press.
 - Yen, W. M. (1981). Using simulation results to choose a latent trait model. Applied Psychological Measurement, 5(2), 245-262. doi:10.1177/014662168100500212
-- R packages, read on the shelf as their manuals and help pages: mirt 1.48 (CRAN reference manual of 2026-10-06), eRm 1.0-10, TAM 4.3-25, sirt 4.2-133, iarm 0.4.3, PP 1.0.0.
+- R packages, read on the shelf as their manuals and help pages: eRm 1.0-10, TAM 4.3-25, sirt 4.2-133.
