@@ -51,7 +51,8 @@ def empirical_icc(  # noqa: PLR0913 - the items, the item, its responses and abi
   The examinees who answered the item are ranked by ability and split into ten groups by default, of nearly equal
   sizes, as :cite:t:`Yen1981` (p. 246) groups them; examinees of equal ability stay in one group, which can leave
   fewer groups, or groups of less equal sizes. Each dot is a group's proportion correct at its median ability
-  (:cite:t:`Yen1981`, p. 248), with an exact binomial (Clopper-Pearson) interval at ``level``, in the curve's colour.
+  (:cite:t:`Yen1981`, p. 248), in the curve's colour, with the central confidence interval of :cite:t:`Clopper1934`
+  (pp. 406-407) at ``level``.
 
   .. plot::
       :filename-prefix: empirical_icc
@@ -88,7 +89,8 @@ def empirical_icc(  # noqa: PLR0913 - the items, the item, its responses and abi
       The number of groups, at least 1 and at most the number of examinees who answered the item; fewer when ties in
       ability join groups. Default is 10.
   level : float, optional
-      The confidence level of each group's interval, strictly between 0 and 1. Default is 0.95.
+      The confidence level of each group's interval, strictly between 0 and 1. Default is 0.95, the first of the two
+      levels :cite:t:`Clopper1934` (p. 405) chart.
   ax : matplotlib.axes.Axes or None, optional
       The axes to draw on. Default is None, which draws on the axes of a new figure.
   title : str or None, optional
@@ -602,9 +604,11 @@ def _groups(ability: FloatArray, groups: int) -> list[IntArray]:
 
 
 def _exact_interval(counts: IntArray | FloatArray, sizes: IntArray, level: float) -> tuple[FloatArray, FloatArray]:
-  """Return the exact binomial (Clopper-Pearson) interval of each proportion ``counts / sizes`` at ``level``."""
+  """Return Clopper and Pearson's central interval of each proportion ``counts / sizes`` at ``level``."""
   tail = (1 - level) / 2
-  # the beta quantiles are those of the tails at the interval's ends; a count of 0 or of the size pins its end at 0 or 1
+  # each end is the proportion at which the binomial chance of a count at least, or at most, the one observed is the
+  # tail (Clopper & Pearson, 1934, pp. 406-407); that chance is a regularized incomplete beta function of the
+  # proportion, so the end is a beta quantile. A count of 0 or of the size pins its end at 0 or 1.
   lower = numpy.where(counts > 0, betaincinv(numpy.maximum(counts, 1), sizes - counts + 1, tail), 0.0)
   upper = numpy.where(counts < sizes, betaincinv(counts + 1, numpy.maximum(sizes - counts, 1), 1 - tail), 1.0)
   return lower, upper

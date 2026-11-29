@@ -23,6 +23,9 @@ POINTS = 161
 _MAX_NAMED_TICKS = 30
 """The most items whose names :py:func:`label_items` writes on the ticks."""
 
+_MIN_ABILITIES = 2
+"""The fewest abilities a curve is drawn at: a line needs two points."""
+
 
 def prepare_axes(ax: Axes | None, title: str | None) -> Axes:
   """Return ``ax``, or the axes of a new figure, with ``title`` set when one is given.
@@ -87,12 +90,17 @@ def abilities(
   Raises
   ------
   TypeError
-      If ``theta`` holds values that are not real numbers, Booleans included.
+      If ``theta`` holds values that are not real numbers, bools included.
   ValueError
-      If ``theta`` is not one-dimensional, is empty, does not hold ``n_examinees`` abilities, or holds a value that is
-      not finite while ``finite`` is True.
+      If ``theta`` is ragged, not one-dimensional or empty, does not hold ``n_examinees`` abilities, or holds a value
+      that is not finite while ``finite`` is True.
   """
-  values = numpy.asarray(theta)
+  try:
+    values = numpy.asarray(theta)
+  except ValueError:
+    # NumPy builds no array from sequences of different lengths, and its own message names no argument.
+    msg = f"{label} has a ragged shape; it must be a one-dimensional array of abilities"
+    raise ValueError(msg) from None
   # Booleans would be read as abilities 0 and 1, and None as NaN.
   if values.dtype.kind not in "iuf":
     msg = f"{label} holds {values.dtype} values; abilities must be real numbers"
@@ -100,6 +108,11 @@ def abilities(
   if values.ndim != 1:
     msg = f"{label} must hold one ability per examinee, a one-dimensional array, got shape {values.shape}"
     raise ValueError(msg)
+  # A list that mixes bools with numbers becomes an array of numbers, so its entries are checked as given.
+  for position, entry in enumerate(numpy.asarray(theta, dtype=object)):
+    if isinstance(entry, (bool, numpy.bool_)):
+      msg = f"{label}[{position}] is {entry!r}; abilities must be real numbers, not bools"
+      raise TypeError(msg)
   # An empty array has no histogram, and its shares divide by zero.
   if values.size == 0:
     msg = f"{label} is empty; it must hold one ability per examinee, at least one"
@@ -111,6 +124,44 @@ def abilities(
   if finite and not numpy.isfinite(values).all():
     position = int(numpy.flatnonzero(~numpy.isfinite(values))[0])
     msg = f"{label}[{position}] is {values[position].item()!r}; abilities must be finite numbers"
+    raise ValueError(msg)
+  return values
+
+
+def ability_grid(theta: npt.ArrayLike) -> FloatArray:
+  """Return the abilities a curve is drawn at as a float array, after checking that they can be drawn as one.
+
+  Parameters
+  ----------
+  theta : array-like
+      The abilities the caller passed.
+
+  Returns
+  -------
+  numpy.ndarray
+      The abilities, a new one-dimensional float array.
+
+  Raises
+  ------
+  TypeError
+      If ``theta`` holds values that are not real numbers, bools included.
+  ValueError
+      If ``theta`` is not one of :py:func:`abilities`' arrays, holds fewer than two abilities, or holds one that is not
+      above the one before it.
+  """
+  values = abilities(theta)
+  # A line needs two points.
+  if values.size < _MIN_ABILITIES:
+    msg = "theta holds one ability; a curve is drawn at two or more"
+    raise ValueError(msg)
+  # A line through abilities out of order doubles back on itself.
+  steps = numpy.diff(values)
+  if (steps <= 0).any():
+    position = int(numpy.flatnonzero(steps <= 0)[0]) + 1
+    msg = (
+      f"theta[{position}] is {values[position].item()!r}, not above theta[{position - 1}] = "
+      f"{values[position - 1].item()!r}; abilities must increase"
+    )
     raise ValueError(msg)
   return values
 
@@ -261,11 +312,14 @@ class Corner(StrEnum):
   ----------
   UPPER_LEFT
       The upper left corner.
+  UPPER_RIGHT
+      The upper right corner.
   LOWER_RIGHT
       The lower right corner.
   """
 
   UPPER_LEFT = "upper left"
+  UPPER_RIGHT = "upper right"
   LOWER_RIGHT = "lower right"
 
 
@@ -286,6 +340,8 @@ def text_box(ax: Axes, text: str, corner: Corner = Corner.UPPER_LEFT) -> None:
   match corner:
     case Corner.UPPER_LEFT:
       xy, horizontal, vertical = (0.02, 0.97), "left", "top"
+    case Corner.UPPER_RIGHT:
+      xy, horizontal, vertical = (0.98, 0.97), "right", "top"
     case Corner.LOWER_RIGHT:
       xy, horizontal, vertical = (0.98, 0.03), "right", "bottom"
     case _:
