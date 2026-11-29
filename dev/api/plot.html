@@ -530,6 +530,72 @@ abilities, before any figure is created.</p>
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="irtlib.plot.item_envelope">
+<span class="sig-prename descclassname"><span class="pre">irtlib.plot.</span></span><span class="sig-name descname"><span class="pre">item_envelope</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">calibration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="calibration.html#irtlib.calibration.Calibration" title="irtlib.calibration.Calibration"><span class="pre">Calibration</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">item</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">theta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.95</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">draws</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><span class="pre">Generator</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.html#matplotlib.axes.Axes" title="(in Matplotlib v3.11.2)"><span class="pre">Axes</span></a></span></span><a class="reference internal" href="../_modules/irtlib/plot/_items.html#item_envelope"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.plot.item_envelope" title="Link to this definition">#</a></dt>
+<dd><p>Plot an item’s characteristic curve from a calibration, with a pointwise confidence envelope around it.</p>
+<p>irtlib draws <code class="docutils literal notranslate"><span class="pre">draws</span></code> parameter sets from a normal distribution centred on the item’s estimates, with their
+large-sample covariance, the inverse of the information (<span class="bibtex-citation" id="id1">Chalmers [<a class="reference internal" href="#id16" title="R. Philip Chalmers. Numerical approximation of the observed information matrix with Oakes' identity. British Journal of Mathematical and Statistical Psychology, 71(3):415–436, 2018. Open copy: https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/bmsp.12127. doi:10.1111/bmsp.12127.">2018</a>, p. 4]</span>). At each ability the envelope
+runs between the drawn curves’ percentiles that leave <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">level)</span> <span class="pre">/</span> <span class="pre">2</span></code> of them on each side, as
+<span class="bibtex-citation" id="id2">Patz and Junker [<a class="reference internal" href="#id43" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">1999</a>, p. 165]</span> draw it from posterior draws. The sets are drawn on the parameters the calibration
+estimates (<a class="reference internal" href="../adr/0008-scale-priors-fixed-parameters.html"><span class="doc">ADR-0008: Scale, Priors and Fixed Parameters</span></a>): the discrimination, minus the discrimination times the
+difficulty, and the logits of the asymptotes. Every drawn asymptote lies strictly between 0 and 1, the band around
+an estimated asymptote is asymmetric, and a poorly estimated discrimination draws some falling curves into the band.</p>
+<figure class="align-default" id="id75">
+<img alt="../_images/item_envelope.svg" class="plot-directive" src="../_images/item_envelope.svg" />
+<figcaption>
+<p><span class="caption-number">Fig. 7 </span><span class="caption-text">A three-parameter item calibrated from 2,000 examinees’ responses to 20 items, with its 95% envelope.</span><a class="headerlink" href="#id75" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>calibration</strong><span class="classifier">irtlib.calibration.Calibration</span></dt><dd><p>The calibration, with the covariance of each item’s estimates.</p>
+</dd>
+<dt><strong>item</strong><span class="classifier">int</span></dt><dd><p>The item’s row in <code class="docutils literal notranslate"><span class="pre">calibration.estimates</span></code>, its column in the response matrix.</p>
+</dd>
+<dt><strong>theta</strong><span class="classifier">array-like or None, optional</span></dt><dd><p>The abilities to draw at, at least two, finite and increasing. Default is None, which spans four units of ability
+on each side of the item’s difficulty.</p>
+</dd>
+<dt><strong>level</strong><span class="classifier">float, optional</span></dt><dd><p>The share of the drawn curves the envelope spans at each ability, strictly between 0 and 1. Default is 0.95.</p>
+</dd>
+<dt><strong>draws</strong><span class="classifier">int, optional</span></dt><dd><p>The number of parameter sets drawn, at least one. Default is 1000, the number of curves
+<span class="bibtex-citation" id="id3">Patz and Junker [<a class="reference internal" href="#id43" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">1999</a>, p. 165]</span> draw.</p>
+</dd>
+<dt><strong>rng</strong><span class="classifier">int, numpy.random.Generator or None, optional</span></dt><dd><p>Where the parameter sets are drawn from. None, the default, draws fresh randomness, so every call draws another
+envelope. An int seeds a new generator, so the same seed draws the same envelope. A generator is drawn from as
+is, and the call advances it.</p>
+</dd>
+<dt><strong>ax</strong><span class="classifier">matplotlib.axes.Axes or None, optional</span></dt><dd><p>The axes to draw on. Default is None, which draws on the axes of a new figure.</p>
+</dd>
+<dt><strong>title</strong><span class="classifier">str or None, optional</span></dt><dd><p>The plot title. Default is None, which sets none.</p>
+</dd>
+<dt><strong>label</strong><span class="classifier">str or None, optional</span></dt><dd><p>The curve’s label, for a legend. Default is None, which labels it with the item’s name.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>matplotlib.axes.Axes</dt><dd><p>The axes the curve and its envelope are on: the envelope in the curve’s colour, labelled with <code class="docutils literal notranslate"><span class="pre">level</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>TypeError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">item</span></code> or <code class="docutils literal notranslate"><span class="pre">draws</span></code> is not an integer, or <code class="docutils literal notranslate"><span class="pre">theta</span></code> holds values that are not real numbers, bools included,
+before any figure is created.</p>
+</dd>
+<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">item</span></code> is not a row of the calibration, the calibration has no covariances, the item’s estimates are not an
+item’s parameters, none of them was estimated, an estimated asymptote is 0 or 1, the covariance of its estimates
+is not finite or not positive definite, <code class="docutils literal notranslate"><span class="pre">theta</span></code> is not a one-dimensional array of at least two finite and
+increasing abilities, <code class="docutils literal notranslate"><span class="pre">level</span></code> is not strictly between 0 and 1, or <code class="docutils literal notranslate"><span class="pre">draws</span></code> is below one, before any figure is
+created.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="irtlib.plot.Curve">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">irtlib.plot.</span></span><span class="sig-name descname"><span class="pre">Curve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/irtlib/plot/_items.html#Curve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.plot.Curve" title="Link to this definition">#</a></dt>
@@ -557,16 +623,16 @@ abilities, before any figure is created.</p>
 where the items measure: <code class="docutils literal notranslate"><span class="pre">peaks</span></code> ticks the ability at which each item gives the most information along the bottom
 of the axes, and <code class="docutils literal notranslate"><span class="pre">interval</span></code> shades the information over an interval of abilities and labels the shading, for a
 legend, with that information and its share of the test’s information over the whole ability scale.</p>
-<figure class="align-default" id="id75">
+<figure class="align-default" id="id77">
 <img alt="../_images/bank_information-forms.svg" class="plot-directive" src="../_images/bank_information-forms.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 7 </span><span class="caption-text">The information of a 20-item test and of each of its halves.</span><a class="headerlink" href="#id75" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 9 </span><span class="caption-text">The information of a 20-item test and of each of its halves.</span><a class="headerlink" href="#id77" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
-<figure class="align-default" id="id77">
+<figure class="align-default" id="id79">
 <img alt="../_images/bank_information-interval.svg" class="plot-directive" src="../_images/bank_information-interval.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 9 </span><span class="caption-text">The information of the same test, each item’s peak ticked, and its share between -1 and 1.</span><a class="headerlink" href="#id77" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 11 </span><span class="caption-text">The information of the same test, each item’s peak ticked, and its share between -1 and 1.</span><a class="headerlink" href="#id79" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -619,10 +685,10 @@ is created.</p>
 <p>The standard error is in units of ability. Where the items give no information it is infinite, and the curve leaves
 those abilities out. The information and the standard error of one test go on two axes that share the ability axis,
 one call each, as the example shows.</p>
-<figure class="align-default" id="id79">
+<figure class="align-default" id="id81">
 <img alt="../_images/standard_error.svg" class="plot-directive" src="../_images/standard_error.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 11 </span><span class="caption-text">The information of a 20-item test and of its first ten items above, their standard errors below.</span><a class="headerlink" href="#id79" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 13 </span><span class="caption-text">The information of a 20-item test and of its first ten items above, their standard errors below.</span><a class="headerlink" href="#id81" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -665,10 +731,10 @@ increasing abilities, before any figure is created.</p>
 <dd><p>Plot the expected number of correct responses to a set of items against ability: the test characteristic curve.</p>
 <p>The expected number correct is the sum of the items’ characteristic curves. With <code class="docutils literal notranslate"><span class="pre">proportion</span></code>, the curve is the
 expected proportion correct, the relative score of <span class="bibtex-citation" id="id1">Wright and Stone [<a class="reference internal" href="#id63" title="Benjamin D. Wright and Mark H. Stone. Best Test Design. MESA Press, Chicago, 1979. Open copy: https://www.rasch.org/BTD_RSA/pdf/Best%20Test%20Design.pdf.">1979</a>, p. 132]</span>, on an axis from 0 to 1.</p>
-<figure class="align-default" id="id81">
+<figure class="align-default" id="id83">
 <img alt="../_images/expected_score.svg" class="plot-directive" src="../_images/expected_score.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 13 </span><span class="caption-text">The expected number correct on a 20-item test.</span><a class="headerlink" href="#id81" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 15 </span><span class="caption-text">The expected number correct on a 20-item test.</span><a class="headerlink" href="#id83" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -713,10 +779,10 @@ increasing abilities, before any figure is created.</p>
 <dd><p>Plot the reliability of a set of items against ability, for abilities distributed N(0, 1).</p>
 <p>The reliability at each ability is <a class="reference internal" href="../methods/models/item-response-functions.html#irtlib.irt.reliability" title="irtlib.irt.reliability"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.reliability()</span></code></a>’s, on an axis from 0 to 1: values close to 1 mean
 a precise test there.</p>
-<figure class="align-default" id="id83">
+<figure class="align-default" id="id85">
 <img alt="../_images/reliability.svg" class="plot-directive" src="../_images/reliability.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 15 </span><span class="caption-text">The reliability of a 20-item test and of its first ten items.</span><a class="headerlink" href="#id83" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 17 </span><span class="caption-text">The reliability of a 20-item test and of its first ten items.</span><a class="headerlink" href="#id85" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -761,10 +827,10 @@ increasing abilities, before any figure is created.</p>
 at each ability. irtlib draws it on a logarithmic axis, on which efficiencies of 1/2 and 2 lie equally far from the
 dashed line at 1; above the line, <code class="docutils literal notranslate"><span class="pre">items</span></code> measure more precisely. Where either set’s information is below double
 precision of its largest over <code class="docutils literal notranslate"><span class="pre">theta</span></code>, the curve leaves those abilities out.</p>
-<figure class="align-default" id="id85">
+<figure class="align-default" id="id87">
 <img alt="../_images/relative_efficiency.svg" class="plot-directive" src="../_images/relative_efficiency.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 17 </span><span class="caption-text">The relative efficiency of the first ten items of a 20-item test over its last ten.</span><a class="headerlink" href="#id85" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 19 </span><span class="caption-text">The relative efficiency of the first ten items of a 20-item test over its last ten.</span><a class="headerlink" href="#id87" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -813,10 +879,10 @@ two finite and increasing abilities, before any figure is created.</p>
 <p>Both histograms share one <span class="math notranslate nohighlight">\(\theta\)</span> scale and its bins, and each shows shares, so a bank and a population of
 any sizes compare: the examinees’ bars sum to 1 above the axis and the items’ bars to 1 below it. An item sits at
 <code class="docutils literal notranslate"><span class="pre">ItemBank.max_info_thetas</span></code>, which is its difficulty for one- and two-parameter items.</p>
-<figure class="align-default" id="id87">
+<figure class="align-default" id="id89">
 <img alt="../_images/item_person_map.svg" class="plot-directive" src="../_images/item_person_map.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 19 </span><span class="caption-text">A 100-item bank against a population of 500 examinees.</span><a class="headerlink" href="#id87" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 21 </span><span class="caption-text">A 100-item bank against a population of 500 examinees.</span><a class="headerlink" href="#id89" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -856,10 +922,10 @@ before any figure is created.</p>
 <dd><p>Plot how many examinees have each ability, as a histogram.</p>
 <p>The bins are NumPy’s <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> bins of the abilities. Stacked over <a class="reference internal" href="#irtlib.plot.bank_information" title="irtlib.plot.bank_information"><code class="xref py py-func docutils literal notranslate"><span class="pre">bank_information()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">peaks</span></code>,
 sharing the ability axis, it shows whether a test measures where its examinees are, as the example does.</p>
-<figure class="align-default" id="id89">
+<figure class="align-default" id="id91">
 <img alt="../_images/ability_histogram.svg" class="plot-directive" src="../_images/ability_histogram.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 21 </span><span class="caption-text">The abilities of 500 examinees, above the information of a 20-item test with its items’ peaks.</span><a class="headerlink" href="#id89" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 23 </span><span class="caption-text">The abilities of 500 examinees, above the information of a 20-item test with its items’ peaks.</span><a class="headerlink" href="#id91" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -901,10 +967,10 @@ line in the curve’s colour marks the estimate, and a dotted line the true abil
 highest at an infinity, such as all correct or all incorrect, rise to an edge of the range, where the maximum
 likelihood estimate sits; the <a class="reference internal" href="../methods/ability/ml.html"><span class="doc">Maximum Likelihood</span></a> page gives the estimate. A mark outside -6 to 6 widens the
 axis past the curve.</p>
-<figure class="align-default" id="id91">
+<figure class="align-default" id="id93">
 <img alt="../_images/likelihood.svg" class="plot-directive" src="../_images/likelihood.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 23 </span><span class="caption-text">The likelihood of one examinee’s responses to 10 items.</span><a class="headerlink" href="#id91" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 25 </span><span class="caption-text">The likelihood of one examinee’s responses to 10 items.</span><a class="headerlink" href="#id93" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -953,10 +1019,10 @@ maximum likelihood estimate within -6 and 6.</p>
 <p>Each curve integrates to 1 over the grid’s nodes, with their weights: the prior dotted, the likelihood dashed and
 the posterior solid, each labelled. With no item answered, the likelihood is flat and the posterior is the prior.
 The posterior is the one the <a class="reference internal" href="../methods/ability/eap.html"><span class="doc">Expected A Posteriori</span></a> estimate is the mean of.</p>
-<figure class="align-default" id="id93">
+<figure class="align-default" id="id95">
 <img alt="../_images/prior_posterior.svg" class="plot-directive" src="../_images/prior_posterior.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 25 </span><span class="caption-text">The posterior of one examinee after 2 and after 20 items: the likelihood comes to dominate the prior.</span><a class="headerlink" href="#id93" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 27 </span><span class="caption-text">The posterior of one examinee after 2 and after 20 items: the likelihood comes to dominate the prior.</span><a class="headerlink" href="#id95" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1003,10 +1069,10 @@ of <a class="reference internal" href="../methods/ability/eap.html#irtlib.abilit
 <p>Each examinee’s posterior is the one <a class="reference internal" href="#irtlib.plot.prior_posterior" title="irtlib.plot.prior_posterior"><code class="xref py py-func docutils literal notranslate"><span class="pre">prior_posterior()</span></code></a> draws, and every examinee counts once in the mean,
 whatever the number of items answered. Both curves are scaled to integrate to 1 over the grid’s nodes, with their
 weights: the mean posterior solid and the prior dotted, each labelled for a legend.</p>
-<figure class="align-default" id="id95">
+<figure class="align-default" id="id97">
 <img alt="../_images/population_posterior.svg" class="plot-directive" src="../_images/population_posterior.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 27 </span><span class="caption-text">The mean posterior of 1,000 examinees of abilities drawn from N(0.5, 1.2²), against the N(0, 1) prior.</span><a class="headerlink" href="#id95" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 29 </span><span class="caption-text">The mean posterior of 1,000 examinees of abilities drawn from N(0.5, 1.2²), against the N(0, 1) prior.</span><a class="headerlink" href="#id97" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1055,10 +1121,10 @@ before any figure is created.</p>
 line is the standard error at each ability of an examinee who answered every item: the <a class="reference internal" href="../methods/ability/ml.html"><span class="doc">Maximum Likelihood</span></a>
 standard error or, with <code class="docutils literal notranslate"><span class="pre">prior_sd</span></code>, the <a class="reference internal" href="../methods/ability/map.html"><span class="doc">Maximum A Posteriori</span></a> standard error under a normal prior of that
 standard deviation. It spans the estimates and half a unit of ability past them on each side.</p>
-<figure class="align-default" id="id97">
+<figure class="align-default" id="id99">
 <img alt="../_images/precision.svg" class="plot-directive" src="../_images/precision.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 29 </span><span class="caption-text">The standard errors of 500 examinees’ EAP estimates on a 20-item test.</span><a class="headerlink" href="#id97" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 31 </span><span class="caption-text">The standard errors of 500 examinees’ EAP estimates on a 20-item test.</span><a class="headerlink" href="#id99" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1102,10 +1168,10 @@ estimate and standard error, before any figure is created.</p>
 <dd><p>Plot the EAP estimate of each number correct, with bars of one standard error on each side.</p>
 <p>The dots, joined by a line, are the conversion table of a test scored by its number correct, from 0 to the number of
 items. The <a class="reference internal" href="../methods/ability/number-correct-eap.html"><span class="doc">EAP by Number Correct</span></a> page gives the estimates.</p>
-<figure class="align-default" id="id99">
+<figure class="align-default" id="id101">
 <img alt="../_images/number_correct_conversion.svg" class="plot-directive" src="../_images/number_correct_conversion.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 31 </span><span class="caption-text">The EAP estimate of each number correct on a 20-item test, under a standard normal prior.</span><a class="headerlink" href="#id99" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 33 </span><span class="caption-text">The EAP estimate of each number correct on a 20-item test, under a standard normal prior.</span><a class="headerlink" href="#id101" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1144,10 +1210,10 @@ sizes, as <span class="bibtex-citation" id="id1">Yen [<a class="reference intern
 fewer groups, or groups of less equal sizes. Each dot is a group’s proportion correct at its median ability
 (<span class="bibtex-citation" id="id2">Yen [<a class="reference internal" href="#id65" title="Wendy M. Yen. Using simulation results to choose a latent trait model. Applied Psychological Measurement, 5(2):245–262, 1981. Open copy: https://hdl.handle.net/11299/100381. doi:10.1177/014662168100500212.">1981</a>]</span>, p. 248), in the curve’s colour, with the central confidence interval of <span class="bibtex-citation" id="id3">Clopper and Pearson [<a class="reference internal" href="#id19" title="C. J. Clopper and E. S. Pearson. The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika, 26(4):404–413, 1934. Not openly available. doi:10.1093/biomet/26.4.404.">1934</a>]</span>
 (pp. 406-407) at <code class="docutils literal notranslate"><span class="pre">level</span></code>.</p>
-<figure class="align-default" id="id101">
+<figure class="align-default" id="id103">
 <img alt="../_images/empirical_icc.svg" class="plot-directive" src="../_images/empirical_icc.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 33 </span><span class="caption-text">An item calibrated as a 2PL from responses simulated with guessing, against ten groups of examinees.</span><a class="headerlink" href="#id101" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 35 </span><span class="caption-text">An item calibrated as a 2PL from responses simulated with guessing, against ten groups of examinees.</span><a class="headerlink" href="#id103" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1207,10 +1273,10 @@ examinee who answered the item, <code class="docutils literal notranslate"><span
 any is collapsed. A line joins the expected proportions and dots of its colour mark the observed ones, none where no
 examinee has that number correct. A box in the lower right gives the item’s name, S-X², its degrees of freedom and
 its p-value, to three significant digits.</p>
-<figure class="align-default" id="id103">
+<figure class="align-default" id="id105">
 <img alt="../_images/sx2_item.svg" class="plot-directive" src="../_images/sx2_item.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 35 </span><span class="caption-text">An item calibrated as a 2PL from responses simulated with guessing, by number correct.</span><a class="headerlink" href="#id103" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 37 </span><span class="caption-text">An item calibrated as a 2PL from responses simulated with guessing, by number correct.</span><a class="headerlink" href="#id105" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1257,11 +1323,11 @@ items, before any figure is created.</p>
 <dd><p>Plot each item’s standardized infit against its difficulty, with the band from -2 to 2 it is expected within.</p>
 <p>Dashed lines mark the band and a solid line 0, as in Figure 5.4c of <span class="bibtex-citation" id="id6">Wright and Masters [<a class="reference internal" href="#id64" title="Benjamin D. Wright and Geoffrey N. Masters. Rating Scale Analysis. MESA Press, Chicago, 1982. Open copy: https://www.rasch.org/BTD_RSA/pdf/Rating%20Scale%20Analysis.pdf.">1982</a>]</span> (pp. 102-103), where most
 items fall within the band. The items outside it are named. An item whose standardized infit is NaN is left out.</p>
-<figure class="align-default" id="id105">
+<figure class="align-default" id="id107">
 <img alt="../_images/pathway_map.svg" class="plot-directive" src="../_images/pathway_map.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 37 </span><span class="caption-text">A 1PL calibration of 20 items, item_03 simulated flatter and item_12 steeper than the rest. In this
-sample most infits fall below 0, as they do when the abilities come from the same responses.</span><a class="headerlink" href="#id105" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 39 </span><span class="caption-text">A 1PL calibration of 20 items, item_03 simulated flatter and item_12 steeper than the rest. In this
+sample most infits fall below 0, as they do when the abilities come from the same responses.</span><a class="headerlink" href="#id107" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1303,10 +1369,10 @@ figure is created.</p>
 with the confidence band at <code class="docutils literal notranslate"><span class="pre">level</span></code> of <span class="bibtex-citation" id="id7">Wright and Masters [<a class="reference internal" href="#id64" title="Benjamin D. Wright and Geoffrey N. Masters. Rating Scale Analysis. MESA Press, Chicago, 1982. Open copy: https://www.rasch.org/BTD_RSA/pdf/Rating%20Scale%20Analysis.pdf.">1982</a>]</span> (pp. 114-116, Figure 5.9), built from the standard
 error of each item’s difference, in the items’ colour. The items outside the band are named; an item without a
 difficulty and a standard error in both calibrations is left out.</p>
-<figure class="align-default" id="id107">
+<figure class="align-default" id="id109">
 <img alt="../_images/invariance.svg" class="plot-directive" src="../_images/invariance.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 39 </span><span class="caption-text">CML calibrations of a 1PL test on the examinees with the lower and the higher half of the scores.</span><a class="headerlink" href="#id107" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 41 </span><span class="caption-text">CML calibrations of a 1PL test on the examinees with the lower and the higher half of the scores.</span><a class="headerlink" href="#id109" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1350,10 +1416,10 @@ and infinite beyond the range of floats. The items run from the easiest to the h
 (pp. 166, 170) read a response pattern, joined as in their Figure 7.9.3 (p. 180), with dashed lines at -2 and 2,
 beyond which <span class="bibtex-citation" id="id9">Wright and Masters [<a class="reference internal" href="#id64" title="Benjamin D. Wright and Geoffrey N. Masters. Rating Scale Analysis. MESA Press, Chicago, 1982. Open copy: https://www.rasch.org/BTD_RSA/pdf/Rating%20Scale%20Analysis.pdf.">1982</a>]</span> (p. 99) call a response surprising. A skipped item leaves a gap; with at most 30
 items, the ticks name them.</p>
-<figure class="align-default" id="id109">
+<figure class="align-default" id="id111">
 <img alt="../_images/person_profile.svg" class="plot-directive" src="../_images/person_profile.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 41 </span><span class="caption-text">An examinee who answered the four easiest items of a 2PL test incorrectly.</span><a class="headerlink" href="#id109" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 43 </span><span class="caption-text">An examinee who answered the four easiest items of a 2PL test incorrectly.</span><a class="headerlink" href="#id111" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1404,10 +1470,10 @@ ability is not finite or the examinee answered no item, before any figure is cre
 at -2 and 2 and a solid line at 0. An examinee above the band answered less predictably than the model expects, one
 below it more (<span class="bibtex-citation" id="id10">Wright and Masters [<a class="reference internal" href="#id64" title="Benjamin D. Wright and Geoffrey N. Masters. Rating Scale Analysis. MESA Press, Chicago, 1982. Open copy: https://www.rasch.org/BTD_RSA/pdf/Rating%20Scale%20Analysis.pdf.">1982</a>]</span>, p. 109). An examinee whose ability or standardized infit is not finite is left
 out.</p>
-<figure class="align-default" id="id111">
+<figure class="align-default" id="id113">
 <img alt="../_images/person_fit_map.svg" class="plot-directive" src="../_images/person_fit_map.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 43 </span><span class="caption-text">500 examinees of a 2PL test, the first 20 of whom answered every item at random.</span><a class="headerlink" href="#id111" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 45 </span><span class="caption-text">500 examinees of a 2PL test, the first 20 of whom answered every item at random.</span><a class="headerlink" href="#id113" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1455,10 +1521,10 @@ per entry of <code class="docutils literal notranslate"><span class="pre">fit</s
 has a bar, empty or not. With <code class="docutils literal notranslate"><span class="pre">expected</span></code>, dots joined by a line mark the number of examinees the model expects at
 each number correct, its probability times the number of examinees, both labelled for a legend; the
 <a class="reference internal" href="../methods/ability/number-correct-eap.html"><span class="doc">EAP by Number Correct</span></a> page gives the probabilities.</p>
-<figure class="align-default" id="id113">
+<figure class="align-default" id="id115">
 <img alt="../_images/number_correct_histogram.svg" class="plot-directive" src="../_images/number_correct_histogram.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 45 </span><span class="caption-text">1,000 examinees on a 20-item test, against the counts a 2PL calibration of their responses expects.</span><a class="headerlink" href="#id113" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 47 </span><span class="caption-text">1,000 examinees on a 20-item test, against the counts a 2PL calibration of their responses expects.</span><a class="headerlink" href="#id115" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1506,10 +1572,10 @@ created.</p>
 (<a class="reference internal" href="../methods/classical.html"><span class="doc">Classical Item Statistics</span></a>). Each rest score some examinee has is a dot, joined in order. With <code class="docutils literal notranslate"><span class="pre">smooth</span></code>, the dots
 stand alone and a line in their colour is the kernel smooth of <span class="bibtex-citation" id="id1">Mazza <em>et al.</em> [<a class="reference internal" href="#id36" title="Angelo Mazza, Antonio Punzo, and Brian McGuire. KernSmoothIRT: an R package for kernel smoothing in item response theory. Journal of Statistical Software, 58(6):1–34, 2014. Open access. doi:10.18637/jss.v058.i06.">2014</a>]</span> (pp. 3-6), over rest scores
 rather than ability estimates, with their sample standard deviation in the bandwidth.</p>
-<figure class="align-default" id="id115">
+<figure class="align-default" id="id117">
 <img alt="../_images/rest_score_curve.svg" class="plot-directive" src="../_images/rest_score_curve.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 47 </span><span class="caption-text">An item with a guessing parameter of 0.25, on a 15-item test taken by 3,000 examinees.</span><a class="headerlink" href="#id115" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 49 </span><span class="caption-text">An item with a guessing parameter of 0.25, on a 15-item test taken by 3,000 examinees.</span><a class="headerlink" href="#id117" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1556,10 +1622,10 @@ answered the item, or, with <code class="docutils literal notranslate"><span cla
 <dd><p>Plot each item’s item-rest correlation against its proportion correct, one dot per item.</p>
 <p>An item whose proportion correct or item-rest correlation is undefined, NaN, is left out. The
 <a class="reference internal" href="../methods/classical.html"><span class="doc">Classical Item Statistics</span></a> page gives both statistics.</p>
-<figure class="align-default" id="id117">
+<figure class="align-default" id="id119">
 <img alt="../_images/item_statistics.svg" class="plot-directive" src="../_images/item_statistics.svg" />
 <figcaption>
-<p><span class="caption-number">Fig. 49 </span><span class="caption-text">The 20 items of a test taken by 1,000 examinees, item 3 miskeyed.</span><a class="headerlink" href="#id117" title="Link to this image">#</a></p>
+<p><span class="caption-number">Fig. 51 </span><span class="caption-text">The 20 items of a test taken by 1,000 examinees, item 3 miskeyed.</span><a class="headerlink" href="#id119" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -1599,6 +1665,10 @@ figure is created.</p>
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
 <div class="docutils container" id="id1">
 <div role="list" class="citation-list">
+<div class="citation" id="id16" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">Cha18</a><span class="fn-bracket">]</span></span>
+<p>R. Philip Chalmers. Numerical approximation of the observed information matrix with Oakes' identity. <em>British Journal of Mathematical and Statistical Psychology</em>, 71(3):415–436, 2018. Open copy: <a class="reference external" href="https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/bmsp.12127">https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/bmsp.12127</a>. <a class="reference external" href="https://doi.org/10.1111/bmsp.12127">doi:10.1111/bmsp.12127</a>.</p>
+</div>
 <div class="citation" id="id19" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>CP34<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id4">2</a>)</span>
@@ -1611,6 +1681,11 @@ figure is created.</p>
 <div class="citation" id="id42" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">OT00</a><span class="fn-bracket">]</span></span>
 <p>Maria Orlando and David Thissen. Likelihood-based item-fit indices for dichotomous item response theory models. <em>Applied Psychological Measurement</em>, 24(1):50–64, 2000. Not openly available; Kang and Chen (2007) describe the method. <a class="reference external" href="https://doi.org/10.1177/01466216000241003">doi:10.1177/01466216000241003</a>.</p>
+</div>
+<div class="citation" id="id43" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>PJ99<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id3">2</a>)</span>
+<p>Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. <em>Journal of Educational and Behavioral Statistics</em>, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. <a class="reference external" href="https://doi.org/10.3102/10769986024002146">doi:10.3102/10769986024002146</a>.</p>
 </div>
 <div class="citation" id="id64" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>WM82<span class="fn-bracket">]</span></span>
@@ -1681,6 +1756,7 @@ figure is created.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#items">Items</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.item_curve"><code class="docutils literal notranslate"><span class="pre">item_curve()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.item_envelope"><code class="docutils literal notranslate"><span class="pre">item_envelope()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.plot.Curve"><code class="docutils literal notranslate"><span class="pre">Curve</span></code></a></li>
 </ul>
 </li>

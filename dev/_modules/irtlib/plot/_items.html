@@ -414,7 +414,7 @@
                 <article class="bd-article">
                   
   <h1>Source code for irtlib.plot._items</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Plots of items: their characteristic and information curves."""</span>
+<span></span><span class="sd">"""Plots of items: their characteristic and information curves, and a calibrated item's confidence envelope."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">assert_never</span>
@@ -422,11 +422,25 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.axes</span><span class="w"> </span><span class="kn">import</span> <span class="n">Axes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">expit</span><span class="p">,</span> <span class="n">logit</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">irt</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">ItemBank</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">HALF_WIDTH</span><span class="p">,</span> <span class="n">POINTS</span><span class="p">,</span> <span class="n">Corner</span><span class="p">,</span> <span class="n">ability_grid</span><span class="p">,</span> <span class="n">as_bank</span><span class="p">,</span> <span class="n">item_position</span><span class="p">,</span> <span class="n">prepare_axes</span><span class="p">,</span> <span class="n">text_box</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">ItemBank</span><span class="p">,</span> <span class="n">_generated_names</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..calibration</span><span class="w"> </span><span class="kn">import</span> <span class="n">Calibration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoolArray</span><span class="p">,</span> <span class="n">FloatArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+  <span class="n">HALF_WIDTH</span><span class="p">,</span>
+  <span class="n">POINTS</span><span class="p">,</span>
+  <span class="n">Corner</span><span class="p">,</span>
+  <span class="n">ability_grid</span><span class="p">,</span>
+  <span class="n">as_bank</span><span class="p">,</span>
+  <span class="n">check_level</span><span class="p">,</span>
+  <span class="n">integer</span><span class="p">,</span>
+  <span class="n">item_position</span><span class="p">,</span>
+  <span class="n">prepare_axes</span><span class="p">,</span>
+  <span class="n">text_box</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <div class="viewcode-block" id="Curve">
@@ -576,9 +590,7 @@
 
   <span class="k">match</span> <span class="n">kind</span><span class="p">:</span>
     <span class="k">case</span> <span class="n">Curve</span><span class="o">.</span><span class="n">ICC</span><span class="p">:</span>
-      <span class="n">values</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">icc</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">row</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">]</span>
-      <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
-      <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$P(\theta)$"</span><span class="p">)</span>
+      <span class="n">_</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">_characteristic</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
     <span class="k">case</span> <span class="n">Curve</span><span class="o">.</span><span class="n">IIC</span><span class="p">:</span>
       <span class="n">values</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">information</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">row</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">]</span>
       <span class="p">(</span><span class="n">line</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
@@ -611,6 +623,207 @@
     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="se">\n</span><span class="s2">$a = </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$</span><span class="se">\n</span><span class="s2">$b = </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$</span><span class="se">\n</span><span class="s2">$c = </span><span class="si">{</span><span class="n">c</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$</span><span class="se">\n</span><span class="s2">$d = </span><span class="si">{</span><span class="n">d</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$"</span><span class="p">,</span>
     <span class="n">Corner</span><span class="o">.</span><span class="n">UPPER_LEFT</span> <span class="k">if</span> <span class="n">left</span> <span class="k">else</span> <span class="n">Corner</span><span class="o">.</span><span class="n">UPPER_RIGHT</span><span class="p">,</span>
   <span class="p">)</span>
+
+
+<div class="viewcode-block" id="item_envelope">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.item_envelope">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">item_envelope</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - the calibration and the item, the abilities and the envelope's three settings, and every plot's ax, title, label</span>
+  <span class="n">calibration</span><span class="p">:</span> <span class="n">Calibration</span><span class="p">,</span>
+  <span class="n">item</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">level</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span><span class="p">,</span>
+  <span class="n">draws</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+  <span class="n">rng</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">numpy</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot an item's characteristic curve from a calibration, with a pointwise confidence envelope around it.</span>
+
+<span class="sd">  irtlib draws ``draws`` parameter sets from a normal distribution centred on the item's estimates, with their</span>
+<span class="sd">  large-sample covariance, the inverse of the information (:cite:t:`Chalmers2018{p. 4}`). At each ability the envelope</span>
+<span class="sd">  runs between the drawn curves' percentiles that leave ``(1 - level) / 2`` of them on each side, as</span>
+<span class="sd">  :cite:t:`Patz1999a{p. 165}` draw it from posterior draws. The sets are drawn on the parameters the calibration</span>
+<span class="sd">  estimates (:doc:`/adr/0008-scale-priors-fixed-parameters`): the discrimination, minus the discrimination times the</span>
+<span class="sd">  difficulty, and the logits of the asymptotes. Every drawn asymptote lies strictly between 0 and 1, the band around</span>
+<span class="sd">  an estimated asymptote is asymmetric, and a poorly estimated discrimination draws some falling curves into the band.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: item_envelope</span>
+<span class="sd">      :caption: A three-parameter item calibrated from 2,000 examinees' responses to 20 items, with its 95% envelope.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.mml import MMLCalibrator, Priors</span>
+<span class="sd">      from irtlib.plot import item_envelope</span>
+
+<span class="sd">      items = ItemBank.generate(20, "3PL", rng=3)</span>
+<span class="sd">      abilities = numpy.random.default_rng(4).normal(size=2000)</span>
+<span class="sd">      calibrator = MMLCalibrator("3PL", priors=Priors(guessing=(-1.4, 0.5)))</span>
+<span class="sd">      calibration = calibrator.calibrate(draw_responses(abilities, items.items, rng=5))</span>
+<span class="sd">      ax = item_envelope(calibration, 1, rng=6)</span>
+<span class="sd">      ax.legend(loc="upper left")</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  calibration : irtlib.calibration.Calibration</span>
+<span class="sd">      The calibration, with the covariance of each item's estimates.</span>
+<span class="sd">  item : int</span>
+<span class="sd">      The item's row in ``calibration.estimates``, its column in the response matrix.</span>
+<span class="sd">  theta : array-like or None, optional</span>
+<span class="sd">      The abilities to draw at, at least two, finite and increasing. Default is None, which spans four units of ability</span>
+<span class="sd">      on each side of the item's difficulty.</span>
+<span class="sd">  level : float, optional</span>
+<span class="sd">      The share of the drawn curves the envelope spans at each ability, strictly between 0 and 1. Default is 0.95.</span>
+<span class="sd">  draws : int, optional</span>
+<span class="sd">      The number of parameter sets drawn, at least one. Default is 1000, the number of curves</span>
+<span class="sd">      :cite:t:`Patz1999a{p. 165}` draw.</span>
+<span class="sd">  rng : int, numpy.random.Generator or None, optional</span>
+<span class="sd">      Where the parameter sets are drawn from. None, the default, draws fresh randomness, so every call draws another</span>
+<span class="sd">      envelope. An int seeds a new generator, so the same seed draws the same envelope. A generator is drawn from as</span>
+<span class="sd">      is, and the call advances it.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The curve's label, for a legend. Default is None, which labels it with the item's name.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the curve and its envelope are on: the envelope in the curve's colour, labelled with ``level``.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If ``item`` or ``draws`` is not an integer, or ``theta`` holds values that are not real numbers, bools included,</span>
+<span class="sd">      before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``item`` is not a row of the calibration, the calibration has no covariances, the item's estimates are not an</span>
+<span class="sd">      item's parameters, none of them was estimated, an estimated asymptote is 0 or 1, the covariance of its estimates</span>
+<span class="sd">      is not finite or not positive definite, ``theta`` is not a one-dimensional array of at least two finite and</span>
+<span class="sd">      increasing abilities, ``level`` is not strictly between 0 and 1, or ``draws`` is below one, before any figure is</span>
+<span class="sd">      created.</span>
+<span class="sd">  """</span>
+  <span class="n">row</span><span class="p">,</span> <span class="n">covariance</span><span class="p">,</span> <span class="n">position</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">_calibrated_item</span><span class="p">(</span><span class="n">calibration</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+  <span class="n">grid</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">HALF_WIDTH</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">HALF_WIDTH</span><span class="p">,</span> <span class="n">POINTS</span><span class="p">)</span> <span class="k">if</span> <span class="n">theta</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ability_grid</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+  <span class="n">level</span> <span class="o">=</span> <span class="n">check_level</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+  <span class="n">count</span> <span class="o">=</span> <span class="n">integer</span><span class="p">(</span><span class="s2">"draws"</span><span class="p">,</span> <span class="n">draws</span><span class="p">,</span> <span class="s2">"numbers of draws"</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">count</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"draws is </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2">; the envelope is drawn from at least one parameter set"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">_envelope</span><span class="p">(</span>
+    <span class="n">row</span><span class="p">,</span> <span class="n">covariance</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">rng</span><span class="p">),</span> <span class="n">shown</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">position</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">)"</span>
+  <span class="p">)</span>
+
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">line</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_characteristic</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">],</span> <span class="n">name</span> <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">label</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\theta$"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">line</span><span class="o">.</span><span class="n">get_color</span><span class="p">(),</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">level</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">% envelope"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_characteristic</span><span class="p">(</span><span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span> <span class="n">grid</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">row</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Line2D</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Draw one item's characteristic curve at ``grid`` and name the y axis; return the line and the curve's values."""</span>
+  <span class="n">values</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">icc</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">row</span><span class="p">)[:,</span> <span class="mi">0</span><span class="p">]</span>
+  <span class="p">(</span><span class="n">line</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$P(\theta)$"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">line</span><span class="p">,</span> <span class="n">values</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_calibrated_item</span><span class="p">(</span><span class="n">calibration</span><span class="p">:</span> <span class="n">Calibration</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return a calibrated item's estimates, their covariance and its position and name, once checked for an envelope."""</span>
+  <span class="n">n_items</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">estimates</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+  <span class="n">position</span> <span class="o">=</span> <span class="n">item_position</span><span class="p">(</span><span class="s2">"item"</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">n_items</span><span class="p">)</span>
+  <span class="c1"># the name the item has in calibration.items, a bank of the items with valid estimates</span>
+  <span class="n">name</span> <span class="o">=</span> <span class="n">_generated_names</span><span class="p">(</span><span class="n">n_items</span><span class="p">)[</span><span class="n">position</span><span class="p">]</span>
+  <span class="n">shown</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">position</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">)"</span>
+  <span class="k">if</span> <span class="n">calibration</span><span class="o">.</span><span class="n">covariances</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"the calibration has no covariances, which the envelope is drawn from"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">row</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">estimates</span><span class="p">[</span><span class="n">position</span><span class="p">]</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="c1"># the checks of a bank: finite parameters, with a &gt; 0 and 0 &lt;= c &lt; d &lt;= 1</span>
+    <span class="n">ItemBank</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">])</span>
+  <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"item is </span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2">, whose estimates </span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span><span class="si">}</span><span class="s2"> are not an item's parameters"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+  <span class="n">covariance</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">covariances</span><span class="p">[</span><span class="n">position</span><span class="p">]</span>
+  <span class="c1"># A parameter the calibration did not estimate has NaN in its row and column.</span>
+  <span class="n">estimated</span> <span class="o">=</span> <span class="o">~</span><span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="n">covariance</span><span class="p">))</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">estimated</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"item is </span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2">, of which the calibration estimated no parameter, so its curve has no envelope"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">covariance</span><span class="p">[</span><span class="n">numpy</span><span class="o">.</span><span class="n">ix_</span><span class="p">(</span><span class="n">estimated</span><span class="p">,</span> <span class="n">estimated</span><span class="p">)])</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"item is </span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2">; the covariance of its estimates holds a value that is not finite"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="c1"># An asymptote is drawn on its logit, which is infinite at 0 and 1.</span>
+  <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">symbol</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="n">estimated</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">row</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+      <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"item is </span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2">, whose estimated </span><span class="si">{</span><span class="n">symbol</span><span class="si">}</span><span class="s2"> is </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="si">}</span><span class="s2">; an estimated asymptote's envelope is drawn"</span>
+      <span class="n">msg</span> <span class="o">+=</span> <span class="s2">" on its logit, which needs it strictly between 0 and 1"</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">row</span><span class="p">,</span> <span class="n">covariance</span><span class="p">,</span> <span class="n">position</span><span class="p">,</span> <span class="n">name</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_envelope</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - the item, its covariance, the abilities, the level, the draws and their source, and its name</span>
+  <span class="n">row</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="n">covariance</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="n">grid</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="n">level</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+  <span class="n">count</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">rng</span><span class="p">:</span> <span class="n">numpy</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">,</span>
+  <span class="n">shown</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return the lower and upper ends of the envelope at each ability of ``grid``, from ``count`` parameter sets."""</span>
+  <span class="n">centre</span><span class="p">,</span> <span class="n">block</span><span class="p">,</span> <span class="n">estimated</span> <span class="o">=</span> <span class="n">_logit_scale</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">covariance</span><span class="p">)</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="n">factor</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cholesky</span><span class="p">(</span><span class="n">block</span><span class="p">)</span>
+  <span class="k">except</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"item is </span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2">; the covariance of its estimates is not positive definite, so no envelope can be drawn"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+  <span class="n">drawn</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">centre</span><span class="p">,</span> <span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+  <span class="n">drawn</span><span class="p">[:,</span> <span class="n">estimated</span><span class="p">]</span> <span class="o">+=</span> <span class="n">rng</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">((</span><span class="n">count</span><span class="p">,</span> <span class="n">factor</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="o">@</span> <span class="n">factor</span><span class="o">.</span><span class="n">T</span>
+  <span class="c1"># Each drawn curve on its discrimination and intercept, c + (d - c) / (1 + exp(-(a theta + intercept))), which needs</span>
+  <span class="c1"># no division by a discrimination drawn near 0. A parameter not estimated keeps its value, a difficulty included. A</span>
+  <span class="c1"># discrimination with a large standard error is drawn below 0 at times, as its normal distribution has it: a falling</span>
+  <span class="c1"># curve.</span>
+  <span class="n">slope</span> <span class="o">=</span> <span class="n">drawn</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+  <span class="n">intercept</span> <span class="o">=</span> <span class="n">drawn</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">estimated</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">else</span> <span class="o">-</span><span class="n">slope</span> <span class="o">*</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+  <span class="n">guessing</span> <span class="o">=</span> <span class="n">expit</span><span class="p">(</span><span class="n">drawn</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">])</span> <span class="k">if</span> <span class="n">estimated</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">else</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+  <span class="n">upper</span> <span class="o">=</span> <span class="n">expit</span><span class="p">(</span><span class="n">drawn</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">])</span> <span class="k">if</span> <span class="n">estimated</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="k">else</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+  <span class="n">curves</span> <span class="o">=</span> <span class="n">guessing</span> <span class="o">+</span> <span class="p">(</span><span class="n">upper</span> <span class="o">-</span> <span class="n">guessing</span><span class="p">)</span> <span class="o">*</span> <span class="n">expit</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">slope</span><span class="p">)</span> <span class="o">+</span> <span class="n">intercept</span><span class="p">)</span>
+  <span class="c1"># The percentiles of the curves at each ability (Patz &amp; Junker, 1999a, p. 165). mirt's itemplot(CE = TRUE) draws a</span>
+  <span class="c1"># wider band: the extremes of the draws whose normal density lies between its alpha/2 and 1 - alpha/2 quantiles</span>
+  <span class="c1"># (R/itemplot.internal.R:218-240).</span>
+  <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">curves</span><span class="p">,</span> <span class="p">[(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">level</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">level</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_logit_scale</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">covariance</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">BoolArray</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return an item's estimates on the calibration's scale, their covariance there, and which were estimated."""</span>
+  <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">row</span>
+  <span class="n">estimated</span> <span class="o">=</span> <span class="o">~</span><span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">diagonal</span><span class="p">(</span><span class="n">covariance</span><span class="p">))</span>
+  <span class="c1"># The inverse of the delta method that gives the covariance of a, b, c and d: the derivatives of the discrimination</span>
+  <span class="c1"># a, the intercept -a b and the logits of c and d with respect to a, b, c and d, on the estimated parameters only,</span>
+  <span class="c1"># since a fixed c of 0 has no logit.</span>
+  <span class="n">jacobian</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+  <span class="n">jacobian</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+  <span class="n">jacobian</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">b</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span>
+  <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+    <span class="n">jacobian</span><span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">estimated</span><span class="p">[</span><span class="mi">2</span><span class="p">:],</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">:]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">:])),</span> <span class="mf">0.0</span><span class="p">)</span>
+  <span class="n">jacobian</span><span class="p">[</span><span class="o">~</span><span class="n">estimated</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+  <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+    <span class="n">centre</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="o">-</span><span class="n">a</span> <span class="o">*</span> <span class="n">b</span><span class="p">,</span> <span class="o">*</span><span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">estimated</span><span class="p">[</span><span class="mi">2</span><span class="p">:],</span> <span class="n">logit</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">])),</span> <span class="mf">0.0</span><span class="p">)])</span>
+  <span class="n">scaled</span> <span class="o">=</span> <span class="n">jacobian</span> <span class="o">@</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">estimated</span><span class="p">,</span> <span class="n">estimated</span><span class="p">),</span> <span class="n">covariance</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">@</span> <span class="n">jacobian</span><span class="o">.</span><span class="n">T</span>
+  <span class="k">return</span> <span class="n">centre</span><span class="p">,</span> <span class="n">scaled</span><span class="p">[</span><span class="n">numpy</span><span class="o">.</span><span class="n">ix_</span><span class="p">(</span><span class="n">estimated</span><span class="p">,</span> <span class="n">estimated</span><span class="p">)],</span> <span class="n">estimated</span>
 </pre></div>
 
                 </article>
