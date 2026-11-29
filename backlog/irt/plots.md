@@ -28,6 +28,9 @@ tables remain. catsim deletes its copy of a plot once irtlib has it.
   `prior_posterior`, `population_posterior` and `precision`: the examinees on the scale.
 - The fit plots `empirical_icc`, `sx2_item`, `pathway_map`, `invariance`, `person_profile` and
   `person_fit_map`.
+- `irtlib.plot.number_correct_histogram` (with the counts a model expects), `item_statistics` and
+  `rest_score_curve` (with a kernel smooth): the screening of the responses; and
+  `number_correct_conversion`, the EAP by number correct.
 - catsim's `catsim.plot` draws `bank_information`, `expected_score`, `item_person_map` and
   `likelihood` (of a CAT session), which irtlib has.
 - A plot whose "Needs" column is filled waits for that quantity in irtlib's results.
@@ -36,19 +39,6 @@ tables remain. catsim deletes its copy of a plot once irtlib has it.
 
 One pull request per family, each plot with a figure in its docstring and tests on closed forms or
 hand-worked cases. A PR that draws a plot deletes its row; the last one deletes the card.
-
-### Examinees on the scale
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| Targeting (a figure in `ability_histogram`) | The examinees' abilities above, the test information below with a tick at each item's peak: `ability_histogram` stacked over `bank_information` with its `peaks=`, drawn in `ability_histogram`'s docstring once `bank_information` is on `dev`. |  |  | Wright & Stone 1979, p. 138, Fig. 6.7.1; PP 1.0.0, pp-plots 'precision' |
-| Sum score to θ (`sum_score_conversion`) | The EAP estimate of each sum score, with a band of one posterior standard deviation. |  | EAP estimates for sum scores | mirt 1.48 manual, p. 74, fscores method 'EAPsum' |
-
-### Fit
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| Observed and expected sum scores (`sum_score_fit`) | How many examinees got each sum score, against the number the calibrated model expects. |  | the model's sum-score distribution | mirt 1.48 manual, p. 194, plot 'EAPsum'; source SingleGroup-methods.R:1262-1270 |
 
 ### Calibration diagnostics
 
@@ -59,14 +49,6 @@ hand-worked cases. A PR that draws a plot deletes its row; the last one deletes 
 | Bias of ability estimators (`estimator_bias`) | The mean error of the ML, WLE and EAP estimates at each true ability, on a fixed 20-item test. |  |  | Warm 1989, p. 433, Fig. 1; Waller & Feuerstahler 2017, Fig. 5 |
 | Convergence history (`convergence`) | The marginal log-likelihood after each EM cycle. |  |  | Varadhan & Roland 2004, p. 60, Fig. 5; TAM 4.3-25, plotDevianceTAM |
 | MCMC trace (`mcmc_trace`) | The draws of one item parameter from three chains with dispersed starting values. |  | a Markov chain Monte Carlo calibration (card estimation/bayesian-mcmc) | Kim & Bolt 2007, p. 43, Fig. 2; p. 45, Fig. 3; sirt 4.2-133, plot.mcmc.sirt |
-
-### Screening the responses
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| Sum score distribution (`sum_score_histogram`) | How many examinees got each number correct. |  |  | mirt 1.48 manual, p. 54, empirical_plot 'hist' |
-| Classical item statistics (`item_statistics`) | Each item's item-rest correlation against its proportion correct. |  | the proportion correct and item-rest correlation of each item, classical statistics irtlib does not compute | mirt 1.48 manual, p. 54, empirical_plot 'discrim_diff'; p. 55, discrim.cut |
-| Proportion correct by rest score (`rest_score_curve`) | The proportion correct at each score on the other items, with a kernel smooth. |  |  | mirt 1.48 manual, p. 54, empirical_plot 'prop' with smooth; sirt 4.2-133, plot.np.dich; eRm 1.0-10, plotICC empICC 'kernel'; iarm 0.4.3, ICCplot |
 
 ## Tests
 

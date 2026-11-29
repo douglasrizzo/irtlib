@@ -42,6 +42,8 @@
 .. autofunction:: irtlib.plot.population_posterior
 
 .. autofunction:: irtlib.plot.precision
+
+.. autofunction:: irtlib.plot.number_correct_conversion
 ```
 
 ## Fit
@@ -61,6 +63,16 @@ calibrated items, item by item and examinee by examinee.
 .. autofunction:: irtlib.plot.person_profile
 
 .. autofunction:: irtlib.plot.person_fit_map
+```
+
+## Screening
+
+```{eval-rst}
+.. autofunction:: irtlib.plot.number_correct_histogram
+
+.. autofunction:: irtlib.plot.rest_score_curve
+
+.. autofunction:: irtlib.plot.item_statistics
 ```
 
 ## References
