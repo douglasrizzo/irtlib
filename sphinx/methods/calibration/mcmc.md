@@ -157,8 +157,9 @@ every chain, and the standard errors their posterior standard deviations
 the same draws; the result keeps those draws, and not the abilities'
 ({doc}`ADR-0012 </adr/0012-mcmc-result>`). The log-likelihood reported is the marginal one at the
 estimates, over the grid of {doc}`mml`, so that {doc}`/methods/fit/index` and
-{doc}`/methods/comparison` take the calibration. A posterior mode can be estimated "from a kernel density estimate or normal
-approximation" of the draws {cite:p}`Patz1999a{p. 156}`, and the normal approximation's mode is the
+{doc}`/methods/comparison` take the calibration; the one recorded after each iteration is at the mean
+of the items the chains drew in it. A posterior mode can be estimated "from a kernel density estimate
+or normal approximation" of the draws {cite:p}`Patz1999a{p. 156}`, and the normal approximation's mode is the
 mean. On 10 items and 1,000 simulated examinees with 5% of responses missing, the posterior means
 of the slopes exceeded {doc}`mml`'s Bayes modal estimates under the same priors by up to 0.19
 posterior standard deviations, and those of the difficulties differed by up to 0.07, in a run of

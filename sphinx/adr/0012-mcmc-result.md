@@ -23,9 +23,10 @@ number to stop at.
     kept, over every chain, so the standard errors are the posterior standard deviations;
   - the likelihood is marginal: its log at the estimates, abilities integrated over the default
     grid, which fit reuses;
-  - the cycles are each chain's iterations, the stopping rule is every potential scale reduction
-    below a limit, 1.1 by default, and its final value is the largest of them, with a
-    `ConvergenceWarning` when one is not below.
+  - the log-likelihood after each cycle is the marginal one at the mean of the items the chains drew
+    in each iteration, so the cycles are each chain's iterations;
+  - the stopping rule is every potential scale reduction below a limit, 1.1 by default, and its
+    final value is the largest of them, with a `ConvergenceWarning` when one is not below.
 - It adds every chain's draws of every item's $(a, b, c, d)$ after the burn-in, shaped (chains,
   draws, items, 4), the burn-in's length, each estimate's potential scale reduction, and how often
   each step was accepted after the burn-in. The burn-in is not kept.

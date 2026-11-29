@@ -375,8 +375,9 @@ def test_result_summarizes_the_draws_kept(simulated: tuple[FloatArray, FloatArra
 
   The draws hold the 1,500 iterations after the burn-in of each of 4 chains; the estimates are their means, each
   item's covariance NumPy's covariance of its a and b over them, and the potential scale reductions theirs, NaN for c
-  and d, which keep their values; the log-likelihood is the marginal one at the estimates. Fails if the burn-in
-  enters a summary, a summary is taken over one chain, or a parameter not drawn gets a variance.
+  and d, which keep their values; the log-likelihood is the marginal one at the estimates, and after each iteration
+  at the mean of the chains' items. Fails if the burn-in enters a summary, a summary is taken over one chain, a
+  parameter not drawn gets a variance, or an iteration's log-likelihood is recorded at another iteration's items.
   """
   _, responses, calibration = simulated
   draws = calibration.draws
@@ -397,6 +398,11 @@ def test_result_summarizes_the_draws_kept(simulated: tuple[FloatArray, FloatArra
   assert calibration.change == pytest.approx(np.nanmax(reduction))
   assert calibration.likelihood is Likelihood.MARGINAL
   assert calibration.log_likelihood == pytest.approx(marginal_log_likelihood(responses, calibration.estimates))
+  # one log-likelihood per iteration, after the burn-in at the mean of the items the chains drew in it
+  assert calibration.log_likelihoods.shape == (3000,)
+  for kept in (0, 777, 1499):
+    expected = marginal_log_likelihood(responses, draws[:, kept].mean(axis=0))
+    assert calibration.log_likelihoods[1500 + kept] == pytest.approx(expected, rel=1e-12)
   assert calibration.n_parameters == 20
   assert calibration.ability_acceptance.shape == (4,)
   assert calibration.item_acceptance.shape == (4, 10)

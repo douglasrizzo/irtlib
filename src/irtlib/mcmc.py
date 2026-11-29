@@ -101,11 +101,13 @@ class MCMCCalibration(Calibration):
       The posterior means of each item's ``[a, b, c, d]`` over the draws of every chain, and the posterior covariance
       of each item's draws, whose variances give the standard errors; a parameter the model does not draw keeps its
       value, with NaN in its row and column.
-  log_likelihood, likelihood, grid : float, Likelihood, QuadratureGrid
-      The marginal log-likelihood at the estimates, abilities integrated over the default grid, which item fit reuses.
-  cycles, converged, change : int, bool, float
-      The iterations of each chain, burn-in included; whether every potential scale reduction is below the
-      calibrator's limit, with a :py:class:`~irtlib.calibration.ConvergenceWarning` if not; and the largest of them.
+  log_likelihood, log_likelihoods, likelihood, grid : float, numpy.ndarray, Likelihood, QuadratureGrid
+      The marginal log-likelihood at the estimates, and after each iteration at the mean of the items the chains
+      drew in it, so that ``cycles`` is the iterations of each chain, burn-in included; abilities are integrated over
+      the default grid, which item fit reuses.
+  converged, change : bool, float
+      Whether every potential scale reduction is below the calibrator's limit, with a
+      :py:class:`~irtlib.calibration.ConvergenceWarning` if not, and the largest of them.
   items, n_parameters, item_parameters, abilities : ItemBank or None, int, numpy.ndarray, None
       As in every :py:class:`~irtlib.calibration.Calibration`; ``abilities`` is None.
   draws : numpy.ndarray
@@ -278,6 +280,28 @@ class _Chain:
   theta: FloatArray
   values: FloatArray
   terms: FloatArray
+  item_accepted: FloatArray
+  """The steps of each item accepted while counting; the next two count the abilities', over the examinees, and the
+  shared slope's."""
+  ability_accepted: int = 0
+  slope_accepted: int = 0
+
+  def iterate(self, *, count: bool) -> FloatArray:
+    """Draw every ability, then the 1PL's shared slope, then every item, counting the steps accepted if asked.
+
+    Returns
+    -------
+    numpy.ndarray
+        The items ``[a, b, c, d]`` drawn.
+    """
+    abilities = self.abilities()
+    slope = self.slope() if self.posterior.shared_slope else False
+    items = self.items()
+    if count:
+      self.ability_accepted += abilities
+      self.slope_accepted += slope
+      self.item_accepted += items
+    return _to_items(self.values)
 
   def abilities(self) -> int:
     """Draw every ability by a Metropolis step, and return how many steps were accepted."""
@@ -320,16 +344,6 @@ class _Chain:
     """Return which steps are accepted: each with probability min(1, ratio), never where the ratio is NaN."""
     # log(1 - U) for U uniform on [0, 1) is the log of a uniform draw on (0, 1], never log(0)
     return numpy.log1p(-self.generator.random(log_ratio.shape)) < log_ratio
-
-
-@dataclass(frozen=True, slots=True)
-class _ChainRun:
-  """What one chain returns: its draws after the burn-in and how often each step was accepted."""
-
-  draws: FloatArray
-  ability_acceptance: float
-  item_acceptance: FloatArray
-  slope_acceptance: float
 
 
 class MCMCCalibrator:
@@ -455,8 +469,16 @@ class MCMCCalibrator:
     """
     matrix = validate_responses(responses)
     posterior = self._posterior(matrix)
-    runs = [self._run(posterior, generator) for generator in numpy.random.default_rng(rng).spawn(self._chains)]
-    draws = numpy.stack([run.draws for run in runs])
+    chains = [self._start(posterior, generator) for generator in numpy.random.default_rng(rng).spawn(self._chains)]
+    kept = self._iterations - self._burn_in
+    draws = numpy.empty((self._chains, kept, matrix.shape[1], _N_COLUMNS))
+    log_likelihoods = numpy.empty(self._iterations)
+    grid = default_grid()
+    for iteration in range(self._iterations):
+      items = numpy.stack([chain.iterate(count=iteration >= self._burn_in) for chain in chains])
+      if iteration >= self._burn_in:
+        draws[:, iteration - self._burn_in] = items
+      log_likelihoods[iteration] = marginal_log_likelihood(matrix, items.mean(axis=0), grid)
     estimated = numpy.broadcast_to(self._estimated, draws.shape[2:])
     # a parameter not estimated keeps its value exactly
     estimates = numpy.where(estimated, draws.mean(axis=(0, 1)), draws[0, 0])
@@ -472,16 +494,15 @@ class MCMCCalibrator:
         ConvergenceWarning,
         stacklevel=2,
       )
-    grid = default_grid()
     return MCMCCalibration(
       estimates=estimates,
       items=_valid_items(estimates),
       covariances=covariances,
       log_likelihood=marginal_log_likelihood(matrix, estimates, grid),
+      log_likelihoods=log_likelihoods,
       likelihood=Likelihood.MARGINAL,
       n_parameters=int(estimated[:, 1:].sum()) + (1 if posterior.shared_slope else int(estimated[:, _SLOPE].sum())),
       item_parameters=estimated.sum(axis=1),
-      cycles=self._iterations,
       converged=converged,
       change=largest,
       grid=grid,
@@ -489,9 +510,11 @@ class MCMCCalibrator:
       draws=draws,
       burn_in=self._burn_in,
       potential_scale_reduction=reduction,
-      ability_acceptance=numpy.array([run.ability_acceptance for run in runs]),
-      item_acceptance=numpy.stack([run.item_acceptance for run in runs]),
-      slope_acceptance=numpy.array([run.slope_acceptance for run in runs]) if posterior.shared_slope else None,
+      ability_acceptance=numpy.array([chain.ability_accepted for chain in chains]) / (kept * matrix.shape[0]),
+      item_acceptance=numpy.stack([chain.item_accepted for chain in chains]) / kept,
+      slope_acceptance=numpy.array([chain.slope_accepted for chain in chains]) / kept
+      if posterior.shared_slope
+      else None,
     )
 
   def _posterior(self, matrix: FloatArray) -> _Posterior:
@@ -509,8 +532,8 @@ class MCMCCalibrator:
       shared_slope=shared_slope,
     )
 
-  def _run(self, posterior: _Posterior, generator: numpy.random.Generator) -> _ChainRun:
-    """Run one chain from random starting values, and return its draws after the burn-in."""
+  def _start(self, posterior: _Posterior, generator: numpy.random.Generator) -> _Chain:
+    """Return a chain at random starting values, drawn from its generator."""
     n_examinees, n_items = posterior.correct.shape
     values = numpy.empty((n_items, _N_COLUMNS))
     if self._fixed_slope is not None:
@@ -523,20 +546,8 @@ class MCMCCalibrator:
     values[:, _GUESSING] = logit(generator.uniform(size=n_items)) if self._estimated[_GUESSING] else -numpy.inf
     values[:, _UPPER] = numpy.inf  # d = 1
     theta = generator.standard_normal(n_examinees)
-    chain = _Chain(posterior, self._spreads, generator, theta, values, posterior.terms(theta, values))
-    kept = self._iterations - self._burn_in
-    draws = numpy.empty((kept, n_items, _N_COLUMNS))
-    ability_accepted, slope_accepted, item_accepted = 0, 0, numpy.zeros(n_items)
-    for iteration in range(self._iterations):
-      abilities = chain.abilities()
-      slope = chain.slope() if posterior.shared_slope else False
-      items = chain.items()
-      if iteration >= self._burn_in:
-        draws[iteration - self._burn_in] = _to_items(chain.values)
-        ability_accepted += abilities
-        slope_accepted += slope
-        item_accepted += items
-    return _ChainRun(draws, ability_accepted / (kept * n_examinees), item_accepted / kept, slope_accepted / kept)
+    terms = posterior.terms(theta, values)
+    return _Chain(posterior, self._spreads, generator, theta, values, terms, item_accepted=numpy.zeros(n_items))
 
   def _estimated_columns(self) -> BoolArray:
     """Return which of each item's slope, intercept, guessing parameter and upper asymptote the model draws."""
