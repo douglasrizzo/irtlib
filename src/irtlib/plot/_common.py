@@ -359,6 +359,21 @@ def text_box(ax: Axes, text: str, corner: Corner = Corner.UPPER_LEFT) -> None:
   )
 
 
+def equal_scales(ax: Axes) -> None:
+  """Give the axes' x and y equal scales: by their limits, or by the box's shape when they share both with other axes.
+
+  matplotlib equalizes the scales by the limits only on axes that share at most one of x and y, and raises when it
+  draws axes that share both.
+
+  Parameters
+  ----------
+  ax : matplotlib.axes.Axes
+      The axes whose scales are made equal.
+  """
+  shared = all(len(group.get_siblings(ax)) > 1 for group in (ax.get_shared_x_axes(), ax.get_shared_y_axes()))
+  ax.set_aspect("equal", adjustable="box" if shared else "datalim")
+
+
 def name_points(ax: Axes, x: FloatArray, y: FloatArray, names: Sequence[str]) -> None:
   """Write each name to the right of its point, as plain text, so that a dollar sign in a name prints as itself.
 

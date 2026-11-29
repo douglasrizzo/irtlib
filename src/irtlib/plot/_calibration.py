@@ -16,6 +16,7 @@ from ._common import (
   abilities,
   as_bank,
   check_level,
+  equal_scales,
   integer_ticks,
   item_position,
   label_items,
@@ -58,11 +59,10 @@ def parameter_recovery(  # noqa: PLR0913 - the calibration and the true items, t
 ) -> Axes:
   """Plot each item's estimate of one parameter against its true value, with a confidence interval, as in a simulation.
 
-  Each item is a dot at its true and its estimated value, with a vertical bar of k standard errors on each side of the
-  estimate, k the standard normal quantile of (1 + ``level``) / 2 (1.96 at 0.95). The identity line marks perfect
-  recovery, as the line of Figure 4.3b of :cite:t:`Wright1982` (p. 74) marks agreement between two calibrations, on
-  axes of equal scales. An item whose interval misses its true value is named; an item without a finite estimate and
-  standard error is left out.
+  Each item is a dot at its true and estimated values, with a bar of k standard errors each side, k the standard normal
+  quantile of (1 + ``level``) / 2, against the identity line on equal scales, as in Figure 4.3b of
+  :cite:t:`Wright1982` (p. 74). Items whose interval misses the truth are named; those without a finite estimate and
+  standard error are left out.
 
   .. plot::
       :filename-prefix: parameter_recovery
@@ -107,9 +107,9 @@ def parameter_recovery(  # noqa: PLR0913 - the calibration and the true items, t
   ------
   ValueError
       If ``true_items`` is not a valid item matrix or holds another number of items than the calibration,
-      ``parameter`` is not a :py:class:`Parameter` or one of its values, the calibration has no standard errors or
-      no item with a finite estimate and standard error of the parameter, or ``level`` is not strictly between 0 and 1,
-      before any figure is created.
+      ``parameter`` is not a :py:class:`Parameter` or one of its values, the calibration has no standard errors, no
+      item with a finite estimate and standard error of the parameter, or one estimate shared by every item, as the
+      1PL's slope, or ``level`` is not strictly between 0 and 1, before any figure is created.
   """
   bank = as_bank(true_items)
   if bank.n_items != calibration.estimates.shape[0]:
@@ -126,9 +126,7 @@ def parameter_recovery(  # noqa: PLR0913 - the calibration and the true items, t
   ax.errorbar(truth, estimates, yerr=reach, fmt="o", label=label)
   missed = numpy.abs(estimates - truth) > reach
   name_points(ax, truth[missed], estimates[missed], [bank.names[item] for item in shown[missed]])
-  # matplotlib refuses to equalize the scales by the limits of axes that share both, so those resize their box
-  shared = all(len(group.get_siblings(ax)) > 1 for group in (ax.get_shared_x_axes(), ax.get_shared_y_axes()))
-  ax.set_aspect("equal", adjustable="box" if shared else "datalim")
+  equal_scales(ax)
   ax.set_xlabel(f"True {_name(parameter)}")
   ax.set_ylabel(f"Estimated {_name(parameter)}")
   return ax
@@ -141,14 +139,12 @@ def item_estimates_ci(
   level: float = 0.95,
   ax: Axes | None = None,
   title: str | None = None,
-  label: str | None = None,
 ) -> Axes:
   """Plot each item's estimate of one parameter with its confidence interval, the items sorted by their estimates.
 
-  Each item is a dot at its estimate on a row of its own, the lowest at the bottom, with a horizontal bar of k standard
-  errors on each side, k the standard normal quantile of (1 + ``level``) / 2 (1.96 at 0.95). With at most 30 items
-  drawn, the ticks name them by their positions in the calibration, as in its ``items``; with more, they number the
-  rows from 0. An item without a finite estimate and standard error is left out.
+  Each item is a dot on its own row, the lowest estimate at the bottom, with a bar of k standard errors each side, k the
+  standard normal quantile of (1 + ``level``) / 2. The ticks name the items by position, or past 30 number the rows,
+  so each call needs axes of its own. Items without a finite estimate and standard error are left out.
 
   .. plot::
       :filename-prefix: item_estimates_ci
@@ -178,8 +174,6 @@ def item_estimates_ci(
       The axes to draw on. Default is None, which draws on the axes of a new figure.
   title : str or None, optional
       The plot title. Default is None, which sets none.
-  label : str or None, optional
-      The items' label, for a legend. Default is None, which sets none.
 
   Returns
   -------
@@ -189,9 +183,9 @@ def item_estimates_ci(
   Raises
   ------
   ValueError
-      If ``parameter`` is not a :py:class:`Parameter` or one of its values, the calibration has no standard errors or
-      no item with a finite estimate and standard error of the parameter, or ``level`` is not strictly between 0 and 1,
-      before any figure is created.
+      If ``parameter`` is not a :py:class:`Parameter` or one of its values, the calibration has no standard errors, no
+      item with a finite estimate and standard error of the parameter, or one estimate shared by every item, as the
+      1PL's slope, or ``level`` is not strictly between 0 and 1, before any figure is created.
   """
   parameter = Parameter(parameter)
   level = check_level(level)
@@ -201,7 +195,7 @@ def item_estimates_ci(
   names = _generated_names(calibration.estimates.shape[0])
   ax = prepare_axes(ax, title)
 
-  ax.errorbar(estimates[order], rows, xerr=reach[order], fmt="o", label=label)
+  ax.errorbar(estimates[order], rows, xerr=reach[order], fmt="o")
   label_items(ax, rows, [names[item] for item in shown[order]], on_y=True)
   ax.set_ylabel("Item, from the lowest estimate to the highest")
   ax.set_xlabel(f"{_name(parameter).capitalize()}, with its {100 * level:g}% confidence interval")
@@ -416,7 +410,7 @@ def mcmc_trace(
       included, before any figure is created.
   ValueError
       If ``item`` is not a position in the calibration, or ``parameter`` is not a :py:class:`Parameter` or one of its
-      values, or one the calibration does not draw, before any figure is created.
+      values, or one the calibration does not draw, which has no standard error, before any figure is created.
   """
   if not isinstance(calibration, MCMCCalibration):
     msg = f"calibration is a {type(calibration).__name__}; a trace needs the draws of an MCMCCalibration"
@@ -425,8 +419,10 @@ def mcmc_trace(
   item = item_position("item", item, n_items)
   parameter = Parameter(parameter)
   column = _column(parameter)
-  # a parameter the model does not draw keeps its value in every draw, and has no potential scale reduction
-  if numpy.isnan(calibration.potential_scale_reduction[item, column]):
+  # a parameter the model does not draw keeps its value in every draw, and has no standard error; one whose chains
+  # never moved has a standard error of 0, and its trace shows them stuck
+  errors = calibration.standard_errors
+  if errors is not None and numpy.isnan(errors[item, column]):
     msg = f"the calibration does not draw the {_name(parameter)} of item {item}"
     raise ValueError(msg)
   draws = calibration.draws[:, :, item, column]
@@ -452,6 +448,14 @@ def _estimates(calibration: Calibration, parameter: Parameter, level: float) -> 
   shown = numpy.flatnonzero(numpy.isfinite(estimates) & numpy.isfinite(errors))
   if not shown.size:
     msg = f"no item has a finite estimate and standard error of {parameter}; the calibration does not estimate it"
+    raise ValueError(msg)
+  # a parameter shared by every item, as the 1PL's slope, repeats its one estimate and standard error in every row,
+  # so items equal in both are taken for one shared parameter
+  if shown.size > 1 and numpy.ptp(estimates[shown]) == 0 and numpy.ptp(errors[shown]) == 0:
+    msg = (
+      f"every item has the estimate {estimates[shown[0]]:.4g} of {parameter}, with standard error "
+      f"{errors[shown[0]]:.4g}: the calibration shares one {parameter} among the items, and has none of each item's"
+    )
     raise ValueError(msg)
   return shown, estimates[shown], ndtri((1 + level) / 2) * errors[shown]
 

@@ -19,6 +19,7 @@ from ._common import (
   abilities,
   as_bank,
   check_level,
+  equal_scales,
   examinee_position,
   integer,
   integer_ticks,
@@ -454,7 +455,7 @@ def invariance(
   outside = numpy.abs(x - y) > 2 * half
   names = _generated_names(first.estimates.shape[0])
   name_points(ax, x[outside], y[outside], [names[item] for item in shown[outside]])
-  ax.set_aspect("equal", adjustable="datalim")
+  equal_scales(ax)
   ax.set_xlabel("Difficulty $b$, first calibration, centred")
   ax.set_ylabel("Difficulty $b$, second calibration, centred")
   return ax

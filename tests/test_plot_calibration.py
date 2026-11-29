@@ -2,6 +2,7 @@
 
 import math
 from collections.abc import Callable
+from functools import partial
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -15,7 +16,9 @@ from matplotlib.text import Annotation
 from irtlib import ItemBank
 from irtlib.ability import AbilityEstimates
 from irtlib.calibration import Calibration, Likelihood
-from irtlib.mcmc import MCMCCalibration
+from irtlib.drawing import draw_responses
+from irtlib.mcmc import MCMCCalibration, potential_scale_reduction
+from irtlib.mml import MMLCalibrator
 from irtlib.plot import Parameter, convergence, estimator_bias, item_estimates_ci, mcmc_trace, parameter_recovery
 from irtlib.quadrature import QuadratureGrid
 from irtlib.typing import FloatArray
@@ -285,6 +288,41 @@ def test_item_estimates_ci_ticks_whole_numbers_past_thirty_items() -> None:
   np.testing.assert_array_equal(ax.get_yticks(), [0.0, 1.0, 2.0, 3.0])
 
 
+def test_interval_plots_reject_the_slope_a_1pl_calibration_shares() -> None:
+  """A marginal 1PL calibration's one slope, repeated in every item's row, raises in both plots; its difficulties draw.
+
+  Fails if a real 1PL calibration's slope is drawn as one dot or row per item, all at the same estimate, because the
+  plots look for a shared parameter in another form than the calibrator writes it.
+  """
+  bank = ItemBank.generate(5, "1PL", rng=2)
+  responses = draw_responses(np.random.default_rng(1).normal(size=300), bank.items, rng=3)
+  calibration = MMLCalibrator("1PL").calibrate(responses)
+  plots: list[Callable[..., Axes]] = [
+    partial(parameter_recovery, calibration, bank),
+    partial(item_estimates_ci, calibration),
+  ]
+
+  for plot in plots:
+    with pytest.raises(ValueError, match="the calibration shares one a among the items"):
+      plot(parameter="a")
+    assert len(_errorbars(plot(parameter="b"))[0]) == 5
+    plt.close("all")
+
+
+@pytest.mark.parametrize("plot", ["parameter_recovery", "item_estimates_ci"])
+def test_interval_plots_draw_a_calibration_with_one_item_estimated(plot: str) -> None:
+  """A calibration in which one item alone has an estimate draws that item, as nothing is shared with one item.
+
+  Fails if one item's estimate, equal to itself, is taken for a parameter shared by every item.
+  """
+  estimates = TRUE.copy()
+  estimates[1:] = np.nan
+
+  ax = _INTERVALS[plot](_calibration(estimates, np.full((4, 4), 0.1)))
+
+  assert len(_errorbars(ax)[0]) == 1
+
+
 _INTERVALS: dict[str, Callable[..., Axes]] = {
   "parameter_recovery": lambda calibration, **options: parameter_recovery(calibration, TRUE, **options),
   "item_estimates_ci": item_estimates_ci,
@@ -301,18 +339,24 @@ _INTERVALS: dict[str, Callable[..., Axes]] = {
       {"parameter": "c"},
       "no item has a finite estimate and standard error of c",
     ),
+    (
+      _calibration(np.column_stack([np.full(4, 1.3), TRUE[:, 1:]]), np.tile([0.05, 0.1, np.nan, np.nan], (4, 1))),
+      {"parameter": "a"},
+      "every item has the estimate 1.3 of a, with standard error 0.05: the calibration shares one a among the items",
+    ),
     (ESTIMATED, {"level": 1.0}, "level is 1.0; a confidence level must lie strictly between 0 and 1"),
     (ESTIMATED, {"level": np.nan}, "level is nan; a confidence level must lie strictly between 0 and 1"),
   ],
-  ids=["no-standard-errors", "parameter-not-estimated", "level-of-one", "nan-level"],
+  ids=["no-standard-errors", "parameter-not-estimated", "shared-slope", "level-of-one", "nan-level"],
 )
 def test_interval_plots_reject_a_calibration_without_intervals_before_drawing(
   plot: str, calibration: Calibration, change: dict[str, object], message: str
 ) -> None:
-  """A calibration without standard errors, a parameter it does not estimate, or a bad level raise first.
+  """A calibration without standard errors, a parameter it does not estimate or shares, or a bad level raise first.
 
-  Fails if a plot draws dots without bars, draws an empty plot of a 2PL's guessing parameters, draws bars of infinite
-  width at a level of 1, or leaves an empty figure open behind the error.
+  Fails if a plot draws dots without bars, draws an empty plot of a 2PL's guessing parameters, draws the 1PL's one
+  slope once per item, as items that each miss the truth or as rows of one interval, draws bars of infinite width at a
+  level of 1, or leaves an empty figure open behind the error.
   """
   with pytest.raises(ValueError, match=message):
     _INTERVALS[plot](calibration, **change)
@@ -416,13 +460,23 @@ def test_convergence_rejects_a_calibration_that_completed_no_cycle_before_drawin
   assert plt.get_fignums() == []
 
 
-def _mcmc(draws: FloatArray, burn_in: int, potential_scale_reduction: FloatArray) -> MCMCCalibration:
-  """Return a Markov chain Monte Carlo calibration of the given draws, of shape (chains, kept, n_items, 4)."""
+def _mcmc(draws: FloatArray, burn_in: int, drawn: list[int], reduction: FloatArray | None = None) -> MCMCCalibration:
+  """Return a Markov chain Monte Carlo calibration of draws of shape (chains, kept, n_items, 4).
+
+  The columns ``drawn`` have the variance of their draws and, unless ``reduction`` is given, their potential scale
+  reduction; the other columns have NaN.
+  """
   n_items = draws.shape[2]
+  covariances = np.full((n_items, 4, 4), np.nan)
+  pooled = draws.reshape(-1, n_items, 4)
+  covariances[:, drawn, drawn] = pooled[:, :, drawn].var(axis=0)
+  if reduction is None:
+    reduction = np.full((n_items, 4), np.nan)
+    reduction[:, drawn] = potential_scale_reduction(draws[..., drawn])
   return MCMCCalibration(
     estimates=draws.mean(axis=(0, 1)),
     items=None,
-    covariances=None,
+    covariances=covariances,
     log_likelihood=0.0,
     log_likelihoods=np.zeros(burn_in + draws.shape[1]),
     likelihood=Likelihood.MARGINAL,
@@ -434,7 +488,7 @@ def _mcmc(draws: FloatArray, burn_in: int, potential_scale_reduction: FloatArray
     abilities=None,
     draws=draws,
     burn_in=burn_in,
-    potential_scale_reduction=potential_scale_reduction,
+    potential_scale_reduction=reduction,
     ability_acceptance=np.full(draws.shape[0], 0.5),
     item_acceptance=np.full((draws.shape[0], n_items), 0.5),
     slope_acceptance=None,
@@ -448,7 +502,7 @@ CHAINS = np.zeros((2, 3, 2, 4))
 CHAINS[..., 0] = 1 + 0.1 * np.arange(2)[:, None, None] + 0.01 * np.arange(3)[None, :, None] + np.arange(2)
 CHAINS[..., 1] = 10 * np.arange(2)[:, None, None] + np.arange(3)[None, :, None] - np.arange(2)
 CHAINS[..., 3] = 1.0
-TRACED = _mcmc(CHAINS, 5, np.tile([1.01, 1.02, np.nan, np.nan], (2, 1)))
+TRACED = _mcmc(CHAINS, 5, [0, 1])
 
 
 @pytest.mark.parametrize(
@@ -464,8 +518,9 @@ def test_mcmc_trace_draws_each_chain_at_the_iterations_after_the_burn_in(
 ) -> None:
   """Each chain is a line of the item's draws of the parameter at iterations 6, 7 and 8, after a burn-in of 5.
 
-  Fails if the iterations count from 0 or from the first draw kept rather than the first iteration, if a line follows
-  another item, parameter or chain, if the chains share a colour, or if the axes name another item or parameter.
+  The last iteration is the calibration's last cycle, 8. Fails if the iterations count from 0 or from the first draw
+  kept rather than the first iteration, if a line follows another item, parameter or chain, if the chains share a
+  colour, or if the axes name another item or parameter.
   """
   ax = mcmc_trace(TRACED, 1, parameter=parameter)
   lines = ax.get_lines()
@@ -474,8 +529,33 @@ def test_mcmc_trace_draws_each_chain_at_the_iterations_after_the_burn_in(
   for line, values in zip(lines, chains, strict=True):
     np.testing.assert_allclose(_x(line), [6.0, 7.0, 8.0])
     np.testing.assert_allclose(_y(line), values)
+    assert _x(line)[-1] == TRACED.cycles
   assert lines[0].get_color() != lines[1].get_color()
   assert (ax.get_xlabel(), ax.get_ylabel()) == ("Iteration", ylabel)
+
+
+# Two chains of a 3PL item whose guessing parameter never moved from 0.25 in either chain: its potential scale
+# reduction is infinite, and its standard error 0.
+STUCK = np.tile([1.0, 0.0, 0.25, 1.0], (2, 3, 1, 1))
+STUCK[:, :, 0, 1] = [[-0.1, 0.0, 0.1], [0.1, 0.2, 0.0]]
+
+
+@pytest.mark.parametrize(
+  "calibration",
+  [_mcmc(STUCK, 2, [0, 1, 2]), _mcmc(STUCK, 2, [0, 1, 2], reduction=np.full((1, 4), np.nan))],
+  ids=["chains-never-moved", "no-reduction"],
+)
+def test_mcmc_trace_draws_a_parameter_with_a_standard_error_whatever_its_scale_reduction(
+  calibration: MCMCCalibration,
+) -> None:
+  """A drawn parameter, which has a standard error, is traced even when its chains never moved: two flat lines at 0.25.
+
+  Fails if a parameter is taken for one the calibration does not draw by its potential scale reduction, infinite for
+  chains that never moved, or by a standard error of 0, which would hide the stuck chains behind an error.
+  """
+  ax = mcmc_trace(calibration, 0, parameter="c")
+
+  np.testing.assert_allclose([_y(line) for line in ax.get_lines()], np.full((2, 3), 0.25))
 
 
 @pytest.mark.parametrize(
@@ -549,7 +629,7 @@ def test_calibration_plots_draw_on_the_given_axes_with_the_title(plot: str) -> N
   assert ax.get_title() == "Calibration"
 
 
-@pytest.mark.parametrize("plot", [plot for plot in _DRAW if plot != "mcmc_trace"])
+@pytest.mark.parametrize("plot", ["parameter_recovery", "estimator_bias", "convergence"])
 def test_calibration_plots_label_their_series_for_a_legend(plot: str) -> None:
   """The label names the plot's one series in a legend, so that several drawn on one axes compare.
 
