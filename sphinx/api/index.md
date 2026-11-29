@@ -12,7 +12,7 @@ The modules of the methods are documented on their method pages:
 |---|---|
 | {mod}`irtlib.irt` | {doc}`/methods/models/item-response-functions` |
 | {mod}`irtlib.quadrature` | {doc}`/methods/models/quadrature` |
-| {mod}`irtlib.mml`, {mod}`irtlib.cml`, {mod}`irtlib.jml` | {doc}`/methods/calibration/index` |
+| {mod}`irtlib.mml`, {mod}`irtlib.mcmc`, {mod}`irtlib.cml`, {mod}`irtlib.jml` | {doc}`/methods/calibration/index` |
 | {mod}`irtlib.ability` | {doc}`/methods/ability/index` |
 | {mod}`irtlib.fit` | {doc}`/methods/fit/index` |
 | {mod}`irtlib.comparison` | {doc}`/methods/comparison` |

@@ -244,6 +244,7 @@ exhaustive = true  # every new top-level module must be placed in a layer
 layers = [
   "plot",  # draws every other module's results; nothing in irtlib imports it
   "comparison | fit",  # "|": siblings that never import each other
+  "mcmc",  # Markov chain Monte Carlo takes marginal maximum likelihood's priors and marginal log-likelihood
   "cml | jml | mml",
   "_m_step | calibration",
   "ability",
@@ -268,6 +269,7 @@ source_modules = [
   "irtlib.fit",
   "irtlib.irt",
   "irtlib.jml",
+  "irtlib.mcmc",
   "irtlib.mml",
   "irtlib.quadrature",
   "irtlib.typing",

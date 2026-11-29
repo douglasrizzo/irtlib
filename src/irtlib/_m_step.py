@@ -39,33 +39,47 @@ class _PriorTerm:
     return self.column == _SLOPE
 
 
+def _log_prior_densities(values: FloatArray, priors: tuple[_PriorTerm, ...]) -> FloatArray:
+  """Return the log-prior density of each item parameter, in the shape of ``values``, 0 where it has no prior."""
+  densities = numpy.zeros_like(values)
+  for prior in priors:
+    x = values[:, prior.column]
+    normalizer = -math.log(prior.sd) - 0.5 * math.log(2 * math.pi)
+    if prior.lognormal:
+      log_x = _log_slope(x)
+      densities[:, prior.column] = normalizer - log_x - (log_x - prior.mean) ** 2 / (2 * prior.sd**2)
+    else:
+      densities[:, prior.column] = normalizer - (x - prior.mean) ** 2 / (2 * prior.sd**2)
+  return densities
+
+
+def _log_slope(x: FloatArray) -> FloatArray:
+  """Return the log of each slope, NaN where it is not positive and so has no lognormal density."""
+  with numpy.errstate(divide="ignore", invalid="ignore"):
+    return numpy.where(x > 0, numpy.log(x), numpy.nan)
+
+
 def _prior_terms(
   values: FloatArray, priors: tuple[_PriorTerm, ...], counted: numpy.ndarray
 ) -> tuple[float, FloatArray, FloatArray]:
   """Return the log-prior summed over the free parameters, and its first and second derivatives per item parameter."""
   # counted marks the item parameters that carry their prior, one per free parameter: a slope the 1PL shares has one
   # prior, as in mirt, and its copies in the other items carry none
-  log_prior = 0.0
+  log_prior = float(numpy.sum(_log_prior_densities(values, priors)[counted]))
   gradient = numpy.zeros_like(values)
   curvature = numpy.zeros_like(values)
   for prior in priors:
     x = values[:, prior.column]
     variance = prior.sd**2
-    normalizer = -math.log(prior.sd) - 0.5 * math.log(2 * math.pi)
     if prior.lognormal:
       # a slope that is not positive has no lognormal density; the M-step's step halving moves away from it
-      with numpy.errstate(divide="ignore", invalid="ignore"):
-        log_x = numpy.where(x > 0, numpy.log(x), numpy.nan)
-      deviation = log_x - prior.mean
-      log_density = normalizer - log_x - deviation**2 / (2 * variance)
+      deviation = _log_slope(x) - prior.mean
       gradient[:, prior.column] = -(1 + deviation / variance) / x
       curvature[:, prior.column] = (1 - (1 - deviation) / variance) / x**2
     else:
       deviation = x - prior.mean
-      log_density = normalizer - deviation**2 / (2 * variance)
       gradient[:, prior.column] = -deviation / variance
       curvature[:, prior.column] = -1 / variance
-    log_prior += float(numpy.sum(log_density[counted[:, prior.column]]))
   return log_prior, numpy.where(counted, gradient, 0.0), numpy.where(counted, curvature, 0.0)
 
 
