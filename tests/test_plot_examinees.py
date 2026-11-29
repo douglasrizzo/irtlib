@@ -448,16 +448,19 @@ class TestNumberCorrectConversion:
       r"theta must hold one ability per examinee, a one-dimensional array, got shape \(1, 2\)",
     ),
     (["a"], TypeError, "theta holds <U1 values; abilities must be real numbers"),
+    ([0.0, True], TypeError, r"theta\[1\] is True; abilities must be real numbers, not bools"),
+    ([[0.0, 1.0], [2.0]], ValueError, "theta has a ragged shape; it must be a one-dimensional array of abilities"),
   ],
-  ids=["empty", "nan", "matrix", "strings"],
+  ids=["empty", "nan", "matrix", "strings", "bool-among-numbers", "ragged"],
 )
 def test_plot_of_abilities_rejects_abilities_that_are_not_finite_numbers_before_drawing(
   plot: Callable[..., Axes], theta: npt.ArrayLike, error: type[Exception], message: str
 ) -> None:
   """Abilities that are empty, NaN, not one per examinee or not numbers raise before any figure exists.
 
-  Fails if NaN abilities are dropped silently from the shares, an empty histogram is drawn, or a figure is left open
-  behind the error.
+  Fails if NaN abilities are dropped silently from the shares, an empty histogram is drawn, a bool among numbers is
+  counted as an examinee of ability 1, a ragged list raises NumPy's message, which names no argument, or a figure is
+  left open behind the error.
   """
   args = (TestItemPersonMap.ITEMS, theta) if plot is item_person_map else (theta,)
   with pytest.raises(error, match=message):
