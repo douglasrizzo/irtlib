@@ -10,7 +10,6 @@ from matplotlib.axes import Axes
 from matplotlib.container import ErrorbarContainer
 from matplotlib.lines import AxLine, Line2D
 from matplotlib.text import Annotation
-from matplotlib.ticker import MaxNLocator
 from scipy.stats import binom
 
 from irtlib import ItemBank
@@ -248,16 +247,18 @@ def test_sx2_item_draws_the_items_expected_and_observed_proportions_by_number_co
   """The line is the item's row of expected proportions and the dots its row of observed ones, at numbers 1 and 2.
 
   Fails if the table is read by column instead of by item, if the numbers correct start at 0, if a score group without
-  examinees is drawn at 0, or if the dots take a colour of their own.
+  examinees is drawn at 0, if the dots take a colour of their own, or if the numbers correct are ticked at fractions,
+  as matplotlib ticks 1 and 2 by default.
   """
   ax = sx2_item(SX2_ITEMS, 1, SX2)
   line, dots = ax.get_lines()
+  ticks = ax.get_xticks()
 
   np.testing.assert_allclose(_xy(line), [[1.0, 0.3], [2.0, 0.7]])
   np.testing.assert_allclose(_xy(dots), [[1.0, np.nan], [2.0, 0.6]])
   assert dots.get_color() == line.get_color()
   assert [line.get_label(), dots.get_label()] == ["fee $5", "fee $5, observed"]
-  assert isinstance(ax.xaxis.get_major_locator(), MaxNLocator)
+  np.testing.assert_array_equal(ticks, np.round(ticks))
 
 
 @pytest.mark.parametrize(
@@ -410,7 +411,22 @@ def test_invariance_draws_the_centred_pairs_inside_wright_and_masters_band(level
   np.testing.assert_allclose(_xy(lower), np.column_stack([means + k / 4, means - k / 4]))
   assert upper.get_color() == lower.get_color() == dots.get_color()
   assert upper.get_label() == f"{100 * level:g}% confidence band"
-  assert ax.get_aspect() == 1
+  assert (ax.get_aspect(), ax.get_adjustable()) == (1, "datalim")
+
+
+def test_invariance_draws_on_axes_that_share_both_scales() -> None:
+  """Two comparisons side by side on axes that share x and y are drawn with equal scales, the boxes resized.
+
+  Fails if the plot equalizes the scales by the limits, which matplotlib refuses for axes sharing both scales with a
+  RuntimeError when the figure is drawn, far from the call.
+  """
+  figure, (left, right) = plt.subplots(1, 2, sharex=True, sharey=True)
+
+  invariance(FIRST, SECOND, ax=left)
+  invariance(SECOND, FIRST, ax=right)
+  figure.canvas.draw()
+
+  assert [(ax.get_aspect(), ax.get_adjustable()) for ax in (left, right)] == [(1, "box"), (1, "box")]
 
 
 def test_invariance_names_the_items_outside_the_band() -> None:
@@ -503,16 +519,18 @@ def test_person_profile_draws_a_residual_beyond_the_floats_as_infinite() -> None
 
 
 def test_person_profile_ticks_whole_numbers_past_thirty_items() -> None:
-  """With 31 items, the ticks are whole positions chosen by matplotlib, not the names.
+  """With 31 items, the ticks are whole positions chosen by matplotlib, not the names, even zoomed in to a few items.
 
-  Fails if every name of a long test is written on the axis, where they overlap.
+  Fails if every name of a long test is written on the axis, where they overlap, or if a view of positions 0 to 2.5 is
+  ticked at halves, between the items.
   """
   items = np.tile([1.0, 0.0, 0.0, 1.0], (31, 1))
 
   ax = person_profile(items, np.ones((1, 31)), np.zeros(1), 0)
+  ax.set_xlim(0, 2.5)
 
-  assert isinstance(ax.xaxis.get_major_locator(), MaxNLocator)
   assert "item_00" not in [tick.get_text() for tick in ax.get_xticklabels()]
+  np.testing.assert_array_equal(ax.get_xticks(), [0.0, 1.0, 2.0, 3.0])
 
 
 @pytest.mark.parametrize(

@@ -65,6 +65,26 @@ calibrated items, item by item and examinee by examinee.
 .. autofunction:: irtlib.plot.person_fit_map
 ```
 
+## Calibration diagnostics
+
+The plots of a calibration: how close its estimates come to the items a simulation drew the
+responses from, how precise they are and how its algorithm or its chains converged; and how close
+ability estimates come to the abilities the responses were drawn at.
+
+```{eval-rst}
+.. autofunction:: irtlib.plot.parameter_recovery
+
+.. autofunction:: irtlib.plot.item_estimates_ci
+
+.. autoclass:: irtlib.plot.Parameter
+
+.. autofunction:: irtlib.plot.estimator_bias
+
+.. autofunction:: irtlib.plot.convergence
+
+.. autofunction:: irtlib.plot.mcmc_trace
+```
+
 ## Screening
 
 ```{eval-rst}

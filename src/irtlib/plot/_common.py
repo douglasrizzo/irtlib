@@ -359,6 +359,21 @@ def text_box(ax: Axes, text: str, corner: Corner = Corner.UPPER_LEFT) -> None:
   )
 
 
+def equal_scales(ax: Axes) -> None:
+  """Give the axes' x and y equal scales: by their limits, or by the box's shape when they share both with other axes.
+
+  matplotlib equalizes the scales by the limits only on axes that share at most one of x and y, and raises when it
+  draws axes that share both.
+
+  Parameters
+  ----------
+  ax : matplotlib.axes.Axes
+      The axes whose scales are made equal.
+  """
+  shared = all(len(group.get_siblings(ax)) > 1 for group in (ax.get_shared_x_axes(), ax.get_shared_y_axes()))
+  ax.set_aspect("equal", adjustable="box" if shared else "datalim")
+
+
 def name_points(ax: Axes, x: FloatArray, y: FloatArray, names: Sequence[str]) -> None:
   """Write each name to the right of its point, as plain text, so that a dollar sign in a name prints as itself.
 
@@ -375,25 +390,29 @@ def name_points(ax: Axes, x: FloatArray, y: FloatArray, names: Sequence[str]) ->
     ax.annotate(name, (x_value, y_value), xytext=(4, 0), textcoords="offset points", va="center", parse_math=False)
 
 
-def label_items(ax: Axes, positions: IntArray, names: Sequence[str]) -> None:
-  """Tick the x axis at ``positions`` with the ``names`` of the items there, or at whole numbers if there are many.
+def label_items(ax: Axes, positions: IntArray, names: Sequence[str], *, on_y: bool = False) -> None:
+  """Tick an axis at ``positions`` with the ``names`` of the items there, or at whole numbers if there are many.
 
-  Names are written as given, vertically so that long ones fit. With more than 30 names, matplotlib picks the ticks
-  among the whole numbers, which also holds in a view zoomed in to a few positions.
+  Names are written as given: on the x axis vertically, so that long ones fit, and on the y axis across. With more
+  than 30 names, matplotlib picks the ticks among the whole numbers, which also holds in a view zoomed in to a few
+  positions.
 
   Parameters
   ----------
   ax : matplotlib.axes.Axes
-      The axes whose x axis is ticked.
+      The axes whose axis is ticked.
   positions : numpy.ndarray
-      The x position of each item.
+      The position of each item along the axis.
   names : Sequence[str]
       The name of each item.
+  on_y : bool, optional
+      Whether to tick the y axis. Default is False, which ticks the x axis.
   """
+  axis = ax.yaxis if on_y else ax.xaxis
   if len(names) <= _MAX_NAMED_TICKS:
-    ax.set_xticks(positions, names, rotation=90, parse_math=False)
+    axis.set_ticks(positions, names, rotation=0 if on_y else 90, parse_math=False)
   else:
-    integer_ticks(ax.xaxis)
+    integer_ticks(axis)
 
 
 def number_correct_axis(ax: Axes, n_items: int) -> None:
