@@ -731,6 +731,19 @@ class TestRootSearch:
     assert roots[2] == 1.1 / 2.0
     np.testing.assert_array_equal(used, [0, 0, 1])
 
+  def test_one_bracket_out_of_iterations_raises(self) -> None:
+    """One bracket's search out of brentq's iterations raises a RuntimeError rather than return the point it reached.
+
+    Row 1's step needs about 700 halvings of [-1, 1] at a tolerance of 1e-300, beyond brentq's 100 iterations. A
+    search that took brentq's last point for a root returns a number.
+    """
+
+    def step(theta: float) -> float:
+      return float(self._lines(np.array([theta]), np.array([1]))[0])
+
+    with pytest.raises(RuntimeError, match="has not converged after 100 iterations"):
+      _search._root(step, -1.0, 1.0, 1.0, -1.0, tol=1e-300)  # noqa: SLF001
+
 
 class TestFallback:
   """The estimator a maximum likelihood estimate falls back to where it is not finite."""

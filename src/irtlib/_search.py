@@ -633,6 +633,10 @@ def _newton_rows(
   return theta, evaluations
 
 
+class _SearchError(RuntimeError):
+  """A root search that cannot finish: out of brentq's iterations, or at a NaN value of a row's batched score."""
+
+
 def _root(
   f: Callable[[float], float], low: float, high: float, f_low: float, f_high: float, *, tol: float
 ) -> tuple[float, int]:
@@ -649,8 +653,8 @@ def _root(
   ------
   ValueError
       If ``f`` is NaN at an ability the search evaluates, as brentq raises it.
-  RuntimeError
-      If the search has not converged within brentq's iterations, as brentq raises it.
+  _SearchError
+      If the search has not converged within brentq's iterations.
   """
   ends = {low: f_low, high: f_high}
   evaluations = 0
@@ -662,7 +666,11 @@ def _root(
     evaluations += 1
     return f(theta)
 
-  return brentq(value, low, high, xtol=tol), evaluations
+  root, result = brentq(value, low, high, xtol=tol, full_output=True, disp=False)
+  if not result.converged:
+    msg = f"the root search between {low} and {high} has not converged after {result.iterations} iterations"
+    raise _SearchError(msg)
+  return root, evaluations
 
 
 def _roots(
@@ -691,12 +699,20 @@ def _roots(
   for i, (row, low, high, f_low, f_high) in enumerate(brackets):
     try:
       roots[i], evaluations[i] = _root(_of_row(f, row), low, high, f_low, f_high, tol=tol)
-    except (ValueError, RuntimeError):
+    except _SearchError:
       failed[i] = True
   return roots, evaluations, failed
 
 
 def _of_row(f: Callable[[FloatArray, IntArray], FloatArray], row: int) -> Callable[[float], float]:
-  """Return ``f`` of one row at one ability, as a float."""
+  """Return ``f`` of one row at one ability, as a float, which raises :py:class:`_SearchError` where it is NaN."""
   rows = numpy.array([row])
-  return lambda theta: float(f(numpy.array([theta]), rows)[0])
+
+  def value(theta: float) -> float:
+    score = float(f(numpy.array([theta]), rows)[0])
+    if math.isnan(score):
+      msg = f"the score of row {row} is NaN at {theta}"
+      raise _SearchError(msg)
+    return score
+
+  return value

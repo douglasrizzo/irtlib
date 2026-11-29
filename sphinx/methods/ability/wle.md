@@ -62,13 +62,14 @@ correct or all incorrect, and with a guessing parameter it can lie where $I$ is 
 **The search.** It evaluates the modified score at 121 equally spaced abilities within the bounds,
 0.1 apart on the default $[-6, 6]$, so two roots closer than that can fall between the same two
 points and go unseen.
-Each change of sign from positive to negative, refined by Brent's method with
-`scipy.optimize.brentq` from the values of the scan at its ends, is a maximum of the weighted
-likelihood, and so is a bound the score points out of. Of several, the estimate is the one of
-largest weighted likelihood, ranked by integrating the score from the lower bound with
-`scipy.integrate.quad`. irtlib's estimate lies within the bounds
-whatever the responses. An examinee who answered no item has no estimate, NaN, and standard error
-$\infty$, as under maximum likelihood ({doc}`ADR-0010 </adr/0010-ability-estimation-contract>`).
+Each change of sign from positive to negative, refined by Brent's method as SciPy's
+`scipy.optimize.brentq` implements it (SciPy 1.18.1, `scipy/optimize/Zeros/brentq.c:36-130`), from
+the values of the scan at its ends, is a maximum of the weighted likelihood, and so is a bound the
+score points out of. Of several, the estimate is the one of largest weighted likelihood, ranked by
+integrating the score from the lower bound with `scipy.integrate.quad`. irtlib's estimate lies
+within the bounds whatever the responses. An examinee who answered no item has no estimate, NaN,
+and standard error $\infty$, as under maximum likelihood
+({doc}`ADR-0010 </adr/0010-ability-estimation-contract>`).
 
 :::{dropdown} Comparison with mirt and catR
 
