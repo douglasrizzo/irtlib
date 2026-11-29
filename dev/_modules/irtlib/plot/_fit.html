@@ -435,6 +435,7 @@
   <span class="n">abilities</span><span class="p">,</span>
   <span class="n">as_bank</span><span class="p">,</span>
   <span class="n">check_level</span><span class="p">,</span>
+  <span class="n">equal_scales</span><span class="p">,</span>
   <span class="n">examinee_position</span><span class="p">,</span>
   <span class="n">integer</span><span class="p">,</span>
   <span class="n">integer_ticks</span><span class="p">,</span>
@@ -884,7 +885,7 @@
   <span class="n">outside</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">half</span>
   <span class="n">names</span> <span class="o">=</span> <span class="n">_generated_names</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">estimates</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
   <span class="n">name_points</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="n">outside</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">outside</span><span class="p">],</span> <span class="p">[</span><span class="n">names</span><span class="p">[</span><span class="n">item</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">shown</span><span class="p">[</span><span class="n">outside</span><span class="p">]])</span>
-  <span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">"equal"</span><span class="p">,</span> <span class="n">adjustable</span><span class="o">=</span><span class="s2">"datalim"</span><span class="p">)</span>
+  <span class="n">equal_scales</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
   <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Difficulty $b$, first calibration, centred"</span><span class="p">)</span>
   <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Difficulty $b$, second calibration, centred"</span><span class="p">)</span>
   <span class="k">return</span> <span class="n">ax</span></div>

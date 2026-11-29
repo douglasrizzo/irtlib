@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>irtlib.plot._calibration &#8212; irtlib 0.1.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/irtlib.css?v=7e338c6b" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/irtlib/plot/_calibration';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/horizontal-light.svg" class="logo__image only-light" alt="irtlib 0.1.0 documentation - Home"/>
+    <img src="../../../_static/horizontal-dark.svg" class="logo__image only-dark pst-js-only" alt="irtlib 0.1.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../methods/index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../methods/index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">irtlib.plot._calibration</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for irtlib.plot._calibration</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Plots of calibration diagnostics: how close the estimates are to the truth, how precise, and how they converged."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">assert_never</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.axes</span><span class="w"> </span><span class="kn">import</span> <span class="n">Axes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">ndtri</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">ItemBank</span><span class="p">,</span> <span class="n">_generated_names</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..calibration</span><span class="w"> </span><span class="kn">import</span> <span class="n">Calibration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..mcmc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MCMCCalibration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">IntArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+  <span class="n">abilities</span><span class="p">,</span>
+  <span class="n">as_bank</span><span class="p">,</span>
+  <span class="n">check_level</span><span class="p">,</span>
+  <span class="n">equal_scales</span><span class="p">,</span>
+  <span class="n">integer_ticks</span><span class="p">,</span>
+  <span class="n">item_position</span><span class="p">,</span>
+  <span class="n">label_items</span><span class="p">,</span>
+  <span class="n">name_points</span><span class="p">,</span>
+  <span class="n">prepare_axes</span><span class="p">,</span>
+  <span class="n">reference_style</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="Parameter">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.Parameter">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Parameter</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""The item parameter a plot of a calibration draws.</span>
+
+<span class="sd">  Attributes</span>
+<span class="sd">  ----------</span>
+<span class="sd">  A</span>
+<span class="sd">      The discrimination :math:`a`.</span>
+<span class="sd">  B</span>
+<span class="sd">      The difficulty :math:`b`.</span>
+<span class="sd">  C</span>
+<span class="sd">      The guessing parameter :math:`c`.</span>
+<span class="sd">  D</span>
+<span class="sd">      The upper asymptote :math:`d`.</span>
+<span class="sd">  """</span>
+
+  <span class="n">A</span> <span class="o">=</span> <span class="s2">"a"</span>
+  <span class="n">B</span> <span class="o">=</span> <span class="s2">"b"</span>
+  <span class="n">C</span> <span class="o">=</span> <span class="s2">"c"</span>
+  <span class="n">D</span> <span class="o">=</span> <span class="s2">"d"</span></div>
+
+
+
+<div class="viewcode-block" id="parameter_recovery">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.parameter_recovery">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parameter_recovery</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - the calibration and the true items, the parameter and the level, and every plot's ax, title, label</span>
+  <span class="n">calibration</span><span class="p">:</span> <span class="n">Calibration</span><span class="p">,</span>
+  <span class="n">true_items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">parameter</span><span class="p">:</span> <span class="n">Parameter</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">B</span><span class="p">,</span>
+  <span class="n">level</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Plot each item's estimate of one parameter against its true value, with a confidence interval, as in a simulation.</span>
+
+<span class="sd">  Each item is a dot at its true and estimated values, with a bar of k standard errors each side, k the standard normal</span>
+<span class="sd">  quantile of (1 + ``level``) / 2, against the identity line on equal scales, as in Figure 4.3b of</span>
+<span class="sd">  :cite:t:`Wright1982` (p. 74). Items whose interval misses the truth are named; those without a finite estimate and</span>
+<span class="sd">  standard error are left out.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: parameter_recovery</span>
+<span class="sd">      :caption: The difficulties of a 2PL calibration of 1,000 simulated examinees against those they were drawn from.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.mml import MMLCalibrator</span>
+<span class="sd">      from irtlib.plot import parameter_recovery</span>
+
+<span class="sd">      bank = ItemBank.generate(20, "2PL", rng=2)</span>
+<span class="sd">      responses = draw_responses(numpy.random.default_rng(1).normal(size=1000), bank.items, rng=3)</span>
+<span class="sd">      parameter_recovery(MMLCalibrator("2PL").calibrate(responses), bank)</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  calibration : irtlib.calibration.Calibration</span>
+<span class="sd">      The calibration, with standard errors.</span>
+<span class="sd">  true_items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items the responses were drawn from, one per item of the calibration, in the same order, as a bank, whose</span>
+<span class="sd">      names label them, or as an item matrix, whose items are named by position.</span>
+<span class="sd">  parameter : Parameter or str, optional</span>
+<span class="sd">      The parameter: ``"a"``, ``"b"``, the default, ``"c"`` or ``"d"``, or a :py:class:`Parameter`.</span>
+<span class="sd">  level : float, optional</span>
+<span class="sd">      The confidence level of each interval, strictly between 0 and 1. Default is 0.95.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The items' label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the items are on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``true_items`` is not a valid item matrix or holds another number of items than the calibration,</span>
+<span class="sd">      ``parameter`` is not a :py:class:`Parameter` or one of its values, the calibration has no standard errors, no</span>
+<span class="sd">      item with a finite estimate and standard error of the parameter, or one estimate shared by every item, as the</span>
+<span class="sd">      1PL's slope, or ``level`` is not strictly between 0 and 1, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">true_items</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">bank</span><span class="o">.</span><span class="n">n_items</span> <span class="o">!=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">estimates</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"true_items holds </span><span class="si">{</span><span class="n">bank</span><span class="o">.</span><span class="n">n_items</span><span class="si">}</span><span class="s2"> items and the calibration </span><span class="si">{</span><span class="n">calibration</span><span class="o">.</span><span class="n">estimates</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">parameter</span> <span class="o">=</span> <span class="n">Parameter</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span>
+  <span class="n">level</span> <span class="o">=</span> <span class="n">check_level</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+  <span class="n">shown</span><span class="p">,</span> <span class="n">estimates</span><span class="p">,</span> <span class="n">reach</span> <span class="o">=</span> <span class="n">_estimates</span><span class="p">(</span><span class="n">calibration</span><span class="p">,</span> <span class="n">parameter</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
+  <span class="n">truth</span> <span class="o">=</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">[</span><span class="n">shown</span><span class="p">,</span> <span class="n">_column</span><span class="p">(</span><span class="n">parameter</span><span class="p">)]</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+
+  <span class="n">edge</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="n">reference_style</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">axline</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">slope</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">edge</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="n">width</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">errorbar</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="n">estimates</span><span class="p">,</span> <span class="n">yerr</span><span class="o">=</span><span class="n">reach</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">missed</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">estimates</span> <span class="o">-</span> <span class="n">truth</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">reach</span>
+  <span class="n">name_points</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">truth</span><span class="p">[</span><span class="n">missed</span><span class="p">],</span> <span class="n">estimates</span><span class="p">[</span><span class="n">missed</span><span class="p">],</span> <span class="p">[</span><span class="n">bank</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="n">item</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">shown</span><span class="p">[</span><span class="n">missed</span><span class="p">]])</span>
+  <span class="n">equal_scales</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">"True </span><span class="si">{</span><span class="n">_name</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Estimated </span><span class="si">{</span><span class="n">_name</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="item_estimates_ci">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.item_estimates_ci">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">item_estimates_ci</span><span class="p">(</span>
+  <span class="n">calibration</span><span class="p">:</span> <span class="n">Calibration</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">parameter</span><span class="p">:</span> <span class="n">Parameter</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">B</span><span class="p">,</span>
+  <span class="n">level</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.95</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Plot each item's estimate of one parameter with its confidence interval, the items sorted by their estimates.</span>
+
+<span class="sd">  Each item is a dot on its own row, the lowest estimate at the bottom, with a bar of k standard errors each side, k the</span>
+<span class="sd">  standard normal quantile of (1 + ``level``) / 2. The ticks name the items by position, or past 30 number the rows,</span>
+<span class="sd">  so each call needs axes of its own. Items without a finite estimate and standard error are left out.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: item_estimates_ci</span>
+<span class="sd">      :caption: The difficulties of a 2PL calibration of 20 items from 500 simulated examinees.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.mml import MMLCalibrator</span>
+<span class="sd">      from irtlib.plot import item_estimates_ci</span>
+
+<span class="sd">      bank = ItemBank.generate(20, "2PL", rng=2)</span>
+<span class="sd">      responses = draw_responses(numpy.random.default_rng(1).normal(size=500), bank.items, rng=3)</span>
+<span class="sd">      item_estimates_ci(MMLCalibrator("2PL").calibrate(responses))</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  calibration : irtlib.calibration.Calibration</span>
+<span class="sd">      The calibration, with standard errors.</span>
+<span class="sd">  parameter : Parameter or str, optional</span>
+<span class="sd">      The parameter: ``"a"``, ``"b"``, the default, ``"c"`` or ``"d"``, or a :py:class:`Parameter`.</span>
+<span class="sd">  level : float, optional</span>
+<span class="sd">      The confidence level of each interval, strictly between 0 and 1. Default is 0.95.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the items are on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``parameter`` is not a :py:class:`Parameter` or one of its values, the calibration has no standard errors, no</span>
+<span class="sd">      item with a finite estimate and standard error of the parameter, or one estimate shared by every item, as the</span>
+<span class="sd">      1PL's slope, or ``level`` is not strictly between 0 and 1, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">parameter</span> <span class="o">=</span> <span class="n">Parameter</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span>
+  <span class="n">level</span> <span class="o">=</span> <span class="n">check_level</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
+  <span class="n">shown</span><span class="p">,</span> <span class="n">estimates</span><span class="p">,</span> <span class="n">reach</span> <span class="o">=</span> <span class="n">_estimates</span><span class="p">(</span><span class="n">calibration</span><span class="p">,</span> <span class="n">parameter</span><span class="p">,</span> <span class="n">level</span><span class="p">)</span>
+  <span class="n">order</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">estimates</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)</span>
+  <span class="n">rows</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">shown</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+  <span class="n">names</span> <span class="o">=</span> <span class="n">_generated_names</span><span class="p">(</span><span class="n">calibration</span><span class="o">.</span><span class="n">estimates</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+
+  <span class="n">ax</span><span class="o">.</span><span class="n">errorbar</span><span class="p">(</span><span class="n">estimates</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="n">xerr</span><span class="o">=</span><span class="n">reach</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">"o"</span><span class="p">)</span>
+  <span class="n">label_items</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="n">names</span><span class="p">[</span><span class="n">item</span><span class="p">]</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">shown</span><span class="p">[</span><span class="n">order</span><span class="p">]],</span> <span class="n">on_y</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Item, from the lowest estimate to the highest"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_name</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2">, with its </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">level</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">% confidence interval"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="estimator_bias">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.estimator_bias">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">estimator_bias</span><span class="p">(</span>
+  <span class="n">true_theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+  <span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot the mean error of ability estimates at each true ability of a simulation, against a line at 0.</span>
+
+<span class="sd">  The examinees are grouped by their true ability, and each group is a dot at its true ability and the mean of its</span>
+<span class="sd">  estimates less that ability, the dots joined in order, as :cite:t:`Warm1989` (pp. 431, 433, Figure 1) plot the</span>
+<span class="sd">  error of each estimator over 1,000 examinees at each of 17 abilities. One call draws one estimator; several on one</span>
+<span class="sd">  axes compare, each with its label.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: estimator_bias</span>
+<span class="sd">      :caption: The ML, WLE and EAP estimates of 600 examinees at each of 11 abilities on a 20-item 2PL test.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.ability import expected_a_posteriori, maximum_likelihood, weighted_likelihood</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.plot import estimator_bias</span>
+
+<span class="sd">      items = ItemBank.generate(20, "2PL", rng=2).items</span>
+<span class="sd">      true_theta = numpy.repeat(numpy.linspace(-2.5, 2.5, 11), 600)</span>
+<span class="sd">      responses = draw_responses(true_theta, items, rng=3)</span>
+<span class="sd">      fig, ax = plt.subplots()</span>
+<span class="sd">      estimator_bias(true_theta, maximum_likelihood(responses, items, bounds=(-6, 6)).theta, ax=ax, label="ML")</span>
+<span class="sd">      estimator_bias(true_theta, weighted_likelihood(responses, items).theta, ax=ax, label="WLE")</span>
+<span class="sd">      estimator_bias(true_theta, expected_a_posteriori(responses, items).theta, ax=ax, label="EAP")</span>
+<span class="sd">      ax.legend()</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  true_theta : array_like</span>
+<span class="sd">      Each examinee's true ability, finite, the same for every examinee of a group, as in a simulation that draws many</span>
+<span class="sd">      examinees at each of a few abilities.</span>
+<span class="sd">  theta : array_like</span>
+<span class="sd">      Each examinee's ability estimate, in the same order, finite, such as the ``theta`` of an</span>
+<span class="sd">      :py:class:`~irtlib.ability.AbilityEstimates` from bounded maximum likelihood.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The estimator's label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the mean errors are on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If ``true_theta`` or ``theta`` holds anything but numbers, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``true_theta`` and ``theta`` are not one-dimensional arrays of the same length, at least one, of finite</span>
+<span class="sd">      numbers, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">truth</span> <span class="o">=</span> <span class="n">abilities</span><span class="p">(</span><span class="n">true_theta</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"true_theta"</span><span class="p">)</span>
+  <span class="n">estimates</span> <span class="o">=</span> <span class="n">abilities</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">truth</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+  <span class="n">levels</span><span class="p">,</span> <span class="n">groups</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="n">return_inverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="n">errors</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">estimates</span> <span class="o">-</span> <span class="n">truth</span><span class="p">)</span> <span class="o">/</span> <span class="n">numpy</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+
+  <span class="n">edge</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="n">reference_style</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">edge</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="n">width</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">levels</span><span class="p">,</span> <span class="n">errors</span><span class="p">,</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"True ability $\theta$"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Mean error $\hat\theta - \theta$"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="convergence">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.convergence">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">convergence</span><span class="p">(</span>
+  <span class="n">calibration</span><span class="p">:</span> <span class="n">Calibration</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Plot a calibration's log-likelihood after each cycle of its algorithm, the cycles joined in order.</span>
+
+<span class="sd">  Each dot is one of the calibration's ``log_likelihoods`` at its cycle, from cycle 1, as :cite:t:`Varadhan2004`</span>
+<span class="sd">  (p. 60, Figure 5) plot the log-likelihood of EM and of its accelerations against the number of EM steps evaluated.</span>
+<span class="sd">  One call draws one calibration; several on one axes compare, each with its label.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: convergence</span>
+<span class="sd">      :caption: The marginal log-likelihood of a 2PL calibration by plain EM and by EM accelerated with SQUAREM.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.mml import MMLCalibrator</span>
+<span class="sd">      from irtlib.plot import convergence</span>
+
+<span class="sd">      bank = ItemBank.generate(20, "2PL", rng=2)</span>
+<span class="sd">      responses = draw_responses(numpy.random.default_rng(1).normal(size=1000), bank.items, rng=3)</span>
+<span class="sd">      ax = convergence(MMLCalibrator("2PL", acceleration="none").calibrate(responses), label="EM")</span>
+<span class="sd">      convergence(MMLCalibrator("2PL").calibrate(responses), ax=ax, label="SQUAREM")</span>
+<span class="sd">      ax.legend()</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  calibration : irtlib.calibration.Calibration</span>
+<span class="sd">      The calibration, by any method.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The calibration's label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the log-likelihoods are on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If the calibration stopped before its first cycle, so that it has no log-likelihood to draw, before any figure is</span>
+<span class="sd">      created.</span>
+<span class="sd">  """</span>
+  <span class="n">values</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">log_likelihoods</span>
+  <span class="c1"># joint maximum likelihood can stop before its first cycle, which leaves the history empty</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"the calibration stopped before its first cycle, so it has no log-likelihood after a cycle to plot"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+
+  <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">values</span><span class="p">,</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">integer_ticks</span><span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Cycle"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">calibration</span><span class="o">.</span><span class="n">likelihood</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2"> log-likelihood"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="mcmc_trace">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.mcmc_trace">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">mcmc_trace</span><span class="p">(</span>
+  <span class="n">calibration</span><span class="p">:</span> <span class="n">MCMCCalibration</span><span class="p">,</span>
+  <span class="n">item</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">parameter</span><span class="p">:</span> <span class="n">Parameter</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">B</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Plot the draws of one item parameter from every chain of a Markov chain Monte Carlo calibration, by iteration.</span>
+
+<span class="sd">  Each chain is a line of its draws kept after the burn-in, at the iterations that drew them, in the next colour of the</span>
+<span class="sd">  style's cycle, as :cite:t:`Kim2007` plot a chain's history (p. 43, Figure 2; p. 45, Figure 3) and read convergence</span>
+<span class="sd">  from the overlap of several chains' histories (p. 42).</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: mcmc_trace</span>
+<span class="sd">      :caption: The difficulty of one item of a 2PL calibration by three chains of 2,000 iterations, the first 1,000</span>
+<span class="sd">          the burn-in.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      import numpy</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.drawing import draw_responses</span>
+<span class="sd">      from irtlib.mcmc import MCMCCalibrator</span>
+<span class="sd">      from irtlib.mml import Priors</span>
+<span class="sd">      from irtlib.plot import mcmc_trace</span>
+
+<span class="sd">      bank = ItemBank.generate(10, "2PL", rng=2)</span>
+<span class="sd">      responses = draw_responses(numpy.random.default_rng(1).normal(size=300), bank.items, rng=3)</span>
+<span class="sd">      calibrator = MCMCCalibrator(priors=Priors(slope=(0.0, 0.5), intercept=(0.0, 2.0)), chains=3, iterations=2000)</span>
+<span class="sd">      ax = mcmc_trace(calibrator.calibrate(responses, rng=4), 0)</span>
+<span class="sd">      ax.legend()</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  calibration : irtlib.mcmc.MCMCCalibration</span>
+<span class="sd">      The calibration, with its chains' draws.</span>
+<span class="sd">  item : int</span>
+<span class="sd">      The item's position in the calibration.</span>
+<span class="sd">  parameter : Parameter or str, optional</span>
+<span class="sd">      The parameter: ``"a"``, ``"b"``, the default, ``"c"`` or ``"d"``, or a :py:class:`Parameter`.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The chains' label, for a legend, which each chain's number follows. Default is None, which labels the chains</span>
+<span class="sd">      "chain 1", "chain 2" and so on.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the chains are on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If ``calibration`` is not an :py:class:`~irtlib.mcmc.MCMCCalibration`, or ``item`` is not an integer, a bool</span>
+<span class="sd">      included, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``item`` is not a position in the calibration, or ``parameter`` is not a :py:class:`Parameter` or one of its</span>
+<span class="sd">      values, or one the calibration does not draw, which has no standard error, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">calibration</span><span class="p">,</span> <span class="n">MCMCCalibration</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"calibration is a </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">calibration</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">; a trace needs the draws of an MCMCCalibration"</span>
+    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">n_items</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">estimates</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+  <span class="n">item</span> <span class="o">=</span> <span class="n">item_position</span><span class="p">(</span><span class="s2">"item"</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">n_items</span><span class="p">)</span>
+  <span class="n">parameter</span> <span class="o">=</span> <span class="n">Parameter</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span>
+  <span class="n">column</span> <span class="o">=</span> <span class="n">_column</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span>
+  <span class="c1"># a parameter the model does not draw keeps its value in every draw, and has no standard error; one whose chains</span>
+  <span class="c1"># never moved has a standard error of 0, and its trace shows them stuck</span>
+  <span class="n">errors</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">standard_errors</span>
+  <span class="k">if</span> <span class="n">errors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">errors</span><span class="p">[</span><span class="n">item</span><span class="p">,</span> <span class="n">column</span><span class="p">]):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the calibration does not draw the </span><span class="si">{</span><span class="n">_name</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span><span class="si">}</span><span class="s2"> of item </span><span class="si">{</span><span class="n">item</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">draws</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">draws</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">item</span><span class="p">,</span> <span class="n">column</span><span class="p">]</span>
+  <span class="n">iterations</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">burn_in</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+
+  <span class="k">for</span> <span class="n">chain</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">draws</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">iterations</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"chain </span><span class="si">{</span><span class="n">chain</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">, chain </span><span class="si">{</span><span class="n">chain</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+  <span class="n">integer_ticks</span><span class="p">(</span><span class="n">ax</span><span class="o">.</span><span class="n">xaxis</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Iteration"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_name</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">_generated_names</span><span class="p">(</span><span class="n">n_items</span><span class="p">)[</span><span class="n">item</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_estimates</span><span class="p">(</span><span class="n">calibration</span><span class="p">:</span> <span class="n">Calibration</span><span class="p">,</span> <span class="n">parameter</span><span class="p">:</span> <span class="n">Parameter</span><span class="p">,</span> <span class="n">level</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IntArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return the items with a finite estimate and standard error, their estimates, and their intervals' half-widths."""</span>
+  <span class="n">standard_errors</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">standard_errors</span>
+  <span class="k">if</span> <span class="n">standard_errors</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"the calibration has no standard errors, which the confidence intervals are built from"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">column</span> <span class="o">=</span> <span class="n">_column</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span>
+  <span class="n">estimates</span><span class="p">,</span> <span class="n">errors</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">estimates</span><span class="p">[:,</span> <span class="n">column</span><span class="p">],</span> <span class="n">standard_errors</span><span class="p">[:,</span> <span class="n">column</span><span class="p">]</span>
+  <span class="n">shown</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">estimates</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">errors</span><span class="p">))</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">shown</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"no item has a finite estimate and standard error of </span><span class="si">{</span><span class="n">parameter</span><span class="si">}</span><span class="s2">; the calibration does not estimate it"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="c1"># a parameter shared by every item, as the 1PL's slope, repeats its one estimate and standard error in every row,</span>
+  <span class="c1"># so items equal in both are taken for one shared parameter</span>
+  <span class="k">if</span> <span class="n">shown</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">numpy</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">estimates</span><span class="p">[</span><span class="n">shown</span><span class="p">])</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">numpy</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">errors</span><span class="p">[</span><span class="n">shown</span><span class="p">])</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+      <span class="sa">f</span><span class="s2">"every item has the estimate </span><span class="si">{</span><span class="n">estimates</span><span class="p">[</span><span class="n">shown</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">parameter</span><span class="si">}</span><span class="s2">, with standard error "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">errors</span><span class="p">[</span><span class="n">shown</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2">: the calibration shares one </span><span class="si">{</span><span class="n">parameter</span><span class="si">}</span><span class="s2"> among the items, and has none of each item's"</span>
+    <span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">shown</span><span class="p">,</span> <span class="n">estimates</span><span class="p">[</span><span class="n">shown</span><span class="p">],</span> <span class="n">ndtri</span><span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">level</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">errors</span><span class="p">[</span><span class="n">shown</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_column</span><span class="p">(</span><span class="n">parameter</span><span class="p">:</span> <span class="n">Parameter</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the column of an item matrix that holds the parameter."""</span>
+  <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">Parameter</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_name</span><span class="p">(</span><span class="n">parameter</span><span class="p">:</span> <span class="n">Parameter</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the parameter's name and symbol, for an axis label."""</span>
+  <span class="k">match</span> <span class="n">parameter</span><span class="p">:</span>
+    <span class="k">case</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">A</span><span class="p">:</span>
+      <span class="k">return</span> <span class="s2">"discrimination $a$"</span>
+    <span class="k">case</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">B</span><span class="p">:</span>
+      <span class="k">return</span> <span class="s2">"difficulty $b$"</span>
+    <span class="k">case</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">C</span><span class="p">:</span>
+      <span class="k">return</span> <span class="s2">"guessing parameter $c$"</span>
+    <span class="k">case</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">D</span><span class="p">:</span>
+      <span class="k">return</span> <span class="s2">"upper asymptote $d$"</span>
+    <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+      <span class="n">assert_never</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, Douglas De Rizzo Meneghetti.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
