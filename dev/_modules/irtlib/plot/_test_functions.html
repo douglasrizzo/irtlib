@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>irtlib.plot._test_functions &#8212; irtlib 0.1.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/irtlib.css?v=7e338c6b" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/irtlib/plot/_test_functions';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/horizontal-light.svg" class="logo__image only-light" alt="irtlib 0.1.0 documentation - Home"/>
+    <img src="../../../_static/horizontal-dark.svg" class="logo__image only-dark pst-js-only" alt="irtlib 0.1.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../methods/index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../methods/index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">irtlib.plot._test_functions</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for irtlib.plot._test_functions</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Plots of a test against ability: its information, standard error, expected score, reliability and efficiency."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.axes</span><span class="w"> </span><span class="kn">import</span> <span class="n">Axes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.markers</span><span class="w"> </span><span class="kn">import</span> <span class="n">TICKUP</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.ticker</span><span class="w"> </span><span class="kn">import</span> <span class="n">FuncFormatter</span><span class="p">,</span> <span class="n">LogLocator</span><span class="p">,</span> <span class="n">NullFormatter</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">irt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">ItemBank</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">POINTS</span><span class="p">,</span> <span class="n">ability_grid</span><span class="p">,</span> <span class="n">as_bank</span><span class="p">,</span> <span class="n">prepare_axes</span><span class="p">,</span> <span class="n">reference_style</span>
+
+<span class="n">_THETA</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">POINTS</span><span class="p">)</span>
+<span class="sd">"""The abilities a test's curves are drawn at when the caller gives none."""</span>
+<span class="n">_THETA</span><span class="o">.</span><span class="n">setflags</span><span class="p">(</span><span class="n">write</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">_INTERVAL_BOUNDS</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="sd">"""The bounds an interval of abilities has: a lower and an upper one."""</span>
+<span class="n">_EPSILON</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span>
+<span class="sd">"""Double precision, relative to a value: information below this share of a set's largest is rounding."""</span>
+
+
+<div class="viewcode-block" id="bank_information">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.bank_information">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">bank_information</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - the items, their abilities and two marks, and every plot's ax, title, label</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">peaks</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+  <span class="n">interval</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot the test information of a set of items against ability: the sum of the items' information.</span>
+
+<span class="sd">  To compare item sets, such as the forms of a test, draw each on one axes with its ``label``. The two options mark</span>
+<span class="sd">  where the items measure: ``peaks`` ticks the ability at which each item gives the most information along the bottom</span>
+<span class="sd">  of the axes, and ``interval`` shades the information over an interval of abilities and labels the shading, for a</span>
+<span class="sd">  legend, with that information and its share of the test's information over the whole ability scale.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: bank_information-forms</span>
+<span class="sd">      :caption: The information of a 20-item test and of each of its halves.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.plot import bank_information</span>
+
+<span class="sd">      items = ItemBank.generate(20, "3PL", rng=11)</span>
+<span class="sd">      ax = bank_information(items, label="All 20 items")</span>
+<span class="sd">      bank_information(items.items[:10], ax=ax, label="Items 1 to 10")</span>
+<span class="sd">      bank_information(items.items[10:], ax=ax, label="Items 11 to 20")</span>
+<span class="sd">      ax.legend()</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: bank_information-interval</span>
+<span class="sd">      :caption: The information of the same test, each item's peak ticked, and its share between -1 and 1.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.plot import bank_information</span>
+
+<span class="sd">      items = ItemBank.generate(20, "3PL", rng=11)</span>
+<span class="sd">      ax = bank_information(items, peaks=True, interval=(-1, 1))</span>
+<span class="sd">      ax.legend(loc="upper left")</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items, as a bank or as an item matrix; a subset of a bank's items is a subset of its matrix's rows.</span>
+<span class="sd">  theta : array-like or None, optional</span>
+<span class="sd">      The abilities to draw the curve at, at least two, finite and increasing. Default is None, which draws it from -4</span>
+<span class="sd">      to 4.</span>
+<span class="sd">  peaks : bool, optional</span>
+<span class="sd">      Whether to tick the ability at which each item gives the most information, its difficulty for a one- or</span>
+<span class="sd">      two-parameter item, in the curve's colour, for the items whose peak lies within ``theta``. The ticks are labelled</span>
+<span class="sd">      "Item peaks", after ``label`` when one is given. Default is False.</span>
+<span class="sd">  interval : tuple of float or None, optional</span>
+<span class="sd">      The lower and upper bound of the abilities to shade the information over, possibly infinite. The shading keeps</span>
+<span class="sd">      within ``theta``, and its label gives the information over the whole interval even where none of it is drawn.</span>
+<span class="sd">      Default is None, which shades nothing.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The curve's label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the curve is on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If ``theta`` or ``interval`` holds values that are not real numbers, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` is not a valid item matrix, ``theta`` is not a one-dimensional array of at least two finite and</span>
+<span class="sd">      increasing abilities, or ``interval`` is not a pair whose lower bound is below its upper bound, before any figure</span>
+<span class="sd">      is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">grid</span> <span class="o">=</span> <span class="n">_grid</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+  <span class="n">bounds</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">interval</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_bounds</span><span class="p">(</span><span class="n">interval</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">line</span> <span class="o">=</span> <span class="n">_draw</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">irt</span><span class="o">.</span><span class="n">total_information</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">),</span> <span class="n">ylabel</span><span class="o">=</span><span class="sa">r</span><span class="s2">"Information $I(\theta)$"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">peaks</span><span class="p">:</span>
+    <span class="c1"># Within the curve's abilities only: a tick beyond them would stretch the axes past the abilities drawn.</span>
+    <span class="n">shown</span> <span class="o">=</span> <span class="n">bank</span><span class="o">.</span><span class="n">max_info_thetas</span><span class="p">[(</span><span class="n">bank</span><span class="o">.</span><span class="n">max_info_thetas</span> <span class="o">&gt;=</span> <span class="n">grid</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">bank</span><span class="o">.</span><span class="n">max_info_thetas</span> <span class="o">&lt;=</span> <span class="n">grid</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])]</span>
+    <span class="c1"># x in data units and y in axes units, so the ticks stand on the bottom of the axes whatever their y limits, and a</span>
+    <span class="c1"># legend shows a tick, where a collection of lines would show a horizontal line like the curve's.</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+      <span class="n">shown</span><span class="p">,</span>
+      <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shown</span><span class="o">.</span><span class="n">size</span><span class="p">),</span>
+      <span class="n">linestyle</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+      <span class="n">marker</span><span class="o">=</span><span class="n">TICKUP</span><span class="p">,</span>
+      <span class="n">color</span><span class="o">=</span><span class="n">line</span><span class="o">.</span><span class="n">get_color</span><span class="p">(),</span>
+      <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">get_xaxis_transform</span><span class="p">(),</span>
+      <span class="n">label</span><span class="o">=</span><span class="s2">"Item peaks"</span> <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: item peaks"</span><span class="p">,</span>
+    <span class="p">)</span>
+  <span class="k">if</span> <span class="n">bounds</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">_shade</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="standard_error">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.standard_error">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">standard_error</span><span class="p">(</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot the standard error of a set of items against ability: one over the square root of their information.</span>
+
+<span class="sd">  The standard error is in units of ability. Where the items give no information it is infinite, and the curve leaves</span>
+<span class="sd">  those abilities out. The information and the standard error of one test go on two axes that share the ability axis,</span>
+<span class="sd">  one call each, as the example shows.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: standard_error</span>
+<span class="sd">      :caption: The information of a 20-item test and of its first ten items above, their standard errors below.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.plot import bank_information, standard_error</span>
+
+<span class="sd">      items = ItemBank.generate(20, "3PL", rng=11)</span>
+<span class="sd">      fig, (top, bottom) = plt.subplots(2, 1, sharex=True)</span>
+<span class="sd">      for rows, label in [(items.items, "All 20 items"), (items.items[:10], "Items 1 to 10")]:</span>
+<span class="sd">          bank_information(rows, ax=top, label=label)</span>
+<span class="sd">          standard_error(rows, ax=bottom, label=label)</span>
+<span class="sd">      top.label_outer()</span>
+<span class="sd">      top.legend()</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items, as a bank or as an item matrix; a subset of a bank's items is a subset of its matrix's rows.</span>
+<span class="sd">  theta : array-like or None, optional</span>
+<span class="sd">      The abilities to draw the curve at, at least two, finite and increasing. Default is None, which draws it from -4</span>
+<span class="sd">      to 4.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The curve's label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the curve is on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If ``theta`` holds values that are not real numbers, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` is not a valid item matrix, or ``theta`` is not a one-dimensional array of at least two finite and</span>
+<span class="sd">      increasing abilities, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">grid</span> <span class="o">=</span> <span class="n">_grid</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">information</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">total_information</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">errors</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">information</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+  <span class="c1"># NaN, which a line leaves out, rather than the division by zero's warning and an infinite value.</span>
+  <span class="n">numpy</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">information</span><span class="p">),</span> <span class="n">out</span><span class="o">=</span><span class="n">errors</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="n">information</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+  <span class="n">_draw</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">errors</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="sa">r</span><span class="s2">"Standard error $1/\sqrt{I(\theta)}$"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="expected_score">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.expected_score">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">expected_score</span><span class="p">(</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">proportion</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot the expected number of correct responses to a set of items against ability: the test characteristic curve.</span>
+
+<span class="sd">  The expected number correct is the sum of the items' characteristic curves. With ``proportion``, the curve is the</span>
+<span class="sd">  expected proportion correct, the relative score of :cite:t:`Wright1979{p. 132}`, on an axis from 0 to 1.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: expected_score</span>
+<span class="sd">      :caption: The expected number correct on a 20-item test.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.plot import expected_score</span>
+
+<span class="sd">      expected_score(ItemBank.generate(20, "3PL", rng=11))</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items, as a bank or as an item matrix; a subset of a bank's items is a subset of its matrix's rows.</span>
+<span class="sd">  theta : array-like or None, optional</span>
+<span class="sd">      The abilities to draw the curve at, at least two, finite and increasing. Default is None, which draws it from -4</span>
+<span class="sd">      to 4.</span>
+<span class="sd">  proportion : bool, optional</span>
+<span class="sd">      Whether to draw the expected proportion correct rather than the number. Default is False.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The curve's label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the curve is on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If ``theta`` holds values that are not real numbers, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` is not a valid item matrix, or ``theta`` is not a one-dimensional array of at least two finite and</span>
+<span class="sd">      increasing abilities, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">grid</span> <span class="o">=</span> <span class="n">_grid</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">scores</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">icc</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">proportion</span><span class="p">:</span>
+    <span class="n">_draw</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">scores</span> <span class="o">/</span> <span class="n">bank</span><span class="o">.</span><span class="n">n_items</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Expected proportion correct"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="k">else</span><span class="p">:</span>
+    <span class="n">_draw</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Expected number correct"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="reliability">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.reliability">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">reliability</span><span class="p">(</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot the reliability of a set of items against ability, for abilities distributed N(0, 1).</span>
+
+<span class="sd">  The reliability at each ability is :py:func:`irtlib.irt.reliability`'s, on an axis from 0 to 1: values close to 1 mean</span>
+<span class="sd">  a precise test there.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: reliability</span>
+<span class="sd">      :caption: The reliability of a 20-item test and of its first ten items.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.plot import reliability</span>
+
+<span class="sd">      items = ItemBank.generate(20, "3PL", rng=11)</span>
+<span class="sd">      ax = reliability(items, label="All 20 items")</span>
+<span class="sd">      reliability(items.items[:10], ax=ax, label="Items 1 to 10")</span>
+<span class="sd">      ax.legend()</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items, as a bank or as an item matrix; a subset of a bank's items is a subset of its matrix's rows.</span>
+<span class="sd">  theta : array-like or None, optional</span>
+<span class="sd">      The abilities to draw the curve at, at least two, finite and increasing. Default is None, which draws it from -4</span>
+<span class="sd">      to 4.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The curve's label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the curve is on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If ``theta`` holds values that are not real numbers, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` is not a valid item matrix, or ``theta`` is not a one-dimensional array of at least two finite and</span>
+<span class="sd">      increasing abilities, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">grid</span> <span class="o">=</span> <span class="n">_grid</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">values</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">irt</span><span class="o">.</span><span class="n">reliability</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">ability</span><span class="p">),</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">)</span> <span class="k">for</span> <span class="n">ability</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">])</span>
+  <span class="n">_draw</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Reliability"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<div class="viewcode-block" id="relative_efficiency">
+<a class="viewcode-back" href="../../../api/plot.html#irtlib.plot.relative_efficiency">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">relative_efficiency</span><span class="p">(</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="n">reference</span><span class="p">:</span> <span class="n">ItemBank</span> <span class="o">|</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Axes</span><span class="p">:</span>
+<span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot the relative efficiency of a set of items over a reference set against ability: their information's ratio.</span>
+
+<span class="sd">  The relative efficiency (:cite:t:`Wright1982{p. 177}`) is the information of ``items`` over that of ``reference``</span>
+<span class="sd">  at each ability. irtlib draws it on a logarithmic axis, on which efficiencies of 1/2 and 2 lie equally far from the</span>
+<span class="sd">  dashed line at 1; above the line, ``items`` measure more precisely. Where either set's information is below double</span>
+<span class="sd">  precision of its largest over ``theta``, the curve leaves those abilities out.</span>
+
+<span class="sd">  .. plot::</span>
+<span class="sd">      :filename-prefix: relative_efficiency</span>
+<span class="sd">      :caption: The relative efficiency of the first ten items of a 20-item test over its last ten.</span>
+
+<span class="sd">      import matplotlib.pyplot as plt</span>
+<span class="sd">      from irtlib import ItemBank</span>
+<span class="sd">      from irtlib.plot import relative_efficiency</span>
+
+<span class="sd">      items = ItemBank.generate(20, "3PL", rng=11)</span>
+<span class="sd">      relative_efficiency(items.items[:10], items.items[10:])</span>
+<span class="sd">      plt.show()</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  items : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items whose efficiency is drawn, as a bank or as an item matrix.</span>
+<span class="sd">  reference : irtlib.ItemBank or numpy.ndarray</span>
+<span class="sd">      The items they are compared with, as a bank or as an item matrix.</span>
+<span class="sd">  theta : array-like or None, optional</span>
+<span class="sd">      The abilities to draw the curve at, at least two, finite and increasing. Default is None, which draws it from -4</span>
+<span class="sd">      to 4.</span>
+<span class="sd">  ax : matplotlib.axes.Axes or None, optional</span>
+<span class="sd">      The axes to draw on. Default is None, which draws on the axes of a new figure.</span>
+<span class="sd">  title : str or None, optional</span>
+<span class="sd">      The plot title. Default is None, which sets none.</span>
+<span class="sd">  label : str or None, optional</span>
+<span class="sd">      The curve's label, for a legend. Default is None, which sets none.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  matplotlib.axes.Axes</span>
+<span class="sd">      The axes the curve is on.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If ``theta`` holds values that are not real numbers, before any figure is created.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``items`` or ``reference`` is not a valid item matrix, or ``theta`` is not a one-dimensional array of at least</span>
+<span class="sd">      two finite and increasing abilities, before any figure is created.</span>
+<span class="sd">  """</span>
+  <span class="n">bank</span><span class="p">,</span> <span class="n">reference_bank</span> <span class="o">=</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">items</span><span class="p">),</span> <span class="n">as_bank</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+  <span class="n">grid</span> <span class="o">=</span> <span class="n">_grid</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+  <span class="n">ax</span> <span class="o">=</span> <span class="n">prepare_axes</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+  <span class="n">information</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">total_information</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">)</span>
+  <span class="n">reference_information</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">total_information</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">reference_bank</span><span class="o">.</span><span class="n">items</span><span class="p">)</span>
+  <span class="c1"># Information below double precision of a set's largest is rounding, not measurement: the ratio of such values can</span>
+  <span class="c1"># reach 1e300, past which the axis's margins overflow, or 0, which a logarithmic axis cannot show.</span>
+  <span class="n">measured</span> <span class="o">=</span> <span class="p">(</span><span class="n">information</span> <span class="o">&gt;</span> <span class="n">_EPSILON</span> <span class="o">*</span> <span class="n">information</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="o">&amp;</span> <span class="p">(</span>
+    <span class="n">reference_information</span> <span class="o">&gt;</span> <span class="n">_EPSILON</span> <span class="o">*</span> <span class="n">reference_information</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+  <span class="p">)</span>
+  <span class="n">ratio</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">information</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+  <span class="c1"># NaN, which a line leaves out, where either set gives no information.</span>
+  <span class="n">numpy</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">information</span><span class="p">,</span> <span class="n">reference_information</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">ratio</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="n">measured</span><span class="p">)</span>
+  <span class="n">_draw</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">ratio</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Relative efficiency"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">colour</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="n">reference_style</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colour</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
+  <span class="c1"># Ratios read as plain numbers, 0.5 or 2, at 1, 2 and 5 times each power of ten, rather than as powers of ten.</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_major_locator</span><span class="p">(</span><span class="n">LogLocator</span><span class="p">(</span><span class="n">subs</span><span class="o">=</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">)))</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_major_formatter</span><span class="p">(</span><span class="n">FuncFormatter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">value</span><span class="p">,</span> <span class="n">_</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">yaxis</span><span class="o">.</span><span class="n">set_minor_formatter</span><span class="p">(</span><span class="n">NullFormatter</span><span class="p">())</span>
+  <span class="k">return</span> <span class="n">ax</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_grid</span><span class="p">(</span><span class="n">theta</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the abilities to draw at: the caller's, once checked, or the default ones."""</span>
+  <span class="k">return</span> <span class="n">_THETA</span> <span class="k">if</span> <span class="n">theta</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ability_grid</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_bounds</span><span class="p">(</span><span class="n">interval</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return an interval of abilities as two floats, after checking that its lower bound is below its upper bound."""</span>
+  <span class="n">values</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">interval</span><span class="p">)</span>
+  <span class="c1"># Booleans would be read as abilities 0 and 1.</span>
+  <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="s2">"iuf"</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"interval holds </span><span class="si">{</span><span class="n">values</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2"> values; its bounds must be real numbers"</span>
+    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">_INTERVAL_BOUNDS</span><span class="p">,):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"interval has shape </span><span class="si">{</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">; it must be a pair of bounds, (lower, upper)"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="c1"># A pair that mixes a bool with a number becomes an array of numbers, so its entries are checked as given.</span>
+  <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">interval</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">bool_</span><span class="p">)):</span>
+      <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"interval[</span><span class="si">{</span><span class="n">position</span><span class="si">}</span><span class="s2">] is </span><span class="si">{</span><span class="n">entry</span><span class="si">!r}</span><span class="s2">; its bounds must be real numbers, not bools"</span>
+      <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">bound</span><span class="p">)</span> <span class="k">for</span> <span class="n">bound</span> <span class="ow">in</span> <span class="n">values</span><span class="p">)</span>
+  <span class="c1"># Negated, so that a NaN bound fails it too.</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">lower</span> <span class="o">&lt;</span> <span class="n">upper</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"interval is (</span><span class="si">{</span><span class="n">lower</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">upper</span><span class="si">}</span><span class="s2">); its lower bound must be below its upper bound"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_draw</span><span class="p">(</span><span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span> <span class="n">grid</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">ylabel</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Line2D</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Draw ``values`` against the abilities ``grid`` in the next colour of the axes, and name both axes."""</span>
+  <span class="p">(</span><span class="n">line</span><span class="p">,)</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\theta$"</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">ylabel</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">line</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_shade</span><span class="p">(</span><span class="n">ax</span><span class="p">:</span> <span class="n">Axes</span><span class="p">,</span> <span class="n">grid</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">bounds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">line</span><span class="p">:</span> <span class="n">Line2D</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Shade the test information over ``bounds``, within ``grid``, labelled with that information and its share."""</span>
+  <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">bounds</span>
+  <span class="n">part</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">irt</span><span class="o">.</span><span class="n">info_integral</span><span class="p">(</span><span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+  <span class="c1"># The share is of the information over the whole ability scale, as mirt's areainfo integrates it (R/areainfo.R:66),</span>
+  <span class="c1"># although its manual (p. 7) says -10 to 10: a flat item, a = 0.3 and b = 0, has 9.5% of its information beyond them.</span>
+  <span class="n">total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">irt</span><span class="o">.</span><span class="n">info_integral</span><span class="p">(</span><span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+  <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">lower</span><span class="p">,</span> <span class="n">grid</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">min</span><span class="p">(</span><span class="n">upper</span><span class="p">,</span> <span class="n">grid</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+  <span class="c1"># The shading starts and ends at the bounds themselves, not at the abilities of grid nearest to them.</span>
+  <span class="n">inside</span> <span class="o">=</span> <span class="n">grid</span><span class="p">[(</span><span class="n">grid</span> <span class="o">&gt;</span> <span class="n">low</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">grid</span> <span class="o">&lt;</span> <span class="n">high</span><span class="p">)]</span>
+  <span class="n">shaded</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(([</span><span class="n">low</span><span class="p">],</span> <span class="n">inside</span><span class="p">,</span> <span class="p">[</span><span class="n">high</span><span class="p">]))</span> <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">high</span> <span class="k">else</span> <span class="n">numpy</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+  <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span>
+    <span class="n">shaded</span><span class="p">,</span>
+    <span class="n">irt</span><span class="o">.</span><span class="n">total_information</span><span class="p">(</span><span class="n">shaded</span><span class="p">,</span> <span class="n">items</span><span class="p">),</span>
+    <span class="n">color</span><span class="o">=</span><span class="n">line</span><span class="o">.</span><span class="n">get_color</span><span class="p">(),</span>
+    <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
+    <span class="n">linewidth</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Information in [</span><span class="si">{</span><span class="n">lower</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">upper</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">]: </span><span class="si">{</span><span class="n">part</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">total</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">part</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
+  <span class="p">)</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, Douglas De Rizzo Meneghetti.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
