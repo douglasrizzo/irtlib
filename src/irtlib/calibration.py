@@ -24,17 +24,17 @@ _GRID_NODES = 61
 
 
 class ConvergenceWarning(RuntimeWarning):
-  """A calibration ran out of cycles before its stopping rule was met."""
+  """A calibration ran out of cycles before its stopping rule was met, or its chains did not agree."""
 
 
 class Likelihood(StrEnum):
   """The likelihood a calibration maximizes, whose logarithm at the estimates it reports.
 
   ``MARGINAL`` is the likelihood of the item parameters with abilities integrated out over a grid, which marginal
-  maximum likelihood maximizes; ``CONDITIONAL`` the likelihood of the responses given each examinee's number
-  correct, which conditional maximum likelihood maximizes; ``JOINT`` the likelihood of the responses given every
-  examinee's ability, which joint maximum likelihood maximizes over the abilities and the item parameters together. A
-  member equals its name in lower case.
+  maximum likelihood maximizes, and in whose posterior Markov chain Monte Carlo draws the items; ``CONDITIONAL`` the
+  likelihood of the responses given each examinee's number correct, which conditional maximum likelihood maximizes;
+  ``JOINT`` the likelihood of the responses given every examinee's ability, which joint maximum likelihood maximizes
+  over the abilities and the item parameters together. A member equals its name in lower case.
 
   Examples
   --------
@@ -73,11 +73,13 @@ class Calibration:
   log_likelihoods : numpy.ndarray
       The same logarithm after each cycle of the calibration's algorithm, such as an EM cycle, a Newton-Raphson
       iteration, or an item and an ability step of joint maximum likelihood, the extrapolations of an acceleration
-      left out; empty if the calibration stopped before its first cycle, and otherwise the last is
-      ``log_likelihood``. With priors, without the log-prior.
+      left out; empty if the calibration stopped before its first cycle. For a method that maximizes the likelihood,
+      the last is ``log_likelihood``. Markov chain Monte Carlo records it after each iteration of its chains, at the
+      mean of the items they drew in it, so its last differs from ``log_likelihood``, at the posterior means. With
+      priors, without the log-prior.
   likelihood : Likelihood
-      The likelihood the calibration maximizes, given as a member or its name. Model comparison and S-X² take only
-      marginal ones.
+      The likelihood the calibration maximizes, or, for Markov chain Monte Carlo, in whose posterior it draws the
+      items, given as a member or its name. Model comparison and S-X² take only marginal ones.
   n_parameters : int
       The number of free parameters estimated: a parameter shared by every item counted once, and for the joint
       likelihood the ability of every examinee kept, less one for each constraint that fixes the scale.
@@ -85,10 +87,11 @@ class Calibration:
       The number of parameters estimated for each item, a parameter shared by every item counted for each.
   converged : bool
       Whether the stopping rule was met; if not, the calibration ran out of cycles or could not go on, and warned with
-      :py:class:`ConvergenceWarning`.
+      :py:class:`ConvergenceWarning`. For Markov chain Monte Carlo, whether its chains agree.
   change : float
       The stopping rule's final value: the largest change of an estimated item parameter in the last cycle; for
-      Newton-Raphson, in the cycle's full step, before any halving.
+      Newton-Raphson, in the cycle's full step, before any halving; for Markov chain Monte Carlo, the largest potential
+      scale reduction.
   grid : irtlib.quadrature.QuadratureGrid or None
       The nodes abilities were integrated over, which item fit uses too: set when the likelihood is marginal, and None
       otherwise, since no other likelihood integrates over abilities.

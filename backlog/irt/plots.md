@@ -31,8 +31,8 @@ tables remain. catsim deletes its copy of a plot once irtlib has it.
 - `irtlib.plot.number_correct_histogram` (with the counts a model expects), `item_statistics` and
   `rest_score_curve` (with a kernel smooth): the screening of the responses; and
   `number_correct_conversion`, the EAP by number correct.
-- The calibration diagnostics `parameter_recovery`, `item_estimates_ci`, `estimator_bias` and
-  `convergence`.
+- The calibration diagnostics `parameter_recovery`, `item_estimates_ci`, `estimator_bias`,
+  `convergence` and `mcmc_trace`.
 - catsim's `catsim.plot` draws `bank_information`, `expected_score`, `item_person_map` and
   `likelihood` (of a CAT session), which irtlib has.
 - A plot whose "Needs" column is filled waits for that quantity in irtlib's results.
@@ -48,12 +48,6 @@ hand-worked cases. A PR that draws a plot deletes its row; the last one deletes 
 |---|---|---|---|---|
 | Characteristic curve with a confidence envelope (`item_envelope`) | An item's estimated curve with a 95% band from the uncertainty of its parameter estimates. |  |  | mirt 1.48 manual, p. 94, itemplot CE, CEalpha, CEdraws |
 
-### Calibration diagnostics
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| MCMC trace (`mcmc_trace`) | The draws of one item parameter from three chains with dispersed starting values. |  | a Markov chain Monte Carlo calibration (card estimation/bayesian-mcmc) | Kim & Bolt 2007, p. 43, Fig. 2; p. 45, Fig. 3; sirt 4.2-133, plot.mcmc.sirt |
-
 ## Tests
 
 - Each plot draws what its sources draw, checked on closed forms or hand-worked cases.
@@ -63,5 +57,4 @@ hand-worked cases. A PR that draws a plot deletes its row; the last one deletes 
 
 Every location above was read on the shelf on 2026-11-28.
 
-- Kim, J.-S., & Bolt, D. M. (2007). Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4), 38-51. doi:10.1111/j.1745-3992.2007.00107.x
-- R packages, read on the shelf as their manuals and help pages: mirt 1.48 (CRAN reference manual of 2026-10-06), sirt 4.2-133.
+- R packages, read on the shelf as their manuals and help pages: mirt 1.48 (CRAN reference manual of 2026-10-06).

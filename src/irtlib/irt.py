@@ -543,7 +543,11 @@ def _log_asymptotes(items: FloatArray) -> tuple[FloatArray, FloatArray, FloatArr
 
 def _log_probability(z: FloatArray, log_floor: FloatArray, log_dmc: FloatArray) -> FloatArray:
   """Return log P from the logit and log c, or log Q from the negated logit and log(1 - d)."""
-  return numpy.logaddexp(log_floor, log_dmc + log_expit(z))
+  log_above_floor = log_dmc + log_expit(z)
+  # with no floor, c = 0 or d = 1 for every item, logaddexp(-inf, x) is x: skip it, the costliest step
+  if numpy.all(numpy.isneginf(log_floor)):
+    return log_above_floor
+  return numpy.logaddexp(log_floor, log_above_floor)
 
 
 def log_likelihood(theta: float | FloatArray, responses: npt.ArrayLike, items: FloatArray) -> FloatArray:
