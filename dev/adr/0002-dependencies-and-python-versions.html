@@ -389,6 +389,7 @@
 <li class="toctree-l1"><a class="reference internal" href="0010-ability-estimation-contract.html">ADR-0010: The Ability Estimation Contract</a></li>
 <li class="toctree-l1"><a class="reference internal" href="0011-plotting.html">ADR-0011: Plotting Is an Optional Module With One Calling Convention</a></li>
 <li class="toctree-l1"><a class="reference internal" href="0012-mcmc-result.html">ADR-0012: Markov Chain Monte Carlo Returns a Calibration With Its Draws</a></li>
+<li class="toctree-l1"><a class="reference internal" href="0013-license.html">ADR-0013: irtlib Is BSD-3-Clause and Holds No Translated Outside Code</a></li>
 </ul>
 </div>
 </nav></div>
@@ -453,7 +454,8 @@
 <h1>ADR-0002: NumPy and SciPy Are the Only Required Runtime Dependencies, on Python 3.12 and Later<a class="headerlink" href="#adr-0002-numpy-and-scipy-are-the-only-required-runtime-dependencies-on-python-3-12-and-later" title="Link to this heading">#</a></h1>
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
-<p>Accepted 2026-11-26; catsim removed 2026-11-27; plot extra added 2026-11-28</p>
+<p>Accepted 2026-11-26; catsim removed 2026-11-27; plot extra added 2026-11-28; license check added
+2026-11-29</p>
 </section>
 <section id="context">
 <h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
@@ -485,7 +487,8 @@ matplotlib (ADR-0011).</p></li>
 <li><p>catsim, at a fixed commit, is a development dependency of the benchmarks alone (ADR-0004), in a
 dependency group of its own that neither the tests nor CI install.</p></li>
 <li><p>It supports Python 3.12 and later. Its development lock and local tools use 3.13, as catsim’s do.</p></li>
-<li><p>A new runtime dependency needs an ADR of its own.</p></li>
+<li><p>A new runtime dependency needs an ADR of its own. A runtime dependency or an optional extra needs a
+permissive license compatible with irtlib’s BSD-3-Clause (ADR-0013).</p></li>
 </ul>
 </section>
 <section id="consequences">
