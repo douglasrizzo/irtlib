@@ -14,7 +14,7 @@ from ..bank import ItemBank
 from ..irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED
 from ..quadrature import LogPrior, QuadratureGrid, normal_log_prior, posterior, prior_masses
 from ..typing import FloatArray
-from ._common import abilities, as_bank, prepare_axes
+from ._common import abilities, as_bank, prepare_axes, reference_style
 
 _LIKELIHOOD_THETAS = numpy.linspace(THETA_MIN_EXTENDED, THETA_MAX_EXTENDED, 481)
 """The abilities a likelihood is drawn at: -6 to 6, 0.025 apart."""
@@ -80,7 +80,8 @@ def item_person_map(
   ax = prepare_axes(ax, title)
   ax.bar(edges[:-1], examinees / values.size, widths, align="edge", label=f"Examinees ({values.size})")
   ax.bar(edges[:-1], -counts / locations.size, widths, align="edge", label=f"Items ({locations.size})")
-  ax.axhline(0, color=ax.spines["bottom"].get_edgecolor(), linewidth=ax.spines["bottom"].get_linewidth())
+  edge, width = reference_style(ax)
+  ax.axhline(0, color=edge, linewidth=width)
   # The items' shares are drawn downwards, as negative heights, and labelled as the positive shares they are.
   ax.yaxis.set_major_formatter(FuncFormatter(lambda share, _: f"{abs(share):g}"))
   ax.set_xlabel(r"$\theta$")
@@ -219,7 +220,7 @@ def likelihood(  # noqa: PLR0913 - the responses and items, the two abilities ma
   (line,) = ax.plot(_LIKELIHOOD_THETAS, numpy.exp(log_likelihood - log_likelihood.max()), label=label)
   ax.axvline(marked, color=line.get_color(), linestyle="--", linewidth=1)
   if true_theta is not None:
-    ax.axvline(true_theta, color=ax.spines["bottom"].get_edgecolor(), linestyle=":", linewidth=1)
+    ax.axvline(true_theta, color=reference_style(ax)[0], linestyle=":", linewidth=1)
   ax.set_xlabel(r"$\theta$")
   ax.set_ylabel("Likelihood relative to its maximum")
   return ax

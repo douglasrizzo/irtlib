@@ -1,15 +1,27 @@
-"""What every plot module shares: the axes to draw on, and the items and abilities to draw them at."""
+"""What the plot modules share: the axes to draw on, the checks of their arguments, and the marks they draw alike."""
 
 import operator
+from collections.abc import Sequence
+from enum import StrEnum
+from typing import assert_never
 
 import matplotlib.pyplot as plt
 import numpy
 import numpy.typing as npt
 from matplotlib.axes import Axes
+from matplotlib.axis import Axis
+from matplotlib.ticker import MaxNLocator
+from matplotlib.typing import ColorType
 
 from ..bank import ItemBank
-from ..drawing import _abilities
-from ..typing import FloatArray
+from ..typing import FloatArray, IntArray
+
+HALF_WIDTH = 4.0
+"""How far an item's curves span on each side of its difficulty, in units of ability."""
+POINTS = 161
+"""The abilities each curve is evaluated at."""
+_MAX_NAMED_TICKS = 30
+"""The most items whose names :py:func:`label_items` writes on the ticks."""
 
 _MIN_ABILITIES = 2
 """The fewest abilities a curve is drawn at: a line needs two points."""
@@ -53,13 +65,22 @@ def as_bank(items: ItemBank | FloatArray) -> ItemBank:
   return items if isinstance(items, ItemBank) else ItemBank(numpy.asarray(items, dtype=float))
 
 
-def abilities(theta: npt.ArrayLike) -> FloatArray:
-  """Return examinees' abilities as a new float array, after checking that they are at least one finite real number.
+def abilities(
+  theta: npt.ArrayLike, n_examinees: int | None = None, *, label: str = "theta", finite: bool = True
+) -> FloatArray:
+  """Return examinees' abilities as a new float array, after checking that they are real numbers, one per examinee.
 
   Parameters
   ----------
   theta : array_like
       The abilities the caller passed, one per examinee.
+  n_examinees : int or None, optional
+      The number of examinees ``theta`` must hold. Default is None, which accepts any number from one.
+  label : str, optional
+      The argument's name, for the messages. Default is ``"theta"``.
+  finite : bool, optional
+      Whether every ability must be finite. Default is True; False leaves infinities and NaN for the caller to check
+      where it needs them.
 
   Returns
   -------
@@ -71,23 +92,38 @@ def abilities(theta: npt.ArrayLike) -> FloatArray:
   TypeError
       If ``theta`` holds values that are not real numbers, bools included.
   ValueError
-      If ``theta`` is ragged, empty or not one-dimensional, or holds a value that is not finite.
+      If ``theta`` is ragged, not one-dimensional or empty, does not hold ``n_examinees`` abilities, or holds a value
+      that is not finite while ``finite`` is True.
   """
   try:
-    numpy.asarray(theta)
+    values = numpy.asarray(theta)
   except ValueError:
     # NumPy builds no array from sequences of different lengths, and its own message names no argument.
-    msg = "theta has a ragged shape; it must be a one-dimensional array of abilities"
+    msg = f"{label} has a ragged shape; it must be a one-dimensional array of abilities"
     raise ValueError(msg) from None
-  values = _abilities(theta)
+  # Booleans would be read as abilities 0 and 1, and None as NaN.
+  if values.dtype.kind not in "iuf":
+    msg = f"{label} holds {values.dtype} values; abilities must be real numbers"
+    raise TypeError(msg)
+  if values.ndim != 1:
+    msg = f"{label} must hold one ability per examinee, a one-dimensional array, got shape {values.shape}"
+    raise ValueError(msg)
   # A list that mixes bools with numbers becomes an array of numbers, so its entries are checked as given.
   for position, entry in enumerate(numpy.asarray(theta, dtype=object)):
     if isinstance(entry, (bool, numpy.bool_)):
-      msg = f"theta[{position}] is {entry!r}; abilities must be real numbers, not bools"
+      msg = f"{label}[{position}] is {entry!r}; abilities must be real numbers, not bools"
       raise TypeError(msg)
   # An empty array has no histogram, and its shares divide by zero.
   if values.size == 0:
-    msg = "theta is empty; it must hold one ability per examinee, at least one"
+    msg = f"{label} is empty; it must hold one ability per examinee, at least one"
+    raise ValueError(msg)
+  if n_examinees is not None and values.size != n_examinees:
+    msg = f"{label} must hold one ability per examinee, {n_examinees}, got {values.size}"
+    raise ValueError(msg)
+  values = values.astype(float)
+  if finite and not numpy.isfinite(values).all():
+    position = int(numpy.flatnonzero(~numpy.isfinite(values))[0])
+    msg = f"{label}[{position}] is {values[position].item()!r}; abilities must be finite numbers"
     raise ValueError(msg)
   return values
 
@@ -154,18 +190,216 @@ def item_position(label: str, value: object, n_items: int) -> int:
   ValueError
       If ``value`` is negative, or not below ``n_items``.
   """
-  # bool is an int to operator.index, but a flag passed by mistake is not an item.
+  return _position(label, value, n_items, "item")
+
+
+def examinee_position(label: str, value: object, n_examinees: int) -> int:
+  """Return an examinee's row in a response matrix as an int, after checking that it is an integer in its range.
+
+  Parameters
+  ----------
+  label : str
+      The argument's name, for the message.
+  value : object
+      The row the caller passed.
+  n_examinees : int
+      The number of rows of the response matrix.
+
+  Returns
+  -------
+  int
+      The row.
+
+  Raises
+  ------
+  TypeError
+      If ``value`` is not an integer, a bool included.
+  ValueError
+      If ``value`` is negative, or not below ``n_examinees``.
+  """
+  return _position(label, value, n_examinees, "examinee")
+
+
+def integer(label: str, value: object, what: str) -> int:
+  """Return a number the caller passed as an int, after checking that it is an integer and not a bool.
+
+  Parameters
+  ----------
+  label : str
+      The argument's name, for the message.
+  value : object
+      The number the caller passed.
+  what : str
+      What the number counts or indexes, in the plural, for the message, such as ``"item positions"``.
+
+  Returns
+  -------
+  int
+      The number.
+
+  Raises
+  ------
+  TypeError
+      If ``value`` is not an integer, a bool included.
+  """
+  # bool is an int to operator.index, but a flag passed by mistake is not a number.
   if isinstance(value, (bool, numpy.bool_)):
-    msg = f"{label} is {value!r}; item positions must be integers, not bools"
+    msg = f"{label} is {value!r}; {what} must be integers, not bools"
     raise TypeError(msg)
   try:
-    position = operator.index(value)  # ty: ignore[invalid-argument-type]
+    return operator.index(value)  # ty: ignore[invalid-argument-type]
   except TypeError:
-    # NumPy would index the bank with a float such as 3.7 as item 3.
-    msg = f"{label} is {value!r}; item positions must be integers"
+    # NumPy would index with a float such as 3.7 as position 3.
+    msg = f"{label} is {value!r}; {what} must be integers"
     raise TypeError(msg) from None
-  # NumPy would read a negative position as one counted from the end of the bank.
-  if not 0 <= position < n_items:
-    msg = f"{label} is {position}; item positions must be between 0 and {n_items - 1}"
+
+
+def _position(label: str, value: object, size: int, kind: str) -> int:
+  """Return a position among ``size`` items or examinees as an int, after checking that it is an integer in range."""
+  position = integer(label, value, f"{kind} positions")
+  # NumPy would read a negative position as one counted from the end.
+  if not 0 <= position < size:
+    msg = f"{label} is {position}; {kind} positions must be between 0 and {size - 1}"
     raise ValueError(msg)
   return position
+
+
+def check_level(level: float) -> float:
+  """Return the confidence level of an interval, after checking that it lies strictly between 0 and 1.
+
+  Parameters
+  ----------
+  level : float
+      The level the caller passed, such as 0.95 for 95% intervals.
+
+  Returns
+  -------
+  float
+      The level.
+
+  Raises
+  ------
+  ValueError
+      If ``level`` is not strictly between 0 and 1, or is NaN.
+  """
+  if not 0 < level < 1:
+    msg = f"level is {level}; a confidence level must lie strictly between 0 and 1"
+    raise ValueError(msg)
+  return level
+
+
+def reference_style(ax: Axes) -> tuple[ColorType, float]:
+  """Return the colour and width of the axes' spines, for the reference lines a plot draws behind its data.
+
+  Parameters
+  ----------
+  ax : matplotlib.axes.Axes
+      The axes the lines go on, whose style they follow.
+
+  Returns
+  -------
+  tuple[matplotlib.typing.ColorType, float]
+      The colour and the width of a line.
+  """
+  spine = ax.spines["left"]
+  return spine.get_edgecolor(), spine.get_linewidth()
+
+
+class Corner(StrEnum):
+  """The corner of the axes :py:func:`text_box` writes in.
+
+  Attributes
+  ----------
+  UPPER_LEFT
+      The upper left corner.
+  UPPER_RIGHT
+      The upper right corner.
+  LOWER_RIGHT
+      The lower right corner.
+  """
+
+  UPPER_LEFT = "upper left"
+  UPPER_RIGHT = "upper right"
+  LOWER_RIGHT = "lower right"
+
+
+def text_box(ax: Axes, text: str, corner: Corner = Corner.UPPER_LEFT) -> None:
+  """Write ``text`` in a box in a corner of the axes, in the axes' face colour and the reference lines' colour.
+
+  The box takes its colours from the axes, so it follows the caller's style.
+
+  Parameters
+  ----------
+  ax : matplotlib.axes.Axes
+      The axes to write on.
+  text : str
+      The text, which may hold mathtext between dollar signs.
+  corner : Corner, optional
+      The corner. Default is the upper left one.
+  """
+  match corner:
+    case Corner.UPPER_LEFT:
+      xy, horizontal, vertical = (0.02, 0.97), "left", "top"
+    case Corner.UPPER_RIGHT:
+      xy, horizontal, vertical = (0.98, 0.97), "right", "top"
+    case Corner.LOWER_RIGHT:
+      xy, horizontal, vertical = (0.98, 0.03), "right", "bottom"
+    case _:
+      assert_never(corner)
+  ax.annotate(
+    text,
+    bbox={"facecolor": ax.get_facecolor(), "edgecolor": reference_style(ax)[0]},
+    xy=xy,
+    xycoords="axes fraction",
+    ha=horizontal,
+    va=vertical,
+    multialignment="left",
+  )
+
+
+def name_points(ax: Axes, x: FloatArray, y: FloatArray, names: Sequence[str]) -> None:
+  """Write each name to the right of its point, as plain text, so that a dollar sign in a name prints as itself.
+
+  Parameters
+  ----------
+  ax : matplotlib.axes.Axes
+      The axes the points are on.
+  x, y : numpy.ndarray
+      The points' coordinates.
+  names : Sequence[str]
+      The name of each point.
+  """
+  for x_value, y_value, name in zip(x, y, names, strict=True):
+    ax.annotate(name, (x_value, y_value), xytext=(4, 0), textcoords="offset points", va="center", parse_math=False)
+
+
+def label_items(ax: Axes, positions: IntArray, names: Sequence[str]) -> None:
+  """Tick the x axis at ``positions`` with the ``names`` of the items there, or at whole numbers if there are many.
+
+  Names are written as given, vertically so that long ones fit. With more than 30 names, matplotlib picks the ticks
+  among the whole numbers, which also holds in a view zoomed in to a few positions.
+
+  Parameters
+  ----------
+  ax : matplotlib.axes.Axes
+      The axes whose x axis is ticked.
+  positions : numpy.ndarray
+      The x position of each item.
+  names : Sequence[str]
+      The name of each item.
+  """
+  if len(names) <= _MAX_NAMED_TICKS:
+    ax.set_xticks(positions, names, rotation=90, parse_math=False)
+  else:
+    integer_ticks(ax.xaxis)
+
+
+def integer_ticks(axis: Axis) -> None:
+  """Have matplotlib pick an axis's ticks among the whole numbers, as for numbers correct or item positions.
+
+  Parameters
+  ----------
+  axis : matplotlib.axis.Axis
+      The axis to tick.
+  """
+  axis.set_major_locator(MaxNLocator(integer=True))
