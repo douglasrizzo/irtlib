@@ -95,17 +95,23 @@ def ability_histogram(
 ) -> Axes:
   r"""Plot how many examinees have each ability, as a histogram.
 
-  The bins are NumPy's ``"auto"`` bins of the abilities.
+  The bins are NumPy's ``"auto"`` bins of the abilities. Stacked over :py:func:`bank_information` with ``peaks``,
+  sharing the ability axis, it shows whether a test measures where its examinees are, as the example does.
 
   .. plot::
       :filename-prefix: ability_histogram
-      :caption: The abilities of 500 examinees.
+      :caption: The abilities of 500 examinees, above the information of a 20-item test with its items' peaks.
 
       import matplotlib.pyplot as plt
       import numpy
-      from irtlib.plot import ability_histogram
+      from irtlib import ItemBank
+      from irtlib.plot import ability_histogram, bank_information
 
-      ability_histogram(numpy.random.default_rng(1).normal(0, 1, 500))
+      theta = numpy.random.default_rng(1).normal(0, 1, 500)
+      fig, (top, bottom) = plt.subplots(2, 1, sharex=True, layout="constrained")
+      ability_histogram(theta, ax=top)
+      top.label_outer()
+      bank_information(ItemBank.generate(20, "2PL", rng=0), peaks=True, ax=bottom)
       plt.show()
 
   Parameters
