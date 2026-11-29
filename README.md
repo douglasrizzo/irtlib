@@ -49,4 +49,7 @@ uv sync
 
 ## License
 
-irtlib has no license yet. Until it has one, the code can be read but not reused.
+irtlib is licensed under the
+[BSD 3-Clause License](https://github.com/douglasrizzo/irtlib/blob/dev/LICENSE). Its logo is not:
+the logo's files are all rights reserved, and may be shown unmodified to refer to irtlib
+([its terms](https://github.com/douglasrizzo/irtlib/blob/dev/sphinx/logo/LICENSE)).

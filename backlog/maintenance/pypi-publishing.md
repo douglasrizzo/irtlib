@@ -1,10 +1,10 @@
 ---
 title: Publish releases to PyPI with trusted publishing
 kind: maintenance
-status: blocked
+status: ready
 priority: 3
 effort: M
-blocked_by: [maintenance/license]
+blocked_by: []
 raised_by: [setup of irtlib]
 ---
 
@@ -12,9 +12,8 @@ raised_by: [setup of irtlib]
 
 ## Problem
 
-irtlib builds and tests its wheel in CI but publishes nothing. A release needs a license and
-documentation to point users to. catsim depends on irtlib at a commit of `dev` until then, and
-catsim's next release waits for this one (ADR-0004).
+irtlib builds and tests its wheel in CI but publishes nothing. catsim depends on irtlib at a
+commit of `dev` until then, and catsim's next release waits for this one (ADR-0004).
 
 ## What irtlib and catsim have now
 

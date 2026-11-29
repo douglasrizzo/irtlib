@@ -39,7 +39,11 @@ calibration methods follow the build order of `backlog/discovery/literature-revi
 - Scope is ADR-0001: dichotomous, unidimensional, 1PL to 4PL. Work outside it is a parked card in
   `backlog/scope/` until the ADR changes.
 - Required runtime dependencies are NumPy and SciPy only (ADR-0002); a new one needs an ADR. matplotlib is the
-  optional `plot` extra, imported by `irtlib.plot` alone (ADR-0011).
+  optional `plot` extra, imported by `irtlib.plot` alone (ADR-0011). A runtime dependency or extra needs a
+  permissive license compatible with BSD-3-Clause (ADR-0013).
+- irtlib translates no outside code, whatever its license: call a dependency, or write the method from its
+  published source. Matching another package's behaviour, such as its constants, defaults or order of steps, is
+  not translation (ADR-0013).
 - irtlib imports nothing from catsim, and code moved from catsim imports nothing from it (ADR-0004).
   Only the benchmarks in `benchmarks/` import catsim, at the commit their dependency group pins.
   catsim depends on irtlib at a pinned commit of `dev` until irtlib's first release (catsim's

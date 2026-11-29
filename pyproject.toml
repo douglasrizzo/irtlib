@@ -30,6 +30,9 @@ keywords = [
 name = "irtlib"
 version = "0.1.0"
 description = "Item parameter calibration for item response theory"
+# The license is ADR-0013's; the logo in sphinx/logo/ is outside it and outside the package.
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 # The runtime dependencies and the Python versions are set by ADR-0002. The floors are catsim's, which
 # the CI test job's lowest-direct entries install.
 dependencies = [
