@@ -18,7 +18,7 @@ except ImportError as error:
   _missing = "irtlib.plot needs matplotlib; install it with: pip install 'irtlib[plot]'"
   raise ImportError(_missing) from error
 
-from ._calibration import Parameter, convergence, estimator_bias, item_estimates_ci, parameter_recovery
+from ._calibration import Parameter, convergence, estimator_bias, item_estimates_ci, mcmc_trace, parameter_recovery
 from ._examinees import (
   ability_histogram,
   item_person_map,
@@ -48,6 +48,7 @@ __all__ = [
   "item_person_map",
   "item_statistics",
   "likelihood",
+  "mcmc_trace",
   "number_correct_conversion",
   "number_correct_histogram",
   "parameter_recovery",

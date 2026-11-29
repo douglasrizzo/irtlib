@@ -15,7 +15,8 @@ from matplotlib.text import Annotation
 from irtlib import ItemBank
 from irtlib.ability import AbilityEstimates
 from irtlib.calibration import Calibration, Likelihood
-from irtlib.plot import Parameter, convergence, estimator_bias, item_estimates_ci, parameter_recovery
+from irtlib.mcmc import MCMCCalibration
+from irtlib.plot import Parameter, convergence, estimator_bias, item_estimates_ci, mcmc_trace, parameter_recovery
 from irtlib.quadrature import QuadratureGrid
 from irtlib.typing import FloatArray
 
@@ -415,11 +416,121 @@ def test_convergence_rejects_a_calibration_that_completed_no_cycle_before_drawin
   assert plt.get_fignums() == []
 
 
+def _mcmc(draws: FloatArray, burn_in: int, potential_scale_reduction: FloatArray) -> MCMCCalibration:
+  """Return a Markov chain Monte Carlo calibration of the given draws, of shape (chains, kept, n_items, 4)."""
+  n_items = draws.shape[2]
+  return MCMCCalibration(
+    estimates=draws.mean(axis=(0, 1)),
+    items=None,
+    covariances=None,
+    log_likelihood=0.0,
+    log_likelihoods=np.zeros(burn_in + draws.shape[1]),
+    likelihood=Likelihood.MARGINAL,
+    n_parameters=2 * n_items,
+    item_parameters=np.full(n_items, 2),
+    converged=True,
+    change=1.0,
+    grid=QuadratureGrid.uniform(5),
+    abilities=None,
+    draws=draws,
+    burn_in=burn_in,
+    potential_scale_reduction=potential_scale_reduction,
+    ability_acceptance=np.full(draws.shape[0], 0.5),
+    item_acceptance=np.full((draws.shape[0], n_items), 0.5),
+    slope_acceptance=None,
+  )
+
+
+# Two chains of a 2PL, three draws each kept after a burn-in of 5, of two items: draw t of chain k gives item i the
+# slope 1 + 0.1 k + 0.01 t + i and the difficulty 10 k + t - i, the guessing parameter 0 and the upper asymptote 1,
+# which the 2PL does not draw.
+CHAINS = np.zeros((2, 3, 2, 4))
+CHAINS[..., 0] = 1 + 0.1 * np.arange(2)[:, None, None] + 0.01 * np.arange(3)[None, :, None] + np.arange(2)
+CHAINS[..., 1] = 10 * np.arange(2)[:, None, None] + np.arange(3)[None, :, None] - np.arange(2)
+CHAINS[..., 3] = 1.0
+TRACED = _mcmc(CHAINS, 5, np.tile([1.01, 1.02, np.nan, np.nan], (2, 1)))
+
+
+@pytest.mark.parametrize(
+  ("parameter", "chains", "ylabel"),
+  [
+    ("b", [[-1.0, 0.0, 1.0], [9.0, 10.0, 11.0]], "Difficulty $b$ of item_1"),
+    (Parameter.A, [[2.0, 2.01, 2.02], [2.1, 2.11, 2.12]], "Discrimination $a$ of item_1"),
+  ],
+  ids=["difficulty", "discrimination"],
+)
+def test_mcmc_trace_draws_each_chain_at_the_iterations_after_the_burn_in(
+  parameter: Parameter | str, chains: list[list[float]], ylabel: str
+) -> None:
+  """Each chain is a line of the item's draws of the parameter at iterations 6, 7 and 8, after a burn-in of 5.
+
+  Fails if the iterations count from 0 or from the first draw kept rather than the first iteration, if a line follows
+  another item, parameter or chain, if the chains share a colour, or if the axes name another item or parameter.
+  """
+  ax = mcmc_trace(TRACED, 1, parameter=parameter)
+  lines = ax.get_lines()
+
+  assert len(lines) == 2
+  for line, values in zip(lines, chains, strict=True):
+    np.testing.assert_allclose(_x(line), [6.0, 7.0, 8.0])
+    np.testing.assert_allclose(_y(line), values)
+  assert lines[0].get_color() != lines[1].get_color()
+  assert (ax.get_xlabel(), ax.get_ylabel()) == ("Iteration", ylabel)
+
+
+@pytest.mark.parametrize(
+  ("label", "labels"), [(None, ["chain 1", "chain 2"]), ("b", ["b, chain 1", "b, chain 2"])], ids=["default", "given"]
+)
+def test_mcmc_trace_names_each_chain_for_a_legend(label: str | None, labels: list[str]) -> None:
+  """The chains are numbered from 1 in a legend, after the label when one is given.
+
+  Fails if the chains are numbered from 0, are left without names, so that a legend shows nothing, or drop the label.
+  """
+  ax = mcmc_trace(TRACED, 0, label=label)
+
+  assert ax.get_legend_handles_labels()[1] == labels
+
+
+def test_mcmc_trace_ticks_the_iterations_at_whole_numbers() -> None:
+  """Three iterations are ticked at whole numbers, as matplotlib would not tick them by default.
+
+  Fails if a tick falls between two iterations.
+  """
+  ticks = mcmc_trace(TRACED, 0).get_xticks()
+
+  np.testing.assert_array_equal(ticks, np.round(ticks))
+
+
+@pytest.mark.parametrize(
+  ("calibration", "item", "parameter", "error", "message"),
+  [
+    (ESTIMATED, 0, "b", TypeError, "calibration is a Calibration; a trace needs the draws of an MCMCCalibration"),
+    (TRACED, 2, "b", ValueError, "item is 2; item positions must be between 0 and 1"),
+    (TRACED, True, "b", TypeError, "item is True; item positions must be integers, not bools"),
+    (TRACED, 0, "c", ValueError, r"the calibration does not draw the guessing parameter \$c\$ of item 0"),
+    (TRACED, 0, "e", ValueError, "'e' is not a valid Parameter"),
+  ],
+  ids=["not-mcmc", "item-past-the-calibration", "bool-item", "parameter-not-drawn", "unknown-parameter"],
+)
+def test_mcmc_trace_rejects_bad_input_before_drawing(
+  calibration: Calibration, item: int, parameter: str, error: type[Exception], message: str
+) -> None:
+  """A calibration without draws, an item outside it, or a parameter it does not draw raise before any figure exists.
+
+  Fails if the plot draws flat lines at the 2PL's guessing parameter of 0 as if the chains had sampled it, takes a
+  flag for item 1, or leaves an empty figure open behind the error.
+  """
+  with pytest.raises(error, match=message):
+    mcmc_trace(calibration, item, parameter=parameter)  # ty: ignore[invalid-argument-type]
+  assert plt.get_fignums() == []
+
+
 _DRAW: dict[str, Callable[..., Axes]] = {
   "parameter_recovery": lambda **options: parameter_recovery(ESTIMATED, TRUE_ITEMS, **options),
   "item_estimates_ci": lambda **options: item_estimates_ci(RANKED, **options),
   "estimator_bias": lambda **options: estimator_bias([0.0, 1.0], [0.5, 1.5], **options),
   "convergence": lambda **options: convergence(ESTIMATED, **options),
+  "mcmc_trace": lambda **options: mcmc_trace(TRACED, 0, **options),
 }
 
 
@@ -438,7 +549,7 @@ def test_calibration_plots_draw_on_the_given_axes_with_the_title(plot: str) -> N
   assert ax.get_title() == "Calibration"
 
 
-@pytest.mark.parametrize("plot", list(_DRAW))
+@pytest.mark.parametrize("plot", [plot for plot in _DRAW if plot != "mcmc_trace"])
 def test_calibration_plots_label_their_series_for_a_legend(plot: str) -> None:
   """The label names the plot's one series in a legend, so that several drawn on one axes compare.
 

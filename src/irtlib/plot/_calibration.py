@@ -10,12 +10,14 @@ from scipy.special import ndtri
 
 from ..bank import ItemBank, _generated_names
 from ..calibration import Calibration
+from ..mcmc import MCMCCalibration
 from ..typing import FloatArray, IntArray
 from ._common import (
   abilities,
   as_bank,
   check_level,
   integer_ticks,
+  item_position,
   label_items,
   name_points,
   prepare_axes,
@@ -348,6 +350,94 @@ def convergence(
   integer_ticks(ax.xaxis)
   ax.set_xlabel("Cycle")
   ax.set_ylabel(f"{calibration.likelihood.capitalize()} log-likelihood")
+  return ax
+
+
+def mcmc_trace(
+  calibration: MCMCCalibration,
+  item: int,
+  *,
+  parameter: Parameter | str = Parameter.B,
+  ax: Axes | None = None,
+  title: str | None = None,
+  label: str | None = None,
+) -> Axes:
+  """Plot the draws of one item parameter from every chain of a Markov chain Monte Carlo calibration, by iteration.
+
+  Each chain is a line of its draws kept after the burn-in, at the iterations that drew them, in the next colour of the
+  style's cycle, as :cite:t:`Kim2007` plot a chain's history (p. 43, Figure 2; p. 45, Figure 3) and read convergence
+  from the overlap of several chains' histories (p. 42).
+
+  .. plot::
+      :filename-prefix: mcmc_trace
+      :caption: The difficulty of one item of a 2PL calibration by three chains of 2,000 iterations, the first 1,000
+          the burn-in.
+
+      import matplotlib.pyplot as plt
+      import numpy
+      from irtlib import ItemBank
+      from irtlib.drawing import draw_responses
+      from irtlib.mcmc import MCMCCalibrator
+      from irtlib.mml import Priors
+      from irtlib.plot import mcmc_trace
+
+      bank = ItemBank.generate(10, "2PL", rng=2)
+      responses = draw_responses(numpy.random.default_rng(1).normal(size=300), bank.items, rng=3)
+      calibrator = MCMCCalibrator(priors=Priors(slope=(0.0, 0.5), intercept=(0.0, 2.0)), chains=3, iterations=2000)
+      ax = mcmc_trace(calibrator.calibrate(responses, rng=4), 0)
+      ax.legend()
+      plt.show()
+
+  Parameters
+  ----------
+  calibration : irtlib.mcmc.MCMCCalibration
+      The calibration, with its chains' draws.
+  item : int
+      The item's position in the calibration.
+  parameter : Parameter or str, optional
+      The parameter: ``"a"``, ``"b"``, the default, ``"c"`` or ``"d"``, or a :py:class:`Parameter`.
+  ax : matplotlib.axes.Axes or None, optional
+      The axes to draw on. Default is None, which draws on the axes of a new figure.
+  title : str or None, optional
+      The plot title. Default is None, which sets none.
+  label : str or None, optional
+      The chains' label, for a legend, which each chain's number follows. Default is None, which labels the chains
+      "chain 1", "chain 2" and so on.
+
+  Returns
+  -------
+  matplotlib.axes.Axes
+      The axes the chains are on.
+
+  Raises
+  ------
+  TypeError
+      If ``calibration`` is not an :py:class:`~irtlib.mcmc.MCMCCalibration`, or ``item`` is not an integer, a bool
+      included, before any figure is created.
+  ValueError
+      If ``item`` is not a position in the calibration, or ``parameter`` is not a :py:class:`Parameter` or one of its
+      values, or one the calibration does not draw, before any figure is created.
+  """
+  if not isinstance(calibration, MCMCCalibration):
+    msg = f"calibration is a {type(calibration).__name__}; a trace needs the draws of an MCMCCalibration"
+    raise TypeError(msg)
+  n_items = calibration.estimates.shape[0]
+  item = item_position("item", item, n_items)
+  parameter = Parameter(parameter)
+  column = _column(parameter)
+  # a parameter the model does not draw keeps its value in every draw, and has no potential scale reduction
+  if numpy.isnan(calibration.potential_scale_reduction[item, column]):
+    msg = f"the calibration does not draw the {_name(parameter)} of item {item}"
+    raise ValueError(msg)
+  draws = calibration.draws[:, :, item, column]
+  iterations = calibration.burn_in + 1 + numpy.arange(draws.shape[1])
+  ax = prepare_axes(ax, title)
+
+  for chain, values in enumerate(draws, start=1):
+    ax.plot(iterations, values, label=f"chain {chain}" if label is None else f"{label}, chain {chain}")
+  integer_ticks(ax.xaxis)
+  ax.set_xlabel("Iteration")
+  ax.set_ylabel(f"{_name(parameter).capitalize()} of {_generated_names(n_items)[item]}")
   return ax
 
 
