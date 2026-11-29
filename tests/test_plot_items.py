@@ -1,13 +1,18 @@
 """Tests for the plots of items in irtlib.plot."""
 
+import math
 from collections.abc import Callable
+from statistics import NormalDist
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
+from matplotlib.axes import Axes
+from matplotlib.colors import to_rgb
 
 from irtlib import ItemBank
-from irtlib.plot import Curve, item_curve
+from irtlib.calibration import Calibration, Likelihood
+from irtlib.plot import Curve, item_curve, item_envelope
 from irtlib.typing import FloatArray
 
 # A three-parameter item whose discrimination has more digits than the parameter box should show, as item 1 of a bank
@@ -254,4 +259,214 @@ def test_item_curve_rejects_bad_input_before_drawing(
   """
   with pytest.raises(error, match=message):
     item_curve(ITEMS, item, kind=kind)  # ty: ignore[invalid-argument-type]
+  assert plt.get_fignums() == []
+
+
+# The 97.5th percentile of the standard normal distribution, the half-width of a 95% interval in standard errors.
+Z_975 = NormalDist().inv_cdf(0.975)
+
+
+def _calibration(estimates: FloatArray, covariances: FloatArray | None) -> Calibration:
+  """Return a conditional calibration with the given estimates and covariances, one 4 x 4 matrix per item."""
+  n_items = estimates.shape[0]
+  return Calibration(
+    estimates=estimates,
+    items=None,
+    covariances=covariances,
+    log_likelihood=0.0,
+    log_likelihoods=np.zeros(1),
+    likelihood=Likelihood.CONDITIONAL,
+    n_parameters=n_items,
+    item_parameters=np.ones(n_items, dtype=int),
+    converged=True,
+    change=0.0,
+    grid=None,
+    abilities=None,
+  )
+
+
+def _covariance(variances: list[float]) -> FloatArray:
+  """Return one item's covariance with the given variances of a, b, c and d and no covariances, NaN for a fixed one."""
+  values = np.asarray(variances)
+  estimated = ~np.isnan(values)
+  covariance = np.full((4, 4), np.nan)
+  covariance[np.ix_(estimated, estimated)] = np.diag(values[estimated])
+  return covariance
+
+
+# A Rasch item at b = 0.5 whose difficulty alone is estimated, with a standard error of 0.3.
+RASCH = _calibration(np.array([[1.0, 0.5, 0.0, 1.0]]), _covariance([np.nan, 0.09, np.nan, np.nan])[np.newaxis])
+
+
+def _band(ax: Axes) -> tuple[FloatArray, FloatArray, FloatArray]:
+  """Return the abilities and the lower and upper ends of the envelope drawn on ``ax``."""
+  (area,) = ax.collections
+  (path,) = area.get_paths()
+  x, y = np.asarray(path.vertices).T
+  n = (x.size - 3) // 2
+  # fill_between traces the lower end from left to right, then the upper end back, closing at the start
+  return x[1 : n + 1], y[1 : n + 1], y[n + 2 : 2 * n + 2][::-1]
+
+
+@pytest.mark.parametrize(("slope", "level"), [(1.0, 0.95), (2.0, 0.8)])
+def test_item_envelope_of_a_difficulty_spans_the_curves_at_its_percentiles(slope: float, level: float) -> None:
+  """With b alone estimated and a fixed, each curve falls as b rises, so the band's ends are the curves at b's upper and
+  lower percentiles: 1 / (1 + exp(-a (theta - b -+ z * 0.3))), z the normal quantile at (1 + level) / 2, 1.96 for 0.95.
+
+  Fails if the band is the extremes of the drawn curves rather than their percentiles, if it spans another share of
+  them than level, if the difficulties are drawn around another centre or with another spread than the estimate and
+  its standard error, or if the intercept -a b is drawn with b's variance rather than a^2 times it.
+  """
+  theta = np.array([-1.0, 0.5, 2.0])
+  z = NormalDist().inv_cdf((1 + level) / 2)
+  calibration = _calibration(np.array([[slope, 0.5, 0.0, 1.0]]), RASCH.covariances)
+
+  x, lower, upper = _band(item_envelope(calibration, 0, theta=theta, level=level, draws=200_000, rng=0))
+
+  np.testing.assert_allclose(x, theta)
+  np.testing.assert_allclose(lower, 1 / (1 + np.exp(-slope * (theta - 0.5 - z * 0.3))), atol=3e-3)
+  np.testing.assert_allclose(upper, 1 / (1 + np.exp(-slope * (theta - 0.5 + z * 0.3))), atol=3e-3)
+
+
+def test_item_envelope_draws_the_intercept_from_the_slope_and_the_difficulty() -> None:
+  """At theta = 0 a two-parameter curve is the logistic of its intercept -a b, whose variance by the delta method is
+  b^2 var(a) + a^2 var(b) = 0.04 + 2.25 * 0.01 = 0.0625 for a = 1.5 and b = 1: the band there spans
+  1 / (1 + exp(-(-1.5 -+ 1.96 * 0.25))), 0.120 to 0.267.
+
+  Fails if the intercept's variance leaves out the slope's share, b^2 var(a), or the difficulty's factor a^2, which
+  narrows the band at 0 to about 0.16 to 0.21.
+  """
+  calibration = _calibration(np.array([[1.5, 1.0, 0.0, 1.0]]), _covariance([0.04, 0.01, np.nan, np.nan])[np.newaxis])
+
+  _, lower, upper = _band(item_envelope(calibration, 0, theta=[0.0, 1.0], draws=200_000, rng=0))
+
+  np.testing.assert_allclose(
+    [lower[0], upper[0]], 1 / (1 + np.exp([1.5 + Z_975 * 0.25, 1.5 - Z_975 * 0.25])), atol=3e-3
+  )
+
+
+def test_item_envelope_keeps_a_difficulty_not_estimated_where_it_is() -> None:
+  """With a alone estimated, every drawn curve passes through 1/2 at the fixed difficulty, b = 1, so the band closes
+  there; one unit above it, the band is the curves at a's percentiles, 1 / (1 + exp(-(1.5 -+ 1.96 * 0.2))).
+
+  Fails if the intercept -a b is held fixed instead of b, so that each drawn slope moves the difficulty and the band
+  stays open at b.
+  """
+  calibration = _calibration(np.array([[1.5, 1.0, 0.0, 1.0]]), _covariance([0.04, np.nan, np.nan, np.nan])[np.newaxis])
+
+  _, lower, upper = _band(item_envelope(calibration, 0, theta=[1.0, 2.0], draws=200_000, rng=0))
+
+  np.testing.assert_allclose([lower[0], upper[0]], [0.5, 0.5])
+  np.testing.assert_allclose(
+    [lower[1], upper[1]], 1 / (1 + np.exp([-1.5 + Z_975 * 0.2, -1.5 - Z_975 * 0.2])), atol=3e-3
+  )
+
+
+def test_item_envelope_draws_the_guessing_parameter_on_its_logit() -> None:
+  """Far below the difficulty a three-parameter curve is its guessing parameter, so the band there is the percentiles
+  of c drawn on its logit: 1 / (1 + exp(-(logit(0.2) -+ 1.96 * 0.05 / (0.2 * 0.8)))), 0.119 to 0.316.
+
+  Fails if c is drawn on its own scale, which gives 0.2 -+ 1.96 * 0.05, 0.102 to 0.298, and can draw c below 0; or if
+  the logit's standard error is not c's over c (1 - c), the inverse of the delta method that gives c's.
+  """
+  calibration = _calibration(np.array([[1.0, 0.0, 0.2, 1.0]]), _covariance([0.01, 0.01, 0.0025, np.nan])[np.newaxis])
+  logit_c = math.log(0.2 / 0.8)
+
+  _, lower, upper = _band(item_envelope(calibration, 0, theta=[-30.0, -29.0], draws=200_000, rng=0))
+
+  np.testing.assert_allclose(lower, 1 / (1 + math.exp(-(logit_c - Z_975 * 0.3125))), atol=3e-3)
+  np.testing.assert_allclose(upper, 1 / (1 + math.exp(-(logit_c + Z_975 * 0.3125))), atol=3e-3)
+
+
+def test_item_envelope_draws_the_estimated_curve_with_the_band_in_its_colour() -> None:
+  """The curve is the estimates' characteristic curve over b -+ 4, named as the calibration names the item, and the
+  band takes its colour and is labelled with the level, on axes that hold another line before them.
+
+  Fails if the curve is drawn from other parameters or over another span, labelled with another item's name or
+  position, or if the band takes the first colour of the cycle of fills, which the line drawn before shifts away from
+  the curve's, or goes unlabelled.
+  """
+  covariances = np.tile(_covariance([np.nan, 0.09, np.nan, np.nan]), (2, 1, 1))
+  calibration = _calibration(np.array([[2.0, -1.0, 0.0, 1.0], [1.0, 0.5, 0.0, 1.0]]), covariances)
+  _, ax = plt.subplots()
+  ax.plot([0.0, 1.0], [0.0, 1.0])
+
+  item_envelope(calibration, 1, level=0.9, rng=0, ax=ax)
+  _, curve = ax.get_lines()
+  (band,) = ax.collections
+  x, y = np.asarray(curve.get_xdata()), np.asarray(curve.get_ydata())
+
+  np.testing.assert_allclose([x[0], x[-1]], [0.5 - 4, 0.5 + 4])
+  np.testing.assert_allclose(y, 1 / (1 + np.exp(-(x - 0.5))))
+  assert (curve.get_label(), band.get_label()) == ("item_1", "90% envelope")
+  np.testing.assert_allclose(np.asarray(band.get_facecolor())[0, :3], to_rgb(curve.get_color()))
+
+
+def test_item_envelope_draws_the_same_band_from_the_same_seed() -> None:
+  """Two calls with one seed draw one band, and another seed another band.
+
+  Fails if rng is ignored and every call draws fresh randomness, so that a figure cannot be reproduced, or if the seed
+  is not passed on to the draws.
+  """
+  bands = [_band(item_envelope(RASCH, 0, rng=seed))[1] for seed in (1, 1, 2)]
+
+  np.testing.assert_array_equal(bands[0], bands[1])
+  assert not np.array_equal(bands[0], bands[2])
+
+
+# A two-parameter item whose covariance of a and b has a negative eigenvalue, -1.
+NOT_POSITIVE_DEFINITE = np.full((1, 4, 4), np.nan)
+NOT_POSITIVE_DEFINITE[0, :2, :2] = [[1.0, 2.0], [2.0, 1.0]]
+
+
+@pytest.mark.parametrize(
+  ("calibration", "options", "error", "message"),
+  [
+    (RASCH, {"item": 1}, ValueError, r"item is 1; item positions must be between 0 and 0"),
+    (_calibration(RASCH.estimates, None), {}, ValueError, "the calibration has no covariances, which the envelope"),
+    (
+      _calibration(np.array([[np.nan, 0.5, 0.0, 1.0]]), RASCH.covariances),
+      {},
+      ValueError,
+      r"item is 0 \(item_0\), whose estimates \[nan, 0.5, 0.0, 1.0\] are not an item's parameters",
+    ),
+    (
+      _calibration(np.array([[1.0, 0.5, 0.0, 1.0]]), NOT_POSITIVE_DEFINITE),
+      {},
+      ValueError,
+      r"item is 0 \(item_0\); the covariance of its estimates is not positive definite, so no envelope can be drawn",
+    ),
+    (
+      _calibration(np.array([[1.0, 0.5, 0.0, 1.0]]), _covariance([0.01, 0.01, 0.0025, np.nan])[np.newaxis]),
+      {},
+      ValueError,
+      r"item is 0 \(item_0\), whose estimated c is 0.0; an estimated asymptote's envelope is drawn on its logit",
+    ),
+    (RASCH, {"level": 1.0}, ValueError, "level is 1.0; a confidence level must lie strictly between 0 and 1"),
+    (RASCH, {"draws": 0}, ValueError, "draws is 0; the envelope is drawn from at least one parameter set"),
+    (RASCH, {"draws": 10.0}, TypeError, r"draws is 10.0; numbers of draws must be integers"),
+  ],
+  ids=[
+    "item-past-the-end",
+    "no-covariances",
+    "invalid-estimates",
+    "not-positive-definite",
+    "guessing-at-0",
+    "level",
+    "no-draws",
+    "float-draws",
+  ],
+)
+def test_item_envelope_rejects_what_draws_no_envelope_before_drawing(
+  calibration: Calibration, options: dict[str, object], error: type[Exception], message: str
+) -> None:
+  """An item outside the calibration, one without covariances or valid estimates, a covariance that is not positive
+  definite, a level outside (0, 1) or no draws raise before any figure exists.
+
+  Fails if a covariance with a negative eigenvalue draws NaN parameter sets, an item's NaN estimates draw an empty
+  band, a float number of draws is truncated, or a figure is left open behind the error.
+  """
+  arguments = {"item": 0, **options}
+  with pytest.raises(error, match=message):
+    item_envelope(calibration, **arguments)  # ty: ignore[invalid-argument-type]
   assert plt.get_fignums() == []

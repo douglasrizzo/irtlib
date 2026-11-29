@@ -21,7 +21,7 @@ tables remain. catsim deletes its copy of a plot once irtlib has it.
 
 - `irtlib.plot.item_curve`, with the calling conventions of ADR-0011. Called once per curve with
   one `theta`, it draws the curves of several items, or an item's generating and calibrated curves,
-  on one range.
+  on one range. `item_envelope` draws a calibrated item's curve with a pointwise confidence envelope.
 - `irtlib.plot.bank_information` (with each item's peak and the information over an interval),
   `standard_error`, `expected_score`, `reliability` and `relative_efficiency`: the test functions.
 - `irtlib.plot.item_person_map`, `likelihood` (of one examinee's responses), `ability_histogram`,
@@ -36,12 +36,6 @@ tables remain. catsim deletes its copy of a plot once irtlib has it.
 
 One pull request per family, each plot with a figure in its docstring and tests on closed forms or
 hand-worked cases. A PR that draws a plot deletes its row; the last one deletes the card.
-
-### Item curves
-
-| Plot | What it draws | catsim | Needs | Sources |
-|---|---|---|---|---|
-| Characteristic curve with a confidence envelope (`item_envelope`) | An item's estimated curve with a 95% band from the uncertainty of its parameter estimates. |  |  | mirt 1.48 manual, p. 94, itemplot CE, CEalpha, CEdraws |
 
 ### Examinees on the scale
 

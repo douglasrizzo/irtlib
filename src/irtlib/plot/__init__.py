@@ -27,7 +27,7 @@ from ._examinees import (
   prior_posterior,
 )
 from ._fit import empirical_icc, invariance, pathway_map, person_fit_map, person_profile, sx2_item
-from ._items import Curve, item_curve
+from ._items import Curve, item_curve, item_envelope
 from ._test_functions import bank_information, expected_score, relative_efficiency, reliability, standard_error
 
 __all__ = [
@@ -38,6 +38,7 @@ __all__ = [
   "expected_score",
   "invariance",
   "item_curve",
+  "item_envelope",
   "item_person_map",
   "likelihood",
   "pathway_map",
