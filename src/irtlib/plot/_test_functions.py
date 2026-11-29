@@ -7,24 +7,27 @@ import numpy.typing as npt
 from matplotlib.axes import Axes
 from matplotlib.lines import Line2D
 from matplotlib.markers import TICKUP
+from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 
 from .. import irt
 from ..bank import ItemBank
 from ..typing import FloatArray
-from ._common import ability_grid, as_bank, prepare_axes, reference_line
+from ._common import POINTS, ability_grid, as_bank, prepare_axes, reference_style
 
-_THETA = numpy.linspace(-4, 4, 161)
+_THETA = numpy.linspace(-4, 4, POINTS)
 """The abilities a test's curves are drawn at when the caller gives none."""
 _THETA.setflags(write=False)
 _INTERVAL_BOUNDS = 2
 """The bounds an interval of abilities has: a lower and an upper one."""
+_EPSILON = numpy.finfo(float).eps
+"""Double precision, relative to a value: information below this share of a set's largest is rounding."""
 
 
 def bank_information(  # noqa: PLR0913 - the items, their abilities and two marks, and every plot's ax, title, label
   items: ItemBank | FloatArray,
   *,
   theta: npt.ArrayLike | None = None,
-  locations: bool = False,
+  peaks: bool = False,
   interval: tuple[float, float] | None = None,
   ax: Axes | None = None,
   title: str | None = None,
@@ -33,9 +36,9 @@ def bank_information(  # noqa: PLR0913 - the items, their abilities and two mark
   r"""Plot the test information of a set of items against ability: the sum of the items' information.
 
   To compare item sets, such as the forms of a test, draw each on one axes with its ``label``. The two options mark
-  where the items measure: ``locations`` ticks each item's location along the bottom of the axes, and ``interval``
-  shades the information over an interval of abilities and labels the shading, for a legend, with that information and
-  its share of the test's information over the whole ability scale.
+  where the items measure: ``peaks`` ticks the ability at which each item gives the most information along the bottom
+  of the axes, and ``interval`` shades the information over an interval of abilities and labels the shading, for a
+  legend, with that information and its share of the test's information over the whole ability scale.
 
   .. plot::
       :filename-prefix: bank_information-forms
@@ -54,14 +57,14 @@ def bank_information(  # noqa: PLR0913 - the items, their abilities and two mark
 
   .. plot::
       :filename-prefix: bank_information-interval
-      :caption: The information of the same test, each item's location ticked, and its share between -1 and 1.
+      :caption: The information of the same test, each item's peak ticked, and its share between -1 and 1.
 
       import matplotlib.pyplot as plt
       from irtlib import ItemBank
       from irtlib.plot import bank_information
 
       items = ItemBank.generate(20, "3PL", rng=11)
-      ax = bank_information(items, locations=True, interval=(-1, 1))
+      ax = bank_information(items, peaks=True, interval=(-1, 1))
       ax.legend(loc="upper left")
       plt.show()
 
@@ -72,10 +75,10 @@ def bank_information(  # noqa: PLR0913 - the items, their abilities and two mark
   theta : array-like or None, optional
       The abilities to draw the curve at, at least two, finite and increasing. Default is None, which draws it from -4
       to 4.
-  locations : bool, optional
-      Whether to tick each item's location, the ability at which it gives the most information (its difficulty for a
-      one- or two-parameter item), in the curve's colour, for the items located within ``theta``. The ticks are
-      labelled "Item locations", after ``label`` when one is given. Default is False.
+  peaks : bool, optional
+      Whether to tick the ability at which each item gives the most information, its difficulty for a one- or
+      two-parameter item, in the curve's colour, for the items whose peak lies within ``theta``. The ticks are labelled
+      "Item peaks", after ``label`` when one is given. Default is False.
   interval : tuple of float or None, optional
       The lower and upper bound of the abilities to shade the information over, possibly infinite. The shading keeps
       within ``theta``, and its label gives the information over the whole interval even where none of it is drawn.
@@ -106,7 +109,7 @@ def bank_information(  # noqa: PLR0913 - the items, their abilities and two mark
   bounds = None if interval is None else _bounds(interval)
   ax = prepare_axes(ax, title)
   line = _draw(ax, grid, irt.total_information(grid, bank.items), ylabel=r"Information $I(\theta)$", label=label)
-  if locations:
+  if peaks:
     # Within the curve's abilities only: a tick beyond them would stretch the axes past the abilities drawn.
     shown = bank.max_info_thetas[(bank.max_info_thetas >= grid[0]) & (bank.max_info_thetas <= grid[-1])]
     # x in data units and y in axes units, so the ticks stand on the bottom of the axes whatever their y limits, and a
@@ -118,7 +121,7 @@ def bank_information(  # noqa: PLR0913 - the items, their abilities and two mark
       marker=TICKUP,
       color=line.get_color(),
       transform=ax.get_xaxis_transform(),
-      label="Item locations" if label is None else f"{label}: item locations",
+      label="Item peaks" if label is None else f"{label}: item peaks",
     )
   if bounds is not None:
     _shade(ax, grid, bank.items, bounds, line)
@@ -133,7 +136,7 @@ def standard_error(
   title: str | None = None,
   label: str | None = None,
 ) -> Axes:
-  r"""Plot the standard error of measurement of a set of items against ability: one over the root of the information.
+  r"""Plot the standard error of a set of items against ability: one over the square root of their information.
 
   The standard error is in units of ability. Where the items give no information it is infinite, and the curve leaves
   those abilities out. The information and the standard error of one test go on two axes that share the ability axis,
@@ -152,6 +155,7 @@ def standard_error(
       for rows, label in [(items.items, "All 20 items"), (items.items[:10], "Items 1 to 10")]:
           bank_information(rows, ax=top, label=label)
           standard_error(rows, ax=bottom, label=label)
+      top.label_outer()
       top.legend()
       plt.show()
 
@@ -205,7 +209,7 @@ def expected_score(
   r"""Plot the expected number of correct responses to a set of items against ability: the test characteristic curve.
 
   The expected number correct is the sum of the items' characteristic curves. With ``proportion``, the curve is the
-  expected proportion correct, the relative score of :cite:t:`Wright1979` (p. 132), on an axis from 0 to 1.
+  expected proportion correct, the relative score of :cite:t:`Wright1979{p. 132}`, on an axis from 0 to 1.
 
   .. plot::
       :filename-prefix: expected_score
@@ -333,9 +337,10 @@ def relative_efficiency(
 ) -> Axes:
   r"""Plot the relative efficiency of a set of items over a reference set against ability: their information's ratio.
 
-  The relative efficiency (:cite:t:`Wright1982`, p. 177) is the information of ``items`` over that of ``reference``
-  at each ability. Above the dashed line at 1, ``items`` measure more precisely. Where ``reference`` gives no
-  information, the curve leaves those abilities out.
+  The relative efficiency (:cite:t:`Wright1982{p. 177}`) is the information of ``items`` over that of ``reference``
+  at each ability. irtlib draws it on a logarithmic axis, on which efficiencies of 1/2 and 2 lie equally far from the
+  dashed line at 1; above the line, ``items`` measure more precisely. Where either set's information is below double
+  precision of its largest over ``theta``, the curve leaves those abilities out.
 
   .. plot::
       :filename-prefix: relative_efficiency
@@ -383,11 +388,22 @@ def relative_efficiency(
   ax = prepare_axes(ax, title)
   information = irt.total_information(grid, bank.items)
   reference_information = irt.total_information(grid, reference_bank.items)
+  # Information below double precision of a set's largest is rounding, not measurement: the ratio of such values can
+  # reach 1e300, past which the axis's margins overflow, or 0, which a logarithmic axis cannot show.
+  measured = (information > _EPSILON * information.max()) & (
+    reference_information > _EPSILON * reference_information.max()
+  )
   ratio = numpy.full_like(information, numpy.nan)
-  # NaN, which a line leaves out, rather than the division by zero's warning and an infinite value.
-  numpy.divide(information, reference_information, out=ratio, where=reference_information > 0)
+  # NaN, which a line leaves out, where either set gives no information.
+  numpy.divide(information, reference_information, out=ratio, where=measured)
   _draw(ax, grid, ratio, ylabel="Relative efficiency", label=label)
-  reference_line(ax, 1.0)
+  colour, width = reference_style(ax)
+  ax.axhline(1.0, color=colour, linewidth=width, linestyle="--")
+  ax.set_yscale("log")
+  # Ratios read as plain numbers, 0.5 or 2, at 1, 2 and 5 times each power of ten, rather than as powers of ten.
+  ax.yaxis.set_major_locator(LogLocator(subs=(1.0, 2.0, 5.0)))
+  ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
+  ax.yaxis.set_minor_formatter(NullFormatter())
   return ax
 
 
@@ -406,6 +422,11 @@ def _bounds(interval: tuple[float, float]) -> tuple[float, float]:
   if values.shape != (_INTERVAL_BOUNDS,):
     msg = f"interval has shape {values.shape}; it must be a pair of bounds, (lower, upper)"
     raise ValueError(msg)
+  # A pair that mixes a bool with a number becomes an array of numbers, so its entries are checked as given.
+  for position, entry in enumerate(numpy.asarray(interval, dtype=object)):
+    if isinstance(entry, (bool, numpy.bool_)):
+      msg = f"interval[{position}] is {entry!r}; its bounds must be real numbers, not bools"
+      raise TypeError(msg)
   lower, upper = (float(bound) for bound in values)
   # Negated, so that a NaN bound fails it too.
   if not lower < upper:

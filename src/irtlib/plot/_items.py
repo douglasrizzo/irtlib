@@ -10,12 +10,7 @@ from matplotlib.axes import Axes
 from .. import irt
 from ..bank import ItemBank
 from ..typing import FloatArray
-from ._common import ability_grid, as_bank, item_position, prepare_axes
-
-_HALF_WIDTH = 4.0
-"""How far the curves of one item span on each side of its difficulty, in units of ability."""
-_POINTS = 161
-"""The abilities each curve is evaluated at."""
+from ._common import HALF_WIDTH, POINTS, Corner, ability_grid, as_bank, item_position, prepare_axes, text_box
 
 
 class Curve(StrEnum):
@@ -152,7 +147,7 @@ def item_curve(  # noqa: PLR0913 - items and item, the curve, its abilities and 
   if theta is None:
     # The information of a flat item with a guessing parameter peaks far from its difficulty, so its curve spans both.
     centres = (items.difficulty[item],) if kind is Curve.ICC else (items.difficulty[item], peak)
-    grid = numpy.linspace(min(centres) - _HALF_WIDTH, max(centres) + _HALF_WIDTH, _POINTS)
+    grid = numpy.linspace(min(centres) - HALF_WIDTH, max(centres) + HALF_WIDTH, POINTS)
   else:
     grid = ability_grid(theta)
   label = items.names[item] if label is None else label
@@ -184,17 +179,13 @@ def _annotate(ax: Axes, name: str, parameters: FloatArray, *, left: bool) -> Non
 
   The corner is the left one with ``left`` and the right one otherwise, the one over the curve's lower end: a curve
   keeps clear of it while it falls toward that end, as a characteristic curve does toward the left and an information
-  curve toward the side away from its peak. The box takes the axes' face and edge colours, so it follows the caller's
-  style.
+  curve toward the side away from its peak.
   """
   a, b, c, d = parameters
   # The parameters are mathtext, so a dollar sign in the name would pair up with theirs.
   shown = name.replace("$", r"\$")
-  ax.annotate(
+  text_box(
+    ax,
     f"{shown}\n$a = {a:.3g}$\n$b = {b:.3g}$\n$c = {c:.3g}$\n$d = {d:.3g}$",
-    bbox={"facecolor": ax.get_facecolor(), "edgecolor": ax.spines["left"].get_edgecolor()},
-    xy=(0.02, 0.97) if left else (0.98, 0.97),
-    xycoords="axes fraction",
-    ha="left" if left else "right",
-    va="top",
+    Corner.UPPER_LEFT if left else Corner.UPPER_RIGHT,
   )

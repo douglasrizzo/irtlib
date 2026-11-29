@@ -57,8 +57,8 @@ def test_bank_information_sums_the_information_of_its_items_from_minus_4_to_4(
   np.testing.assert_allclose(y, _information(x, rows))
 
 
-def test_bank_information_ticks_each_items_location_in_the_curves_colour() -> None:
-  """With locations, each item within the curve's abilities gets a tick on the bottom of the axes where it informs most.
+def test_bank_information_ticks_each_items_peak_in_the_curves_colour() -> None:
+  """With peaks, each item peaking within the curve's abilities gets a tick on the bottom of the axes at its peak.
 
   A three-parameter item with a = 0.3, b = -1 and c = 0.5 is most informative at b + log((1 + sqrt(1 + 8c)) / 2) / a,
   about 0.604, not at its difficulty; a two-parameter item at its difficulty, 0.5, and one at b = 6 beyond the curve's
@@ -67,7 +67,7 @@ def test_bank_information_ticks_each_items_location_in_the_curves_colour() -> No
   """
   items = np.array([[0.3, -1.0, 0.5, 1.0], [1.0, 0.5, 0.0, 1.0], [1.0, 6.0, 0.0, 1.0]])
   plain = bank_information(items)
-  ax = bank_information(items, locations=True)
+  ax = bank_information(items, peaks=True)
   curve, ticks = ax.get_lines()
 
   np.testing.assert_allclose(np.asarray(ticks.get_xdata()), [-1 + math.log((1 + math.sqrt(5)) / 2) / 0.3, 0.5])
@@ -81,38 +81,41 @@ def test_bank_information_ticks_each_items_location_in_the_curves_colour() -> No
 
 
 @pytest.mark.parametrize(
-  ("label", "ticks"), [(None, "Item locations"), ("Form A", "Form A: item locations")], ids=["unlabelled", "labelled"]
+  ("label", "ticks"), [(None, "Item peaks"), ("Form A", "Form A: item peaks")], ids=["unlabelled", "labelled"]
 )
 def test_bank_information_names_the_ticks_after_the_curves_label(label: str | None, ticks: str) -> None:
   """The ticks of a labelled curve carry its label, so that the ticks of two forms on one axes tell apart in a legend.
 
   Fails if every set of ticks is labelled alike, which gives a legend of two forms two identical entries.
   """
-  ax = bank_information(ITEMS, locations=True, label=label)
+  ax = bank_information(ITEMS, peaks=True, label=label)
 
   assert ax.get_lines()[1].get_label() == ticks
 
 
 @pytest.mark.parametrize(
-  ("interval", "label", "shaded"),
+  ("slope", "interval", "label", "shaded"),
   [
-    ((-1, 1), "Information in [-1, 1]: 0.462 of 1 (46.2%)", (-1.0, 1.0)),
-    ((0, math.inf), "Information in [0, inf]: 0.5 of 1 (50.0%)", (0.0, 4.0)),
-    ((-math.inf, -5), "Information in [-inf, -5]: 0.00669 of 1 (0.7%)", None),
+    (1.0, (-0.97, 1.03), "Information in [-0.97, 1.03]: 0.462 of 1 (46.2%)", (-0.97, 1.03)),
+    (1.0, (0, math.inf), "Information in [0, inf]: 0.5 of 1 (50.0%)", (0.0, 4.0)),
+    (1.0, (-math.inf, -5), "Information in [-inf, -5]: 0.00669 of 1 (0.7%)", None),
+    (0.3, (-10, 10), "Information in [-10, 10]: 0.272 of 0.3 (90.5%)", (-4.0, 4.0)),
   ],
-  ids=["inside", "to-infinity", "beyond-the-curve"],
+  ids=["off-the-grid", "to-infinity", "beyond-the-curve", "flat-item-within-10"],
 )
 def test_bank_information_shades_an_interval_with_its_share_of_the_information(
-  interval: tuple[float, float], label: str, shaded: tuple[float, float] | None
+  slope: float, interval: tuple[float, float], label: str, shaded: tuple[float, float] | None
 ) -> None:
   """The shading spans the interval within the curve, under the curve, labelled with its information and share.
 
-  For one item with a = 1 and b = 0, the information over (l, u) is P(u) - P(l) and over the whole scale 1: 0.462
-  between -1 and 1, 0.5 above 0, and P(-5) = 0.00669 below -5, which the curve, from -4, does not reach. Fails if the
-  share is of the information within -4 to 4, or of mirt's documented -10 to 10, rather than of the whole scale, if the
-  shading starts or ends at the abilities of the curve nearest to the bounds, or goes beyond the curve's ends.
+  For one item with slope a and b = 0, the information over (l, u) is a (P(u) - P(l)), with P(x) = 1 / (1 + exp(-a x)),
+  and over the whole scale a: for a = 1, 0.462 between -0.97 and 1.03, 0.5 above 0, and P(-5) = 0.00669 below -5,
+  which the curve, from -4, does not reach; for a = 0.3, 0.3 (P(10) - P(-10)) = 0.272 between -10 and 10, 90.5% of
+  it. Fails if the share is of the information within -4 to 4, or of mirt's documented -10 to 10, which gives the flat
+  item 100%, rather than of the whole scale; if the shading starts or ends at the abilities of the curve nearest to the
+  bounds, which lie between them; or if it goes beyond the curve's ends.
   """
-  ax = bank_information(np.array([[1.0, 0.0, 0.0, 1.0]]), interval=interval)
+  ax = bank_information(np.array([[slope, 0.0, 0.0, 1.0]]), interval=interval)
   (area,) = ax.collections
 
   assert area.get_label() == label
@@ -124,7 +127,7 @@ def test_bank_information_shades_an_interval_with_its_share_of_the_information(
     x, y = np.asarray(path.vertices).T
     np.testing.assert_allclose([x.min(), x.max()], shaded)
     top = y > 0
-    np.testing.assert_allclose(y[top], _information(x[top], np.array([[1.0, 0.0, 0.0, 1.0]])))
+    np.testing.assert_allclose(y[top], _information(x[top], np.array([[slope, 0.0, 0.0, 1.0]])))
 
 
 @pytest.mark.parametrize(
@@ -136,9 +139,10 @@ def test_bank_information_shades_an_interval_with_its_share_of_the_information(
     ((0.0, 1.0, 2.0), ValueError, r"interval has shape \(3,\); it must be a pair of bounds, \(lower, upper\)"),
     (1.0, ValueError, r"interval has shape \(\); it must be a pair of bounds"),
     ((False, True), TypeError, "interval holds bool values; its bounds must be real numbers"),
+    ((False, 1.0), TypeError, r"interval\[0\] is False; its bounds must be real numbers, not bools"),
     (("-1", "1"), TypeError, "interval holds <U2 values; its bounds must be real numbers"),
   ],
-  ids=["empty", "reversed", "nan", "three-bounds", "one-number", "bools", "strings"],
+  ids=["empty", "reversed", "nan", "three-bounds", "one-number", "bools", "bool-and-number", "strings"],
 )
 def test_bank_information_rejects_an_interval_that_is_not_one_before_drawing(
   interval: object, error: type[Exception], message: str
@@ -146,7 +150,7 @@ def test_bank_information_rejects_an_interval_that_is_not_one_before_drawing(
   """An interval that is not two real bounds, the lower one below the upper one, raises before any figure exists.
 
   Fails if an empty or reversed interval shades nothing, or a negative share, without a word; if a NaN bound passes;
-  if flags are read as bounds 0 and 1; or if a figure is left open behind the error.
+  if flags are read as bounds 0 and 1, alone or beside a number; or if a figure is left open behind the error.
   """
   with pytest.raises(error, match=message):
     bank_information(ITEMS, interval=interval)  # ty: ignore[invalid-argument-type]
@@ -231,7 +235,8 @@ def test_relative_efficiency_is_the_ratio_of_the_two_sets_information_with_a_lin
   """An item of a = 2 over one of a = 1, both at b = 0, gives 1 / 0.25 = 4 at 0; a dashed line marks 1 across the axes.
 
   Fails if the ratio is inverted, so that the reference set reads as the more efficient one, if it is a difference, or
-  if the line at 1 is missing, drawn at another height, or takes a colour of the style's cycle.
+  if the line at 1 is missing, drawn at another height, or takes a colour or width of the style's cycle and lines rather
+  than of the axes' frame.
   """
   items, reference = np.array([[2.0, 0.0, 0.0, 1.0]]), np.array([[1.0, 0.0, 0.0, 1.0]])
   ax = relative_efficiency(items, reference, theta=np.array([-2.0, 0.0, 1.0]))
@@ -244,13 +249,50 @@ def test_relative_efficiency_is_the_ratio_of_the_two_sets_information_with_a_lin
   np.testing.assert_array_equal(np.asarray(line.get_xdata()), [0.0, 1.0])
   assert line.get_linestyle() == "--"
   assert line.get_color() == ax.spines["left"].get_edgecolor()
+  assert line.get_linewidth() == ax.spines["left"].get_linewidth()
+
+
+def test_relative_efficiency_reads_on_a_logarithmic_axis_with_plain_numbers() -> None:
+  """The efficiencies, from about 0.67 to 4 here, go on a logarithmic axis ticked at 1 and 2 in plain numbers.
+
+  Fails if the axis is linear, on which an efficiency of 1/2 lies half as far from 1 as one of 2, or if its ticks read
+  as powers of ten, 10^0, or label the minor ticks.
+  """
+  ax = relative_efficiency(np.array([[2.0, 0.0, 0.0, 1.0]]), np.array([[1.0, 0.0, 0.0, 1.0]]), theta=[-2.0, 0.0, 1.0])
+  ax.figure.canvas.draw()
+  low, high = ax.get_ylim()
+  major = {tick.get_text() for tick, at in zip(ax.get_yticklabels(), ax.get_yticks(), strict=True) if low <= at <= high}
+
+  assert ax.get_yscale() == "log"
+  assert {"1", "2"} <= major
+  assert not major - {"0.5", "1", "2", "5"}
+  assert {tick.get_text() for tick in ax.get_yticklabels(minor=True)} <= {""}
+
+
+def test_relative_efficiency_leaves_out_rounding_and_keeps_finite_axis_limits_around_the_line_at_1() -> None:
+  """A reference of discrimination 200 at b = 4 has information 10000 at b and below 1e-300 far below it, where the
+  ratio would reach 1e297; below 2.2e-16 of 10000 the ratio is left out, and the axis spans finite limits around 1.
+
+  Fails if ratios of rounding-level information are drawn, whose axis margins overflow, a warning the test settings
+  turn into an error, or flatten every other value; or if the limits become infinite, so that matplotlib draws nothing.
+  """
+  ax = relative_efficiency(np.array([[1.0, 4.0, 0.0, 1.0]]), STEEP)
+  ax.figure.canvas.draw()
+  low, high = ax.get_ylim()
+  _, y = _curve(ax)
+
+  # The information of a = 1 at b = 4 is at most 0.25, over at least 2.2e-16 * 10000 of the reference's.
+  assert np.nanmax(y) <= 0.25 / (np.finfo(float).eps * 10000)
+  assert np.isfinite([low, high]).all()
+  assert low < 1.0 < high
+  np.testing.assert_array_equal(np.asarray(ax.get_lines()[1].get_ydata()), [1.0, 1.0])
 
 
 def test_relative_efficiency_leaves_out_the_abilities_where_the_reference_gives_no_information() -> None:
   """A reference item of discrimination 200 at b = 4 gives no information at -4: the ratio is left out there.
 
   Fails if the division by zero is computed, whose warning the test settings turn into an error, or if an infinite
-  ratio is drawn; or if the ratio at b, 0.25 * 4 / 10000 for an item of a = 1 at b = 4 over the steep one, is lost.
+  ratio is drawn; or if the ratio at b, 0.25 / 10000 for an item of a = 1 at b = 4 over the steep one, is lost.
   """
   _, y = _curve(relative_efficiency(np.array([[1.0, 4.0, 0.0, 1.0]]), STEEP))
 
