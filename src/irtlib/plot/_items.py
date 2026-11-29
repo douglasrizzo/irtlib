@@ -6,6 +6,7 @@ from typing import assert_never
 import numpy
 import numpy.typing as npt
 from matplotlib.axes import Axes
+from matplotlib.lines import Line2D
 from scipy.special import expit, logit
 
 from .. import irt
@@ -168,9 +169,7 @@ def item_curve(  # noqa: PLR0913 - items and item, the curve, its abilities and 
 
   match kind:
     case Curve.ICC:
-      values = irt.icc(grid, row)[:, 0]
-      ax.plot(grid, values, label=label)
-      ax.set_ylabel(r"$P(\theta)$")
+      _, values = _characteristic(ax, grid, row, label)
     case Curve.IIC:
       values = irt.information(grid, row)[:, 0]
       (line,) = ax.plot(grid, values, label=label)
@@ -218,11 +217,13 @@ def item_envelope(  # noqa: PLR0913 - the calibration and the item, the abilitie
 ) -> Axes:
   r"""Plot an item's characteristic curve from a calibration, with a pointwise confidence envelope around it.
 
-  The envelope at each ability spans the middle ``level`` of the curves of ``draws`` parameter sets drawn from the
-  normal distribution of the item's estimates, between their percentiles there (:cite:t:`Patz1999a{p. 165}`). The sets
-  are drawn on the slope, the intercept and the logits of the asymptotes, so that every drawn asymptote lies between 0
-  and 1. The curve, labelled with the item's name, spans four units of ability on each side of its difficulty, unless
-  ``theta`` gives the abilities; the envelope takes its colour and is labelled with ``level``.
+  irtlib draws ``draws`` parameter sets from a normal distribution centred on the item's estimates, with their
+  large-sample covariance, the inverse of the information (:cite:t:`Chalmers2018{p. 4}`). At each ability the envelope
+  runs between the drawn curves' percentiles that leave ``(1 - level) / 2`` of them on each side, as
+  :cite:t:`Patz1999a{p. 165}` draw it from posterior draws. The sets are drawn on the parameters the calibration
+  estimates (:doc:`/adr/0008-scale-priors-fixed-parameters`): the discrimination, minus the discrimination times the
+  difficulty, and the logits of the asymptotes. Every drawn asymptote lies strictly between 0 and 1, the band around
+  an estimated asymptote is asymmetric, and a poorly estimated discrimination draws some falling curves into the band.
 
   .. plot::
       :filename-prefix: item_envelope
@@ -250,12 +251,13 @@ def item_envelope(  # noqa: PLR0913 - the calibration and the item, the abilitie
   item : int
       The item's row in ``calibration.estimates``, its column in the response matrix.
   theta : array-like or None, optional
-      The abilities to draw at, at least two, finite and increasing. Default is None, which spans the item as described
-      above.
+      The abilities to draw at, at least two, finite and increasing. Default is None, which spans four units of ability
+      on each side of the item's difficulty.
   level : float, optional
       The share of the drawn curves the envelope spans at each ability, strictly between 0 and 1. Default is 0.95.
   draws : int, optional
-      The number of parameter sets drawn, at least one. Default is 1000.
+      The number of parameter sets drawn, at least one. Default is 1000, the number of curves
+      :cite:t:`Patz1999a{p. 165}` draw.
   rng : int, numpy.random.Generator or None, optional
       Where the parameter sets are drawn from. None, the default, draws fresh randomness, so every call draws another
       envelope. An int seeds a new generator, so the same seed draws the same envelope. A generator is drawn from as
@@ -270,7 +272,7 @@ def item_envelope(  # noqa: PLR0913 - the calibration and the item, the abilitie
   Returns
   -------
   matplotlib.axes.Axes
-      The axes the curve and its envelope are on.
+      The axes the curve and its envelope are on: the envelope in the curve's colour, labelled with ``level``.
 
   Raises
   ------
@@ -279,9 +281,10 @@ def item_envelope(  # noqa: PLR0913 - the calibration and the item, the abilitie
       before any figure is created.
   ValueError
       If ``item`` is not a row of the calibration, the calibration has no covariances, the item's estimates are not an
-      item's parameters, an estimated asymptote is 0 or 1, the covariance of its estimates is not positive definite,
-      ``theta`` is not a one-dimensional array of at least two finite and increasing abilities, ``level`` is not
-      strictly between 0 and 1, or ``draws`` is below one, before any figure is created.
+      item's parameters, none of them was estimated, an estimated asymptote is 0 or 1, the covariance of its estimates
+      is not finite or not positive definite, ``theta`` is not a one-dimensional array of at least two finite and
+      increasing abilities, ``level`` is not strictly between 0 and 1, or ``draws`` is below one, before any figure is
+      created.
   """
   row, covariance, position, name = _calibrated_item(calibration, item)
   grid = numpy.linspace(row[1] - HALF_WIDTH, row[1] + HALF_WIDTH, POINTS) if theta is None else ability_grid(theta)
@@ -294,37 +297,52 @@ def item_envelope(  # noqa: PLR0913 - the calibration and the item, the abilitie
     row, covariance, grid, level, count, rng=numpy.random.default_rng(rng), shown=f"{position} ({name})"
   )
 
-  ax = item_curve(
-    row[numpy.newaxis], 0, theta=grid, parameters=False, ax=ax, title=title, label=name if label is None else label
-  )
-  ax.fill_between(
-    grid, low, high, color=ax.get_lines()[-1].get_color(), alpha=0.2, linewidth=0, label=f"{100 * level:g}% envelope"
-  )
+  ax = prepare_axes(ax, title)
+  line, _ = _characteristic(ax, grid, row[numpy.newaxis], name if label is None else label)
+  ax.set_xlabel(r"$\theta$")
+  ax.fill_between(grid, low, high, color=line.get_color(), alpha=0.2, linewidth=0, label=f"{100 * level:g}% envelope")
   return ax
 
 
+def _characteristic(ax: Axes, grid: FloatArray, row: FloatArray, label: str) -> tuple[Line2D, FloatArray]:
+  """Draw one item's characteristic curve at ``grid`` and name the y axis; return the line and the curve's values."""
+  values = irt.icc(grid, row)[:, 0]
+  (line,) = ax.plot(grid, values, label=label)
+  ax.set_ylabel(r"$P(\theta)$")
+  return line, values
+
+
 def _calibrated_item(calibration: Calibration, item: object) -> tuple[FloatArray, FloatArray, int, str]:
-  """Return a calibrated item's estimates, their covariance, its row and its name, after checking that it has both."""
+  """Return a calibrated item's estimates, their covariance and its position and name, once checked for an envelope."""
   n_items = calibration.estimates.shape[0]
   position = item_position("item", item, n_items)
   # the name the item has in calibration.items, a bank of the items with valid estimates
   name = _generated_names(n_items)[position]
+  shown = f"{position} ({name})"
   if calibration.covariances is None:
     msg = "the calibration has no covariances, which the envelope is drawn from"
     raise ValueError(msg)
   row = calibration.estimates[position]
   try:
     # the checks of a bank: finite parameters, with a > 0 and 0 <= c < d <= 1
-    ItemBank(row[numpy.newaxis], names=[name])
+    ItemBank(row[numpy.newaxis])
   except ValueError as error:
-    msg = f"item is {position} ({name}), whose estimates {row.tolist()} are not an item's parameters"
+    msg = f"item is {shown}, whose estimates {row.tolist()} are not an item's parameters"
     raise ValueError(msg) from error
   covariance = calibration.covariances[position]
+  # A parameter the calibration did not estimate has NaN in its row and column.
+  estimated = ~numpy.isnan(numpy.diagonal(covariance))
+  if not estimated.any():
+    msg = f"item is {shown}, of which the calibration estimated no parameter, so its curve has no envelope"
+    raise ValueError(msg)
+  if not numpy.isfinite(covariance[numpy.ix_(estimated, estimated)]).all():
+    msg = f"item is {shown}; the covariance of its estimates holds a value that is not finite"
+    raise ValueError(msg)
   # An asymptote is drawn on its logit, which is infinite at 0 and 1.
   for column, symbol in ((2, "c"), (3, "d")):
-    if numpy.isfinite(covariance[column, column]) and not 0 < row[column] < 1:
-      msg = f"item is {position} ({name}), whose estimated {symbol} is {row[column]}; an estimated asymptote's envelope"
-      msg += " is drawn on its logit, which needs it strictly between 0 and 1"
+    if estimated[column] and not 0 < row[column] < 1:
+      msg = f"item is {shown}, whose estimated {symbol} is {row[column]}; an estimated asymptote's envelope is drawn"
+      msg += " on its logit, which needs it strictly between 0 and 1"
       raise ValueError(msg)
   return row, covariance, position, name
 
@@ -343,20 +361,20 @@ def _envelope(  # noqa: PLR0913 - the item, its covariance, the abilities, the l
   centre, block, estimated = _logit_scale(row, covariance)
   try:
     factor = numpy.linalg.cholesky(block)
-  except numpy.linalg.LinAlgError:
-    factor = None
-  if factor is None or not numpy.isfinite(factor).all():
+  except numpy.linalg.LinAlgError as error:
     msg = f"item is {shown}; the covariance of its estimates is not positive definite, so no envelope can be drawn"
-    raise ValueError(msg)
+    raise ValueError(msg) from error
   drawn = numpy.tile(centre, (count, 1))
   drawn[:, estimated] += rng.standard_normal((count, factor.shape[0])) @ factor.T
-  # Back from the slope, the intercept and the logits to a, b, c and d; a parameter not estimated keeps its value. A
-  # slope with a large standard error is drawn below 0 at times, as its normal distribution has it: a falling curve.
+  # Each drawn curve on its discrimination and intercept, c + (d - c) / (1 + exp(-(a theta + intercept))), which needs
+  # no division by a discrimination drawn near 0. A parameter not estimated keeps its value, a difficulty included. A
+  # discrimination with a large standard error is drawn below 0 at times, as its normal distribution has it: a falling
+  # curve.
   slope = drawn[:, 0]
-  difficulty = -drawn[:, 1] / slope if estimated[1] else numpy.full(count, row[1])
+  intercept = drawn[:, 1] if estimated[1] else -slope * row[1]
   guessing = expit(drawn[:, 2]) if estimated[2] else numpy.full(count, row[2])
   upper = expit(drawn[:, 3]) if estimated[3] else numpy.full(count, row[3])
-  curves = irt.icc(grid, numpy.column_stack([slope, difficulty, guessing, upper]))
+  curves = guessing + (upper - guessing) * expit(numpy.outer(grid, slope) + intercept)
   # The percentiles of the curves at each ability (Patz & Junker, 1999a, p. 165). mirt's itemplot(CE = TRUE) draws a
   # wider band: the extremes of the draws whose normal density lies between its alpha/2 and 1 - alpha/2 quantiles
   # (R/itemplot.internal.R:218-240).
@@ -365,12 +383,12 @@ def _envelope(  # noqa: PLR0913 - the item, its covariance, the abilities, the l
 
 
 def _logit_scale(row: FloatArray, covariance: FloatArray) -> tuple[FloatArray, FloatArray, BoolArray]:
-  """Return an item's estimates on the slope, intercept and logits of c and d, their covariance, and which are free."""
+  """Return an item's estimates on the calibration's scale, their covariance there, and which were estimated."""
   a, b, c, d = row
-  estimated = numpy.isfinite(numpy.diagonal(covariance))
-  # The inverse of the delta method that gives the covariance of a, b, c and d: the derivatives of the slope a, the
-  # intercept -a b and the logits of c and d with respect to a, b, c and d, on the estimated parameters only, since a
-  # fixed c of 0 has no logit.
+  estimated = ~numpy.isnan(numpy.diagonal(covariance))
+  # The inverse of the delta method that gives the covariance of a, b, c and d: the derivatives of the discrimination
+  # a, the intercept -a b and the logits of c and d with respect to a, b, c and d, on the estimated parameters only,
+  # since a fixed c of 0 has no logit.
   jacobian = numpy.zeros((4, 4))
   jacobian[0, 0] = 1.0
   jacobian[1, :2] = -b, -a
