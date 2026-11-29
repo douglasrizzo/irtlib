@@ -426,12 +426,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">irt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">ItemBank</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ability_grid</span><span class="p">,</span> <span class="n">as_bank</span><span class="p">,</span> <span class="n">item_position</span><span class="p">,</span> <span class="n">prepare_axes</span>
-
-<span class="n">_HALF_WIDTH</span> <span class="o">=</span> <span class="mf">4.0</span>
-<span class="sd">"""How far the curves of one item span on each side of its difficulty, in units of ability."""</span>
-<span class="n">_POINTS</span> <span class="o">=</span> <span class="mi">161</span>
-<span class="sd">"""The abilities each curve is evaluated at."""</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._common</span><span class="w"> </span><span class="kn">import</span> <span class="n">HALF_WIDTH</span><span class="p">,</span> <span class="n">POINTS</span><span class="p">,</span> <span class="n">Corner</span><span class="p">,</span> <span class="n">ability_grid</span><span class="p">,</span> <span class="n">as_bank</span><span class="p">,</span> <span class="n">item_position</span><span class="p">,</span> <span class="n">prepare_axes</span><span class="p">,</span> <span class="n">text_box</span>
 
 
 <div class="viewcode-block" id="Curve">
@@ -573,7 +568,7 @@
   <span class="k">if</span> <span class="n">theta</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
     <span class="c1"># The information of a flat item with a guessing parameter peaks far from its difficulty, so its curve spans both.</span>
     <span class="n">centres</span> <span class="o">=</span> <span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">difficulty</span><span class="p">[</span><span class="n">item</span><span class="p">],)</span> <span class="k">if</span> <span class="n">kind</span> <span class="ow">is</span> <span class="n">Curve</span><span class="o">.</span><span class="n">ICC</span> <span class="k">else</span> <span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">difficulty</span><span class="p">[</span><span class="n">item</span><span class="p">],</span> <span class="n">peak</span><span class="p">)</span>
-    <span class="n">grid</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">centres</span><span class="p">)</span> <span class="o">-</span> <span class="n">_HALF_WIDTH</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">centres</span><span class="p">)</span> <span class="o">+</span> <span class="n">_HALF_WIDTH</span><span class="p">,</span> <span class="n">_POINTS</span><span class="p">)</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">centres</span><span class="p">)</span> <span class="o">-</span> <span class="n">HALF_WIDTH</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">centres</span><span class="p">)</span> <span class="o">+</span> <span class="n">HALF_WIDTH</span><span class="p">,</span> <span class="n">POINTS</span><span class="p">)</span>
   <span class="k">else</span><span class="p">:</span>
     <span class="n">grid</span> <span class="o">=</span> <span class="n">ability_grid</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
   <span class="n">label</span> <span class="o">=</span> <span class="n">items</span><span class="o">.</span><span class="n">names</span><span class="p">[</span><span class="n">item</span><span class="p">]</span> <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">label</span>
@@ -606,19 +601,15 @@
 
 <span class="sd">  The corner is the left one with ``left`` and the right one otherwise, the one over the curve's lower end: a curve</span>
 <span class="sd">  keeps clear of it while it falls toward that end, as a characteristic curve does toward the left and an information</span>
-<span class="sd">  curve toward the side away from its peak. The box takes the axes' face and edge colours, so it follows the caller's</span>
-<span class="sd">  style.</span>
+<span class="sd">  curve toward the side away from its peak.</span>
 <span class="sd">  """</span>
   <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">parameters</span>
   <span class="c1"># The parameters are mathtext, so a dollar sign in the name would pair up with theirs.</span>
   <span class="n">shown</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"$"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"\$"</span><span class="p">)</span>
-  <span class="n">ax</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span>
+  <span class="n">text_box</span><span class="p">(</span>
+    <span class="n">ax</span><span class="p">,</span>
     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="se">\n</span><span class="s2">$a = </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$</span><span class="se">\n</span><span class="s2">$b = </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$</span><span class="se">\n</span><span class="s2">$c = </span><span class="si">{</span><span class="n">c</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$</span><span class="se">\n</span><span class="s2">$d = </span><span class="si">{</span><span class="n">d</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">$"</span><span class="p">,</span>
-    <span class="n">bbox</span><span class="o">=</span><span class="p">{</span><span class="s2">"facecolor"</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">get_facecolor</span><span class="p">(),</span> <span class="s2">"edgecolor"</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span><span class="o">.</span><span class="n">get_edgecolor</span><span class="p">()},</span>
-    <span class="n">xy</span><span class="o">=</span><span class="p">(</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.97</span><span class="p">)</span> <span class="k">if</span> <span class="n">left</span> <span class="k">else</span> <span class="p">(</span><span class="mf">0.98</span><span class="p">,</span> <span class="mf">0.97</span><span class="p">),</span>
-    <span class="n">xycoords</span><span class="o">=</span><span class="s2">"axes fraction"</span><span class="p">,</span>
-    <span class="n">ha</span><span class="o">=</span><span class="s2">"left"</span> <span class="k">if</span> <span class="n">left</span> <span class="k">else</span> <span class="s2">"right"</span><span class="p">,</span>
-    <span class="n">va</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span>
+    <span class="n">Corner</span><span class="o">.</span><span class="n">UPPER_LEFT</span> <span class="k">if</span> <span class="n">left</span> <span class="k">else</span> <span class="n">Corner</span><span class="o">.</span><span class="n">UPPER_RIGHT</span><span class="p">,</span>
   <span class="p">)</span>
 </pre></div>
 
