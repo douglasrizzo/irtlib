@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Markov Chain Monte Carlo &#8212; irtlib 0.1.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/irtlib.css?v=7e338c6b" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'methods/calibration/mcmc';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Conditional Maximum Likelihood" href="cml.html" />
+    <link rel="prev" title="Marginal Maximum Likelihood" href="mml.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/horizontal-light.svg" class="logo__image only-light" alt="irtlib 0.1.0 documentation - Home"/>
+    <img src="../../_static/horizontal-dark.svg" class="logo__image only-dark pst-js-only" alt="irtlib 0.1.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Models</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Calibration</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="mml.html">Marginal Maximum Likelihood</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Markov Chain Monte Carlo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cml.html">Conditional Maximum Likelihood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="jml.html">Joint Maximum Likelihood</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../ability/index.html">Ability Estimation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../fit/index.html">Item and Person Fit</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Model Comparison</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../classical.html">Classical Item Statistics</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">Methods</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Calibration</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Markov Chain Monte Carlo</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="markov-chain-monte-carlo">
+<h1>Markov Chain Monte Carlo<a class="headerlink" href="#markov-chain-monte-carlo" title="Link to this heading">#</a></h1>
+<dl class="myst field-list simple">
+<dt class="field-odd">API<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#irtlib.mcmc.MCMCCalibrator" title="irtlib.mcmc.MCMCCalibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">irtlib.mcmc.MCMCCalibrator</span></code></a>; <a class="reference internal" href="#irtlib.mcmc.MCMCCalibration" title="irtlib.mcmc.MCMCCalibration"><code class="xref py py-class docutils literal notranslate"><span class="pre">irtlib.mcmc.MCMCCalibration</span></code></a>;
+<a class="reference internal" href="#irtlib.mcmc.Proposals" title="irtlib.mcmc.Proposals"><code class="xref py py-class docutils literal notranslate"><span class="pre">irtlib.mcmc.Proposals</span></code></a>; <a class="reference internal" href="#irtlib.mcmc.potential_scale_reduction" title="irtlib.mcmc.potential_scale_reduction"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.mcmc.potential_scale_reduction()</span></code></a></p>
+</dd>
+<dt class="field-even">Sources<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="bibtex-citation" id="id1">Patz and Junker [<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">1999</a>]</span>; <span class="bibtex-citation" id="id2">Patz and Junker [<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">1999</a>]</span>; <span class="bibtex-citation" id="id3">Gelman and Rubin [<a class="reference internal" href="#id73" title="Andrew Gelman and Donald B. Rubin. Inference from iterative simulation using multiple sequences. Statistical Science, 7(4):457–472, 1992. Open copy: https://sites.stat.columbia.edu/gelman/research/published/itsim.pdf. doi:10.1214/ss/1177011136.">1992</a>]</span>; <span class="bibtex-citation" id="id4">Kim and Bolt [<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">2007</a>]</span></p>
+</dd>
+</dl>
+<section id="motivation">
+<h2>Motivation<a class="headerlink" href="#motivation" title="Link to this heading">#</a></h2>
+<p>Markov chain Monte Carlo (MCMC) draws the abilities and the item parameters from their joint
+posterior given the responses, treating “item and subject parameters at the same time”
+<span class="bibtex-citation" id="id5">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 146]</span>. Rather than an estimate and a standard error at a mode, it gives the
+whole posterior of each item, from which the posterior mean serves as the estimate and the
+posterior standard deviation as its standard error <span class="bibtex-citation" id="id6">[<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">Kim and Bolt, 2007</a>, pp. 40, 46]</span>. The draws of the
+items alone, with the abilities left aside, integrate the abilities out, and have the asymptotics of
+marginal maximum likelihood <span class="bibtex-citation" id="id7">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, pp. 151-152]</span>.</p>
+<p>Its estimates agree closely with BILOG’s marginal maximum likelihood estimates
+<span class="bibtex-citation" id="id8">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 163, Table 2]</span>, under the same priors in <span class="bibtex-citation" id="id9">Kim and Bolt [<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">2007</a>, p. 46]</span>, at a far
+higher cost, so its value is the posterior itself: for highly discriminating items of the
+normal-ogive model, the posterior standard deviations were 20% to 60% larger than the standard
+errors of the EM algorithm, a sign that the normal approximation at the mode “may be a poor
+approximation” <span class="bibtex-citation" id="id10">[<a class="reference internal" href="#id52" title="James H. Albert. Bayesian estimation of normal ogive item response curves using Gibbs sampling. Journal of Educational Statistics, 17(3):251–269, 1992. Not openly available; Sheng (2008) describes the method. doi:10.3102/10769986017003251.">Albert, 1992</a>, p. 262]</span>. irtlib calibrates the 1PL to the 3PL this way, and
+keeps the item draws but not the abilities’ (<a class="reference internal" href="../../adr/0012-mcmc-result.html"><span class="doc">ADR-0012</span></a>);
+<a class="reference internal" href="mml.html"><span class="doc">Marginal Maximum Likelihood</span></a> is the faster route to the estimates alone.</p>
+</section>
+<section id="definition">
+<h2>Definition<a class="headerlink" href="#definition" title="Link to this heading">#</a></h2>
+<p>The posterior of the abilities <span class="math notranslate nohighlight">\(\theta\)</span> and the item parameters <span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(\beta_i\)</span> those of item
+<span class="math notranslate nohighlight">\(i\)</span>, given the responses <span class="math notranslate nohighlight">\(u\)</span> is proportional to the likelihood times the priors, which are
+independent across examinees and items <span class="bibtex-citation" id="id11">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 156]</span>:</p>
+<div class="math notranslate nohighlight">
+\[p(\theta, \beta \mid u) \propto p(u \mid \theta, \beta) \prod_j \pi(\theta_j) \prod_i p(\beta_i),\]</div>
+<p>with <span class="math notranslate nohighlight">\(\pi\)</span> the prior density of ability, here the standard normal. Each iteration <span class="math notranslate nohighlight">\(t\)</span> of a chain
+draws every ability and then every item from its distribution given the rest, by a
+Metropolis-Hastings step where that distribution has no standard form: from the current value a step
+proposes a new one, which the chain accepts with probability <span class="math notranslate nohighlight">\(\min(1, R)\)</span> and otherwise keeps the
+current value <span class="bibtex-citation" id="id12">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, pp. 160-161]</span>. For examinee <span class="math notranslate nohighlight">\(j\)</span>, a normal step gives <span class="math notranslate nohighlight">\(\theta_j^*\)</span>
+and, with <span class="math notranslate nohighlight">\(L_j\)</span> the likelihood of the examinee’s responses,</p>
+<div class="math notranslate nohighlight">
+\[R_\theta = \frac{L_j(\theta_j^*) \, \pi(\theta_j^*)}{L_j(\theta_j^{t-1}) \, \pi(\theta_j^{t-1})}\]</div>
+<p><span class="bibtex-citation" id="id13">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 160]</span>. For item <span class="math notranslate nohighlight">\(i\)</span>, a proposal density <span class="math notranslate nohighlight">\(q(\beta, \beta^*)\)</span> of drawing <span class="math notranslate nohighlight">\(\beta^*\)</span>
+from <span class="math notranslate nohighlight">\(\beta\)</span> gives <span class="math notranslate nohighlight">\(\beta_i^*\)</span>, and, with <span class="math notranslate nohighlight">\(u_i\)</span> the responses to item <span class="math notranslate nohighlight">\(i\)</span>, <span class="math notranslate nohighlight">\(u_{ij}\)</span> over the
+examinees <span class="math notranslate nohighlight">\(j\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[R_\beta = \frac{p(u_i \mid \theta^t, \beta_i^*) \, p(\beta_i^*) \, q(\beta_i^*, \beta_i^{t-1})}
+{p(u_i \mid \theta^t, \beta_i^{t-1}) \, p(\beta_i^{t-1}) \, q(\beta_i^{t-1}, \beta_i^*)}\]</div>
+<p><span class="bibtex-citation" id="id14">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 156, Equation 8]</span>. The proposal densities cancel when the step is symmetric.
+The intercept takes a normal step, and the slope <span class="math notranslate nohighlight">\(a_i\)</span> a lognormal one, a normal step of <span class="math notranslate nohighlight">\(\log a_i\)</span>
+<span class="bibtex-citation" id="id15">[<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">Patz and Junker, 1999</a>, p. 349, Equation 12]</span>, whose densities leave the factor <span class="math notranslate nohighlight">\(a_i^* / a_i^{t-1}\)</span> in
+<span class="math notranslate nohighlight">\(R_\beta\)</span>.</p>
+<p>Several chains run from dispersed starting values <span class="bibtex-citation" id="id16">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 159]</span>. For each parameter,
+let <span class="math notranslate nohighlight">\(m\)</span> chains keep <span class="math notranslate nohighlight">\(n\)</span> draws each, chain <span class="math notranslate nohighlight">\(l\)</span> with mean <span class="math notranslate nohighlight">\(\bar x_l\)</span> and variance <span class="math notranslate nohighlight">\(s_l^2\)</span>, and
+<span class="math notranslate nohighlight">\(\bar x\)</span> the mean of all the draws. The variance between the chains’ means and the mean variance
+within them are</p>
+<div class="math notranslate nohighlight">
+\[\frac{B}{n} = \frac{1}{m - 1} \sum_{l=1}^m (\bar x_l - \bar x)^2, \qquad
+W = \frac{1}{m} \sum_{l=1}^m s_l^2\]</div>
+<p><span class="bibtex-citation" id="id17">[<a class="reference internal" href="#id73" title="Andrew Gelman and Donald B. Rubin. Inference from iterative simulation using multiple sequences. Statistical Science, 7(4):457–472, 1992. Open copy: https://sites.stat.columbia.edu/gelman/research/published/itsim.pdf. doi:10.1214/ss/1177011136.">Gelman and Rubin, 1992</a>, p. 460]</span>. The pooled estimate of the posterior variance is
+<span class="math notranslate nohighlight">\(\hat\sigma^2 = \frac{n - 1}{n} W + \frac{1}{n} B\)</span> (p. 461, Equation 3), and the draws are
+approximated by a Student’s <span class="math notranslate nohighlight">\(t\)</span> of scale <span class="math notranslate nohighlight">\(\sqrt{\hat V}\)</span>, <span class="math notranslate nohighlight">\(\hat V = \hat\sigma^2 + B/(mn)\)</span>, with
+<span class="math notranslate nohighlight">\(df = 2 \hat V^2 / \widehat{\operatorname{var}}(\hat V)\)</span> degrees of freedom, where</p>
+<div class="math notranslate nohighlight">
+\[\widehat{\operatorname{var}}(\hat V) = \left(\frac{n - 1}{n}\right)^2 \frac{1}{m}
+\widehat{\operatorname{var}}(s_l^2) + \left(\frac{m + 1}{mn}\right)^2 \frac{2}{m - 1} B^2
++ 2 \frac{(m + 1)(n - 1)}{mn^2} \cdot \frac{n}{m} \left[\widehat{\operatorname{cov}}(s_l^2,
+\bar x_l^2) - 2 \bar x \, \widehat{\operatorname{cov}}(s_l^2, \bar x_l)\right]\]</div>
+<p>(p. 461, Equation 4). The potential scale reduction, the factor by which the spread of the draws
+might shrink if the chains ran on, is</p>
+<div class="math notranslate nohighlight">
+\[\sqrt{\hat R} = \sqrt{\frac{\hat V}{W} \cdot \frac{df}{df - 2}},\]</div>
+<p>which declines to 1 as <span class="math notranslate nohighlight">\(n\)</span> grows (p. 461).</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading">#</a></h2>
+<p><strong>The parameters and the priors.</strong> The steps move each item’s slope <span class="math notranslate nohighlight">\(a_i\)</span>, intercept
+<span class="math notranslate nohighlight">\(\zeta_i = -a_i b_i\)</span> and the logit of its guessing parameter <span class="math notranslate nohighlight">\(c_i\)</span>, the parameters of
+<a class="reference internal" href="mml.html"><span class="doc">Marginal Maximum Likelihood</span></a>, under its priors (<a class="reference internal" href="../../adr/0008-scale-priors-fixed-parameters.html"><span class="doc">ADR-0008</span></a>): lognormal
+on the slope, normal on the intercept and on the logit of <span class="math notranslate nohighlight">\(c\)</span>. A prior is needed on every parameter
+drawn <span class="bibtex-citation" id="id18">[<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">Kim and Bolt, 2007</a>, p. 40]</span>, and the posterior must be proper <span class="bibtex-citation" id="id19">[<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">Patz and Junker, 1999</a>, p. 345]</span>, so
+the calibrator refuses a parameter drawn without one. The abilities are standard normal, as in
+<span class="bibtex-citation" id="id20">Patz and Junker [<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">1999</a>, p. 353]</span> and <a class="reference internal" href="mml.html"><span class="doc">Marginal Maximum Likelihood</span></a>.</p>
+<p><strong>The steps.</strong> Each iteration draws every ability, each by its own step, then every item, each
+item’s parameters proposed independently and accepted together <span class="bibtex-citation" id="id21">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 161]</span>;
+<span class="bibtex-citation" id="id22">[<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">Patz and Junker, 1999</a>, p. 349]</span>.
+<span class="bibtex-citation" id="id23">Patz and Junker [<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">1999</a>, p. 161]</span> print <span class="math notranslate nohighlight">\(R_\beta\)</span> with the two proposal densities the other way round
+from their Equation 8, which leaves the factor <span class="math notranslate nohighlight">\(a_i^{t-1} / a_i^*\)</span> instead; irtlib follows
+Equation 8, under which the factor cancels the <span class="math notranslate nohighlight">\(1/a\)</span> of the lognormal prior’s density. The 3PL’s
+guessing parameter takes a normal step on its logit, where the priors are; Patz and Junker draw <span class="math notranslate nohighlight">\(c\)</span>
+itself uniformly within <span class="math notranslate nohighlight">\(\delta\)</span> of its current value under a beta prior
+<span class="bibtex-citation" id="id24">[<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">Patz and Junker, 1999</a>, p. 349, Equations 11-12]</span>. A slope fixed for every item drops the slope’s step,
+as for their Rasch model <span class="bibtex-citation" id="id25">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 159]</span>. The 1PL’s slope, which every item shares
+(<a class="reference internal" href="../../adr/0008-scale-priors-fixed-parameters.html"><span class="doc">ADR-0008</span></a>), takes a lognormal step of its own
+between the abilities’ and the items’, its ratio over every item’s responses and its prior
+counted once; the sources give no step for it.</p>
+<p><strong>The proposals.</strong> The steps’ standard deviations default to Patz and Junker’s for 3,000
+examinees: 0.8 for the abilities, and 0.09 for the 2PL’s or 0.12 for the 3PL’s slopes, on the log
+scale, and intercepts <span class="bibtex-citation" id="id26">[<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">Patz and Junker, 1999</a>, p. 353]</span>. The 1PL takes the 2PL’s. For the logit of <span class="math notranslate nohighlight">\(c\)</span>,
+0.15 is the standard deviation of their uniform step of <span class="math notranslate nohighlight">\(c\)</span> within <span class="math notranslate nohighlight">\(\delta = 0.05\)</span>, <span class="math notranslate nohighlight">\(0.05/\sqrt 3\)</span>,
+at their prior mean <span class="math notranslate nohighlight">\(c = 1/4\)</span>, where the logit’s derivative is <span class="math notranslate nohighlight">\(1/(c(1 - c))\)</span>. Gelman, Roberts and
+Gilks (1996) recommend acceptance rates of about 50% for one parameter, decreasing toward 25% for a
+block of several, as <span class="bibtex-citation" id="id27">Patz and Junker [<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">1999</a>, p. 159]</span> describe them, and Patz and Junker tuned their steps
+to these rates in preliminary runs <span class="bibtex-citation" id="id28">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 163]</span>; <span class="bibtex-citation" id="id29">[<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">Patz and Junker, 1999</a>, p. 353]</span>. A
+calibration reports how often each step was accepted after the burn-in, so that its steps can be
+tuned. With the defaults, on 20 items and 1,000 examinees of the 2PL, 49% of the steps of the
+abilities and of the items were accepted; on 8 items and 300 examinees, 1,000 iterations left a
+largest potential scale reduction of 1.29, against 1.05 with steps of 0.2 for the slopes and
+intercepts (measured 2026-11-28).</p>
+<p><strong>Starting values.</strong> Each chain starts from its own random values, dispersed as the potential scale
+reduction needs <span class="bibtex-citation" id="id30">[<a class="reference internal" href="#id73" title="Andrew Gelman and Donald B. Rubin. Inference from iterative simulation using multiple sequences. Statistical Science, 7(4):457–472, 1992. Open copy: https://sites.stat.columbia.edu/gelman/research/published/itsim.pdf. doi:10.1214/ss/1177011136.">Gelman and Rubin, 1992</a>, p. 460]</span>, as <span class="bibtex-citation" id="id31">Culpepper [<a class="reference internal" href="#id69" title="Steven Andrew Culpepper. Revisiting the 4-parameter item response model: Bayesian estimation and application. Psychometrika, 81(4):1142–1163, 2016. Not openly available; Zhang, Lu, Du and Zhang (2020) describe the method. doi:10.1007/s11336-015-9477-6.">2016</a>, Section 3.1]</span> starts five:
+abilities and intercepts standard normal, and slopes uniform on <span class="math notranslate nohighlight">\((0, 3)\)</span>. Culpepper’s are the
+parameters of the normal-ogive model, and he draws the guessing and slipping parameters of the 4PL
+jointly, uniform where their sum is below 1; the 3PL has no slipping parameter, and irtlib draws its
+guessing parameter uniform on <span class="math notranslate nohighlight">\((0, 1)\)</span>.</p>
+<p><strong>Chains, iterations and burn-in.</strong> Five chains of 10,000 iterations by default, as
+<span class="bibtex-citation" id="id32">Kim and Bolt [<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">2007</a>, p. 45]</span> ran. The first half of each chain is discarded as burn-in, as
+<span class="bibtex-citation" id="id33">Gelman and Rubin [<a class="reference internal" href="#id73" title="Andrew Gelman and Donald B. Rubin. Inference from iterative simulation using multiple sequences. Statistical Science, 7(4):457–472, 1992. Open copy: https://sites.stat.columbia.edu/gelman/research/published/itsim.pdf. doi:10.1214/ss/1177011136.">1992</a>, p. 460]</span> discard the first <span class="math notranslate nohighlight">\(n\)</span> of <span class="math notranslate nohighlight">\(2n\)</span> iterations and
+<span class="bibtex-citation" id="id34">Culpepper [<a class="reference internal" href="#id69" title="Steven Andrew Culpepper. Revisiting the 4-parameter item response model: Bayesian estimation and application. Psychometrika, 81(4):1142–1163, 2016. Not openly available; Zhang, Lu, Du and Zhang (2020) describe the method. doi:10.1007/s11336-015-9477-6.">2016</a>, Section 3.1]</span> the first 50,000 of 100,000; it “has been common to dismiss the
+first 500 or so states” <span class="bibtex-citation" id="id35">[<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">Kim and Bolt, 2007</a>, p. 42]</span>. Each chain draws from its own stream, spawned from
+the generator the call is given (<a class="reference internal" href="../../adr/0005-random-numbers.html"><span class="doc">ADR-0005</span></a>).</p>
+<p><strong>Convergence.</strong> The potential scale reduction is computed for each item’s <span class="math notranslate nohighlight">\(a\)</span>, <span class="math notranslate nohighlight">\(b\)</span> and <span class="math notranslate nohighlight">\(c\)</span> over
+the draws kept. Gelman and Rubin monitor until it is “near 1” for every quantity of interest, with
+no number <span class="bibtex-citation" id="id36">[<a class="reference internal" href="#id73" title="Andrew Gelman and Donald B. Rubin. Inference from iterative simulation using multiple sequences. Statistical Science, 7(4):457–472, 1992. Open copy: https://sites.stat.columbia.edu/gelman/research/published/itsim.pdf. doi:10.1214/ss/1177011136.">Gelman and Rubin, 1992</a>, p. 461]</span>; a calibration converges when every one is below 1.1, the
+lower of the bounds, 1.1 and 1.2, that <span class="bibtex-citation" id="id37">Culpepper [<a class="reference internal" href="#id69" title="Steven Andrew Culpepper. Revisiting the 4-parameter item response model: Bayesian estimation and application. Psychometrika, 81(4):1142–1163, 2016. Not openly available; Zhang, Lu, Du and Zhang (2020) describe the method. doi:10.1007/s11336-015-9477-6.">2016</a>, Section 3.1]</span> attributes to Brooks
+and Gelman (1998), and warns otherwise. Brooks and Gelman are not on irtlib’s shelf yet
+(<a class="reference external" href="https://github.com/douglasrizzo/irtlib/blob/dev/backlog/discovery/sources-wanted.md">sources wanted</a>).
+The variances and covariances of Equation 4 are taken over the <span class="math notranslate nohighlight">\(m\)</span> chains with divisor <span class="math notranslate nohighlight">\(m - 1\)</span>,
+which the source does not state (sources wanted, as above). The potential scale reduction is
+infinite where <span class="math notranslate nohighlight">\(W = 0\)</span>, no chain moving, or where <span class="math notranslate nohighlight">\(df \le 2\)</span>, at which the <span class="math notranslate nohighlight">\(t\)</span> distribution has no
+finite variance; an estimate of <span class="math notranslate nohighlight">\(\operatorname{var}(\hat V)\)</span> that is not positive gives no
+correction.</p>
+<p><strong>The estimates.</strong> The estimates are the posterior means of <span class="math notranslate nohighlight">\(a\)</span>, <span class="math notranslate nohighlight">\(b\)</span> and <span class="math notranslate nohighlight">\(c\)</span> over the draws kept of
+every chain, and the standard errors their posterior standard deviations
+<span class="bibtex-citation" id="id38">[<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">Kim and Bolt, 2007</a>, p. 46]</span>, the square roots of the variances of each item’s posterior covariance over
+the same draws; the result keeps those draws, and not the abilities’
+(<a class="reference internal" href="../../adr/0012-mcmc-result.html"><span class="doc">ADR-0012</span></a>). The log-likelihood reported is the marginal one at the
+estimates, over the grid of <a class="reference internal" href="mml.html"><span class="doc">Marginal Maximum Likelihood</span></a>, so that <a class="reference internal" href="../fit/index.html"><span class="doc">Item and Person Fit</span></a> and
+<a class="reference internal" href="../comparison.html"><span class="doc">Model Comparison</span></a> take the calibration; the one recorded after each iteration is at the mean
+of the items the chains drew in it. A posterior mode can be estimated “from a kernel density estimate
+or normal approximation” of the draws <span class="bibtex-citation" id="id39">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 156]</span>, and the normal approximation’s mode is the
+mean. On 10 items and 1,000 simulated examinees with 5% of responses missing, the posterior means
+of the slopes exceeded <a class="reference internal" href="mml.html"><span class="doc">Marginal Maximum Likelihood</span></a>’s Bayes modal estimates under the same priors by up to 0.19
+posterior standard deviations, and those of the difficulties differed by up to 0.07, in a run of
+50,000 draws (measured 2026-11-28).</p>
+<p><strong>Missing responses.</strong> A missing response is left out of the likelihood. Patz and Junker draw the
+missing responses as one more step of each iteration, under missingness that does not depend on the
+parameters or the responses <span class="bibtex-citation" id="id40">[<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">Patz and Junker, 1999</a>, p. 351]</span>, and note that this is slow, so that
+“analytically averaging over the missing data” remains important (p. 352); leaving a response out
+of the likelihood averages over it exactly.</p>
+<p><strong>Run time.</strong> On 20 items and 1,000 simulated examinees, a calibration with the default settings
+took 46 seconds for the 2PL, 64 for the 3PL and 66 for the 1PL, whose shared slope adds a step to
+each iteration, against at most 0.2 seconds for <a class="reference internal" href="mml.html"><span class="doc">Marginal Maximum Likelihood</span></a> (measured 2026-11-28). Of these,
+recording the marginal log-likelihood after each iteration took 4.5, 7.0 and 7.0 seconds, 10% to
+11% of each run, measured against the same runs without it. Patz and Junker’s chains of 7,400 iterations took about 5.7 hours each in S-Plus <span class="bibtex-citation" id="id41">[<a class="reference internal" href="#id92" title="Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. Journal of Educational and Behavioral Statistics, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. doi:10.3102/10769986024002146.">Patz and Junker, 1999</a>, p. 170]</span>,
+and Kim and Bolt’s of 10,000 about 3 hours in WinBUGS <span class="bibtex-citation" id="id42">[<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">Kim and Bolt, 2007</a>, p. 46]</span>. The 3PL mixes
+slowly: its draws had significant autocorrelations up to lag 350, where the 2PL’s had none at lag
+100 <span class="bibtex-citation" id="id43">[<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">Patz and Junker, 1999</a>, p. 353]</span>.</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 16.0%" />
+<col style="width: 40.0%" />
+<col style="width: 26.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+<th class="head"><p>Default from</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">model</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;2PL&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;1PL&quot;</span></code> (one slope shared by every item), <code class="docutils literal notranslate"><span class="pre">&quot;2PL&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;3PL&quot;</span></code>.</p></td>
+<td><p><a class="reference internal" href="mml.html#irtlib.mml.MMLCalibrator" title="irtlib.mml.MMLCalibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">MMLCalibrator</span></code></a>’s default</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">priors</span></code></p></td>
+<td><p>none: required</p></td>
+<td><p>A <a class="reference internal" href="mml.html#irtlib.mml.Priors" title="irtlib.mml.Priors"><code class="xref py py-class docutils literal notranslate"><span class="pre">Priors</span></code></a> with a prior on each parameter the model draws: the slope, the
+intercept and, for the 3PL, the logit of <span class="math notranslate nohighlight">\(c\)</span>.</p></td>
+<td><p><span class="bibtex-citation" id="id44">Kim and Bolt [<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">2007</a>, p. 40]</span>; no default prior
+(<a class="reference internal" href="../../adr/0008-scale-priors-fixed-parameters.html"><span class="doc">ADR-0008</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fixed_slope</span></code></p></td>
+<td><p>None</p></td>
+<td><p>A slope every item keeps instead of drawing it.</p></td>
+<td><p>no fixed slope (<a class="reference internal" href="../../adr/0008-scale-priors-fixed-parameters.html"><span class="doc">ADR-0008</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chains</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5</span></code></p></td>
+<td><p>The number of chains, at least 2.</p></td>
+<td><p><span class="bibtex-citation" id="id45">Kim and Bolt [<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">2007</a>, p. 45]</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">iterations</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">10_000</span></code></p></td>
+<td><p>The iterations of each chain, burn-in included.</p></td>
+<td><p><span class="bibtex-citation" id="id46">Kim and Bolt [<a class="reference internal" href="#id78" title="Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. Educational Measurement: Issues and Practice, 26(4):38–51, 2007. Open copy: https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf. doi:10.1111/j.1745-3992.2007.00107.x.">2007</a>, p. 45]</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">burn_in</span></code></p></td>
+<td><p>half of <code class="docutils literal notranslate"><span class="pre">iterations</span></code></p></td>
+<td><p>The iterations of each chain before the first draw kept.</p></td>
+<td><p><span class="bibtex-citation" id="id47">Gelman and Rubin [<a class="reference internal" href="#id73" title="Andrew Gelman and Donald B. Rubin. Inference from iterative simulation using multiple sequences. Statistical Science, 7(4):457–472, 1992. Open copy: https://sites.stat.columbia.edu/gelman/research/published/itsim.pdf. doi:10.1214/ss/1177011136.">1992</a>, p. 460]</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">proposals</span></code></p></td>
+<td><p>0.8; 0.09, or 0.12 for the 3PL; 0.15</p></td>
+<td><p>A <a class="reference internal" href="#irtlib.mcmc.Proposals" title="irtlib.mcmc.Proposals"><code class="xref py py-class docutils literal notranslate"><span class="pre">Proposals</span></code></a>: the standard deviations of the steps of the abilities, of
+the log slopes and the intercepts, and of the logits of <span class="math notranslate nohighlight">\(c\)</span>.</p></td>
+<td><p><span class="bibtex-citation" id="id48">Patz and Junker [<a class="reference internal" href="#id93" title="Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. Journal of Educational and Behavioral Statistics, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. doi:10.3102/10769986024004342.">1999</a>, p. 353]</span>; for the 1PL and the logit of <span class="math notranslate nohighlight">\(c\)</span>, no source yet
+(<a class="reference external" href="https://github.com/douglasrizzo/irtlib/blob/dev/backlog/discovery/sources-wanted.md">sources wanted</a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_scale_reduction</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.1</span></code></p></td>
+<td><p>The convergence check: every potential scale reduction below it.</p></td>
+<td><p>Brooks and Gelman (1998), as <span class="bibtex-citation" id="id49">Culpepper [<a class="reference internal" href="#id69" title="Steven Andrew Culpepper. Revisiting the 4-parameter item response model: Bayesian estimation and application. Psychometrika, 81(4):1142–1163, 2016. Not openly available; Zhang, Lu, Du and Zhang (2020) describe the method. doi:10.1007/s11336-015-9477-6.">2016</a>, Section 3.1]</span> reports them; not yet on the
+shelf
+(<a class="reference external" href="https://github.com/douglasrizzo/irtlib/blob/dev/backlog/discovery/sources-wanted.md">sources wanted</a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rng</span></code> of <code class="docutils literal notranslate"><span class="pre">calibrate</span></code></p></td>
+<td><p>None</p></td>
+<td><p>The generator each chain’s stream is spawned from; an integer fixes it.</p></td>
+<td><p><a class="reference internal" href="../../adr/0005-random-numbers.html"><span class="doc">ADR-0005</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="guarantees">
+<h2>Guarantees<a class="headerlink" href="#guarantees" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>The same <code class="docutils literal notranslate"><span class="pre">rng</span></code>, responses and settings give the same draws.</p></li>
+<li><p>Every estimate comes with its potential scale reduction; a calibration whose chains do not all
+fall below <code class="docutils literal notranslate"><span class="pre">max_scale_reduction</span></code> says so in its result and warns with a
+<a class="reference internal" href="../../api/calibration.html#irtlib.calibration.ConvergenceWarning" title="irtlib.calibration.ConvergenceWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceWarning</span></code></a>.</p></li>
+<li><p>The result keeps every chain’s draws of every item after the burn-in, of which the estimates and
+covariances are the means and covariances; the burn-in is not kept.</p></li>
+<li><p>Responses may be missing, and an examinee who answered no item changes no item’s posterior.</p></li>
+<li><p>A model drawn without a prior on one of its parameters is refused.</p></li>
+</ol>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<div class="docutils container" id="id50">
+<div role="list" class="citation-list">
+<div class="citation" id="id52" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id10">Alb92</a><span class="fn-bracket">]</span></span>
+<p>James H. Albert. Bayesian estimation of normal ogive item response curves using Gibbs sampling. <em>Journal of Educational Statistics</em>, 17(3):251–269, 1992. Not openly available; Sheng (2008) describes the method. <a class="reference external" href="https://doi.org/10.3102/10769986017003251">doi:10.3102/10769986017003251</a>.</p>
+</div>
+<div class="citation" id="id69" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>Cul16<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id31">1</a>,<a role="doc-backlink" href="#id34">2</a>,<a role="doc-backlink" href="#id37">3</a>,<a role="doc-backlink" href="#id49">4</a>)</span>
+<p>Steven Andrew Culpepper. Revisiting the 4-parameter item response model: Bayesian estimation and application. <em>Psychometrika</em>, 81(4):1142–1163, 2016. Not openly available; Zhang, Lu, Du and Zhang (2020) describe the method. <a class="reference external" href="https://doi.org/10.1007/s11336-015-9477-6">doi:10.1007/s11336-015-9477-6</a>.</p>
+</div>
+<div class="citation" id="id73" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>GR92<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id17">2</a>,<a role="doc-backlink" href="#id30">3</a>,<a role="doc-backlink" href="#id33">4</a>,<a role="doc-backlink" href="#id36">5</a>,<a role="doc-backlink" href="#id47">6</a>)</span>
+<p>Andrew Gelman and Donald B. Rubin. Inference from iterative simulation using multiple sequences. <em>Statistical Science</em>, 7(4):457–472, 1992. Open copy: <a class="reference external" href="https://sites.stat.columbia.edu/gelman/research/published/itsim.pdf">https://sites.stat.columbia.edu/gelman/research/published/itsim.pdf</a>. <a class="reference external" href="https://doi.org/10.1214/ss/1177011136">doi:10.1214/ss/1177011136</a>.</p>
+</div>
+<div class="citation" id="id78" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>KB07<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id4">1</a>,<a role="doc-backlink" href="#id6">2</a>,<a role="doc-backlink" href="#id9">3</a>,<a role="doc-backlink" href="#id18">4</a>,<a role="doc-backlink" href="#id32">5</a>,<a role="doc-backlink" href="#id35">6</a>,<a role="doc-backlink" href="#id38">7</a>,<a role="doc-backlink" href="#id42">8</a>,<a role="doc-backlink" href="#id44">9</a>,<a role="doc-backlink" href="#id45">10</a>,<a role="doc-backlink" href="#id46">11</a>)</span>
+<p>Jee-Seon Kim and Daniel M. Bolt. Estimating item response theory models using Markov chain Monte Carlo methods. <em>Educational Measurement: Issues and Practice</em>, 26(4):38–51, 2007. Open copy: <a class="reference external" href="https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf">https://www.ncme.org/wp-content/uploads/2025/10/Module-27-Markov-chain-Monte-Carlo-Estimation-Kim-1.pdf</a>. <a class="reference external" href="https://doi.org/10.1111/j.1745-3992.2007.00107.x">doi:10.1111/j.1745-3992.2007.00107.x</a>.</p>
+</div>
+<div class="citation" id="id92" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>PJ99a<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id5">2</a>,<a role="doc-backlink" href="#id7">3</a>,<a role="doc-backlink" href="#id8">4</a>,<a role="doc-backlink" href="#id11">5</a>,<a role="doc-backlink" href="#id12">6</a>,<a role="doc-backlink" href="#id13">7</a>,<a role="doc-backlink" href="#id14">8</a>,<a role="doc-backlink" href="#id16">9</a>,<a role="doc-backlink" href="#id21">10</a>,<a role="doc-backlink" href="#id23">11</a>,<a role="doc-backlink" href="#id25">12</a>,<a role="doc-backlink" href="#id27">13</a>,<a role="doc-backlink" href="#id28">14</a>,<a role="doc-backlink" href="#id39">15</a>,<a role="doc-backlink" href="#id41">16</a>)</span>
+<p>Richard J. Patz and Brian W. Junker. A straightforward approach to Markov chain Monte Carlo methods for item response models. <em>Journal of Educational and Behavioral Statistics</em>, 24(2):146–178, 1999. Not openly available; Kim and Bolt (2007) describe the method. <a class="reference external" href="https://doi.org/10.3102/10769986024002146">doi:10.3102/10769986024002146</a>.</p>
+</div>
+<div class="citation" id="id93" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>PJ99b<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id15">2</a>,<a role="doc-backlink" href="#id19">3</a>,<a role="doc-backlink" href="#id20">4</a>,<a role="doc-backlink" href="#id22">5</a>,<a role="doc-backlink" href="#id24">6</a>,<a role="doc-backlink" href="#id26">7</a>,<a role="doc-backlink" href="#id29">8</a>,<a role="doc-backlink" href="#id40">9</a>,<a role="doc-backlink" href="#id43">10</a>,<a role="doc-backlink" href="#id48">11</a>)</span>
+<p>Richard J. Patz and Brian W. Junker. Applications and extensions of MCMC in IRT: multiple item types, missing data, and rated responses. <em>Journal of Educational and Behavioral Statistics</em>, 24(4):342–366, 1999. Not openly available; Kim and Bolt (2007) describe the sampling it extends, citing this paper as their 1999a. <a class="reference external" href="https://doi.org/10.3102/10769986024004342">doi:10.3102/10769986024004342</a>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="module-irtlib.mcmc">
+<span id="api-reference"></span><h2>API Reference<a class="headerlink" href="#module-irtlib.mcmc" title="Link to this heading">#</a></h2>
+<p>Calibration of the 1PL to 3PL by Markov chain Monte Carlo, from several chains, with their potential scale reduction.</p>
+<p>A calibration draws every examinee’s ability and every item’s parameters, in turn, from their posterior given the
+responses, under a prior on every item parameter (<a class="reference internal" href="mml.html#irtlib.mml.Priors" title="irtlib.mml.Priors"><code class="xref py py-class docutils literal notranslate"><span class="pre">irtlib.mml.Priors</span></code></a>) and abilities normal with mean 0 and
+variance 1. Several chains start from random values and run side by side; <a class="reference internal" href="#irtlib.mcmc.potential_scale_reduction" title="irtlib.mcmc.potential_scale_reduction"><code class="xref py py-func docutils literal notranslate"><span class="pre">potential_scale_reduction()</span></code></a>
+compares them. The draws are kept in the parameters of an item bank, <code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b,</span> <span class="pre">c,</span> <span class="pre">d]</span></code>.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="irtlib.mcmc.MCMCCalibration">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">irtlib.mcmc.</span></span><span class="sig-name descname"><span class="pre">MCMCCalibration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../api/bank.html#irtlib.ItemBank" title="irtlib.bank.ItemBank"><span class="pre">ItemBank</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">covariances</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_likelihood</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_likelihoods</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">likelihood</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../api/calibration.html#irtlib.calibration.Likelihood" title="irtlib.calibration.Likelihood"><span class="pre">Likelihood</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">item_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.integer" title="(in NumPy v2.5)"><span class="pre">integer</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">converged</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">change</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../models/quadrature.html#irtlib.quadrature.QuadratureGrid" title="irtlib.quadrature.QuadratureGrid"><span class="pre">QuadratureGrid</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">abilities</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../ability/index.html#irtlib.ability.AbilityEstimates" title="irtlib.ability.AbilityEstimates"><span class="pre">AbilityEstimates</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">draws</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">burn_in</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">potential_scale_reduction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ability_acceptance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">item_acceptance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slope_acceptance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/irtlib/mcmc.html#MCMCCalibration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.mcmc.MCMCCalibration" title="Link to this definition">#</a></dt>
+<dd><p>The result of a calibration by Markov chain Monte Carlo: its summaries, and every chain’s draws.</p>
+<p>It is a <a class="reference internal" href="../../api/calibration.html#irtlib.calibration.Calibration" title="irtlib.calibration.Calibration"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibration</span></code></a>, whose fields summarize the draws kept, so item fit and model
+comparison take it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>estimates, covariances</strong><span class="classifier">numpy.ndarray</span></dt><dd><p>The posterior means of each item’s <code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b,</span> <span class="pre">c,</span> <span class="pre">d]</span></code> over the draws of every chain, and the posterior covariance
+of each item’s draws, whose variances give the standard errors; a parameter the model does not draw keeps its
+value, with NaN in its row and column.</p>
+</dd>
+<dt><strong>log_likelihood, log_likelihoods, likelihood, grid</strong><span class="classifier">float, numpy.ndarray, Likelihood, QuadratureGrid</span></dt><dd><p>The marginal log-likelihood at the estimates, and after each iteration at the mean of the items the chains
+drew in it, so that <code class="docutils literal notranslate"><span class="pre">cycles</span></code> is the iterations of each chain, burn-in included; abilities are integrated over
+the default grid, which item fit reuses.</p>
+</dd>
+<dt><strong>converged, change</strong><span class="classifier">bool, float</span></dt><dd><p>Whether every potential scale reduction is below the calibrator’s limit, with a
+<a class="reference internal" href="../../api/calibration.html#irtlib.calibration.ConvergenceWarning" title="irtlib.calibration.ConvergenceWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceWarning</span></code></a> if not, and the largest of them.</p>
+</dd>
+<dt><strong>items, n_parameters, item_parameters, abilities</strong><span class="classifier">ItemBank or None, int, numpy.ndarray, None</span></dt><dd><p>As in every <a class="reference internal" href="../../api/calibration.html#irtlib.calibration.Calibration" title="irtlib.calibration.Calibration"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibration</span></code></a>; <code class="docutils literal notranslate"><span class="pre">abilities</span></code> is None.</p>
+</dd>
+<dt><strong>draws</strong><span class="classifier">numpy.ndarray</span></dt><dd><p>Every chain’s draws <code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b,</span> <span class="pre">c,</span> <span class="pre">d]</span></code> of every item after the burn-in, of shape <code class="docutils literal notranslate"><span class="pre">(chains,</span> <span class="pre">iterations</span> <span class="pre">-</span> <span class="pre">burn_in,</span>
+<span class="pre">n_items,</span> <span class="pre">4)</span></code>: <code class="docutils literal notranslate"><span class="pre">draws[k,</span> <span class="pre">t,</span> <span class="pre">i]</span></code> is item <code class="docutils literal notranslate"><span class="pre">i</span></code> after iteration <code class="docutils literal notranslate"><span class="pre">burn_in</span> <span class="pre">+</span> <span class="pre">t</span> <span class="pre">+</span> <span class="pre">1</span></code> of chain <code class="docutils literal notranslate"><span class="pre">k</span></code>. A parameter
+not estimated keeps its value in every draw. The burn-in is not kept.</p>
+</dd>
+<dt><strong>burn_in</strong><span class="classifier">int</span></dt><dd><p>The iterations of each chain before the first draw kept.</p>
+</dd>
+<dt><strong>potential_scale_reduction</strong><span class="classifier">numpy.ndarray</span></dt><dd><p>The potential scale reduction of each estimate over the chains, in the shape of <code class="docutils literal notranslate"><span class="pre">estimates</span></code>, NaN for a
+parameter not estimated.</p>
+</dd>
+<dt><strong>ability_acceptance</strong><span class="classifier">numpy.ndarray</span></dt><dd><p>For each chain, the share of the steps of the abilities accepted after the burn-in, over every examinee.</p>
+</dd>
+<dt><strong>item_acceptance</strong><span class="classifier">numpy.ndarray</span></dt><dd><p>For each chain and item, the share of the steps of the item’s parameters accepted after the burn-in, of shape
+<code class="docutils literal notranslate"><span class="pre">(chains,</span> <span class="pre">n_items)</span></code>; for the 1PL with an estimated slope, of the item’s intercept.</p>
+</dd>
+<dt><strong>slope_acceptance</strong><span class="classifier">numpy.ndarray or None</span></dt><dd><p>For each chain, the share of the steps of the 1PL’s shared slope accepted after the burn-in; None unless the
+1PL estimates its slope.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="irtlib.mcmc.MCMCCalibrator">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">irtlib.mcmc.</span></span><span class="sig-name descname"><span class="pre">MCMCCalibrator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../api/bank.html#irtlib.IrtModel" title="irtlib.bank.IrtModel"><span class="pre">IrtModel</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">IrtModel.PL2</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">priors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="mml.html#irtlib.mml.Priors" title="irtlib.mml.Priors"><span class="pre">Priors</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">fixed_slope</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chains</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">burn_in</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proposals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#irtlib.mcmc.Proposals" title="irtlib.mcmc.Proposals"><span class="pre">Proposals</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_scale_reduction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/irtlib/mcmc.html#MCMCCalibrator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.mcmc.MCMCCalibrator" title="Link to this definition">#</a></dt>
+<dd><p>Calibrate the 1PL to 3PL by Markov chain Monte Carlo, from several chains, with priors on every item parameter.</p>
+<p>Each call to <a class="reference internal" href="#irtlib.mcmc.MCMCCalibrator.calibrate" title="irtlib.mcmc.MCMCCalibrator.calibrate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">calibrate()</span></code></a> draws from the posterior of the items of one response matrix, which may have
+missing responses, with abilities normal with mean 0 and variance 1. Every chain starts from random values, keeps
+its draws after the burn-in, and the chains are compared by their potential scale reduction.</p>
+<p>The <a class="reference internal" href="#"><span class="doc">Markov Chain Monte Carlo</span></a> page gives the method, its sources and the origin of each default.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>model</strong><span class="classifier">irtlib.IrtModel or str, optional</span></dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;2PL&quot;</span></code>, the default, draws a slope per item; <code class="docutils literal notranslate"><span class="pre">&quot;1PL&quot;</span></code> one slope shared by every item; <code class="docutils literal notranslate"><span class="pre">&quot;3PL&quot;</span></code> also a
+guessing parameter per item.</p>
+</dd>
+<dt><strong>priors</strong><span class="classifier">irtlib.mml.Priors</span></dt><dd><p>Priors on the slope, the intercept and the logit of the guessing parameter of every item: one on each parameter
+the model draws.</p>
+</dd>
+<dt><strong>fixed_slope</strong><span class="classifier">float, optional</span></dt><dd><p>A slope every item keeps instead of drawing it, with any model.</p>
+</dd>
+<dt><strong>chains</strong><span class="classifier">int, optional</span></dt><dd><p>The number of chains. Default is 5.</p>
+</dd>
+<dt><strong>iterations</strong><span class="classifier">int, optional</span></dt><dd><p>The iterations of each chain, burn-in included; each draws every ability and then every item. Default is
+10,000.</p>
+</dd>
+<dt><strong>burn_in</strong><span class="classifier">int, optional</span></dt><dd><p>The iterations of each chain before the first draw kept. Default is half of <code class="docutils literal notranslate"><span class="pre">iterations</span></code>.</p>
+</dd>
+<dt><strong>proposals</strong><span class="classifier">Proposals, optional</span></dt><dd><p>The spreads of the random-walk steps. Default is <a class="reference internal" href="#irtlib.mcmc.Proposals" title="irtlib.mcmc.Proposals"><code class="xref py py-class docutils literal notranslate"><span class="pre">Proposals</span></code></a>’ defaults.</p>
+</dd>
+<dt><strong>max_scale_reduction</strong><span class="classifier">float, optional</span></dt><dd><p>The convergence check: the calibration converges when every potential scale reduction is below this. Default
+is 1.1.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>If the model is the 4PL; a prior is missing on a parameter the model draws, or given on one it does not draw;
+<code class="docutils literal notranslate"><span class="pre">fixed_slope</span></code> is not finite and positive; <code class="docutils literal notranslate"><span class="pre">chains</span></code> is less than 2; <code class="docutils literal notranslate"><span class="pre">burn_in</span></code> is negative or leaves fewer
+than two draws per chain; or <code class="docutils literal notranslate"><span class="pre">max_scale_reduction</span></code> is not above 1.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">irtlib.drawing</span><span class="w"> </span><span class="kn">import</span> <span class="n">draw_responses</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">items</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">responses</span> <span class="o">=</span> <span class="n">draw_responses</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">200</span><span class="p">),</span> <span class="n">items</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">calibrator</span> <span class="o">=</span> <span class="n">MCMCCalibrator</span><span class="p">(</span>
+<span class="gp">... </span>  <span class="n">fixed_slope</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">priors</span><span class="o">=</span><span class="n">Priors</span><span class="p">(</span><span class="n">intercept</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">)),</span> <span class="n">iterations</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">proposals</span><span class="o">=</span><span class="n">Proposals</span><span class="p">(</span><span class="n">intercept</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">calibration</span> <span class="o">=</span> <span class="n">calibrator</span><span class="o">.</span><span class="n">calibrate</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">calibration</span><span class="o">.</span><span class="n">draws</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">calibration</span><span class="o">.</span><span class="n">converged</span>
+<span class="go">((5, 500, 3, 4), True)</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="irtlib.mcmc.MCMCCalibrator.calibrate">
+<span class="sig-name descname"><span class="pre">calibrate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rng</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/random/generator.html#numpy.random.Generator" title="(in NumPy v2.5)"><span class="pre">Generator</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#irtlib.mcmc.MCMCCalibration" title="irtlib.mcmc.MCMCCalibration"><span class="pre">MCMCCalibration</span></a></span></span><a class="reference internal" href="../../_modules/irtlib/mcmc.html#MCMCCalibrator.calibrate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.mcmc.MCMCCalibrator.calibrate" title="Link to this definition">#</a></dt>
+<dd><p>Draw from the posterior of the items of a response matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>responses</strong><span class="classifier">numpy.ndarray</span></dt><dd><p>The response matrix: one row per examinee, one column per item, holding 1, 0 or NaN for a missing response.</p>
+</dd>
+<dt><strong>rng</strong><span class="classifier">int or numpy.random.Generator or None, optional</span></dt><dd><p>The source of the draws; each chain draws from a stream spawned from it. None draws fresh entropy.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>MCMCCalibration</dt><dd><p>The posterior means, their posterior standard deviations and the marginal log-likelihood at them, with every
+chain’s draws after the burn-in, their potential scale reduction and how often each step was accepted. If a
+potential scale reduction is not below <code class="docutils literal notranslate"><span class="pre">max_scale_reduction</span></code>, the result says so and a
+<a class="reference internal" href="../../api/calibration.html#irtlib.calibration.ConvergenceWarning" title="irtlib.calibration.ConvergenceWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvergenceWarning</span></code></a> is issued; if an item’s estimates are not valid in an item
+bank, the result’s bank leaves the item out and a <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code> names it.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>TypeError</dt><dd><p>If the responses are neither Booleans, integers nor floats.</p>
+</dd>
+<dt>ValueError</dt><dd><p>If the responses fail <a class="reference internal" href="../../api/calibration.html#irtlib.calibration.validate_responses" title="irtlib.calibration.validate_responses"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.calibration.validate_responses()</span></code></a>.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="irtlib.mcmc.Proposals">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">irtlib.mcmc.</span></span><span class="sig-name descname"><span class="pre">Proposals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ability</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slope</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">intercept</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">guessing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.15</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/irtlib/mcmc.html#Proposals"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.mcmc.Proposals" title="Link to this definition">#</a></dt>
+<dd><p>The spreads of the random-walk steps of a Markov chain Monte Carlo calibration.</p>
+<p>Each is the standard deviation of a normal step: of an ability, of the log of a slope, of an intercept, or of the
+logit of a guessing parameter. Larger steps are accepted less often; the calibration reports how often each was.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>ability</strong><span class="classifier">float, optional</span></dt><dd><p>The step of every ability. Default is 0.8.</p>
+</dd>
+<dt><strong>slope</strong><span class="classifier">float or None, optional</span></dt><dd><p>The step of the log of every slope, the 1PL’s shared slope included. Default is 0.12 for the 3PL and 0.09
+otherwise.</p>
+</dd>
+<dt><strong>intercept</strong><span class="classifier">float or None, optional</span></dt><dd><p>The step of every intercept, <code class="docutils literal notranslate"><span class="pre">-a</span> <span class="pre">*</span> <span class="pre">b</span></code>. Default is 0.12 for the 3PL and 0.09 otherwise.</p>
+</dd>
+<dt><strong>guessing</strong><span class="classifier">float, optional</span></dt><dd><p>The step of the logit of every guessing parameter, for the 3PL. Default is 0.15.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>If a spread is not finite and positive.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">Proposals</span><span class="p">(</span><span class="n">ability</span><span class="o">=</span><span class="mf">1.1</span><span class="p">)</span><span class="o">.</span><span class="n">ability</span>
+<span class="go">1.1</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="irtlib.mcmc.potential_scale_reduction">
+<span class="sig-prename descclassname"><span class="pre">irtlib.mcmc.</span></span><span class="sig-name descname"><span class="pre">potential_scale_reduction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draws</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/irtlib/mcmc.html#potential_scale_reduction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.mcmc.potential_scale_reduction" title="Link to this definition">#</a></dt>
+<dd><p>Return Gelman and Rubin’s potential scale reduction of each quantity drawn by several chains.</p>
+<p>It is the factor by which the spread of the draws could still shrink if the chains ran on: near 1 once the chains
+agree, and large while each still covers only part of the distribution. The
+<a class="reference internal" href="#"><span class="doc">Markov Chain Monte Carlo</span></a> page gives its formula.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>draws</strong><span class="classifier">array_like</span></dt><dd><p>The draws kept from each chain, of shape <code class="docutils literal notranslate"><span class="pre">(chains,</span> <span class="pre">n,</span> <span class="pre">...)</span></code>: <code class="docutils literal notranslate"><span class="pre">n</span></code> draws per chain of a scalar, or of an array
+of quantities.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>numpy.ndarray</dt><dd><p>The potential scale reduction of each quantity, of shape <code class="docutils literal notranslate"><span class="pre">draws.shape[2:]</span></code>; <code class="docutils literal notranslate"><span class="pre">inf</span></code> where no chain varies, or
+where the estimated degrees of freedom of the pooled variance are at most 2.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>If there are fewer than two chains or fewer than two draws per chain.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draws</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">potential_scale_reduction</span><span class="p">(</span><span class="n">draws</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="go">1.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">draws</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>  <span class="c1"># one chain away from the others</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">float</span><span class="p">(</span><span class="n">potential_scale_reduction</span><span class="p">(</span><span class="n">draws</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="go">1.2</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="mml.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Marginal Maximum Likelihood</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="cml.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Conditional Maximum Likelihood</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#motivation">Motivation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#definition">Definition</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation">Implementation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parameters">Parameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#guarantees">Guarantees</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-irtlib.mcmc">API Reference</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.mcmc.MCMCCalibration"><code class="docutils literal notranslate"><span class="pre">MCMCCalibration</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.mcmc.MCMCCalibrator"><code class="docutils literal notranslate"><span class="pre">MCMCCalibrator</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.mcmc.MCMCCalibrator.calibrate"><code class="docutils literal notranslate"><span class="pre">MCMCCalibrator.calibrate()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.mcmc.Proposals"><code class="docutils literal notranslate"><span class="pre">Proposals</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.mcmc.potential_scale_reduction"><code class="docutils literal notranslate"><span class="pre">potential_scale_reduction()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../../_sources/methods/calibration/mcmc.md.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, Douglas De Rizzo Meneghetti.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

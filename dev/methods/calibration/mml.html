@@ -51,7 +51,7 @@
     <link rel="icon" href="../../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Conditional Maximum Likelihood" href="cml.html" />
+    <link rel="next" title="Markov Chain Monte Carlo" href="mcmc.html" />
     <link rel="prev" title="Calibration" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -382,6 +382,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../models/index.html">Models</a></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Calibration</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Marginal Maximum Likelihood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcmc.html">Markov Chain Monte Carlo</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cml.html">Conditional Maximum Likelihood</a></li>
 <li class="toctree-l2"><a class="reference internal" href="jml.html">Joint Maximum Likelihood</a></li>
 </ul>
@@ -470,9 +471,8 @@
 likelihood (MML) integrates the abilities out over a population distribution and maximizes the
 likelihood of the item parameters alone; Bock and Aitkin’s EM algorithm makes it feasible for any
 number of items, with one small problem per item in each cycle <span class="bibtex-citation" id="id5">[<a class="reference internal" href="#id50" title="R. Darrell Bock and Murray Aitkin. Marginal maximum likelihood estimation of item parameters: application of an EM algorithm. Psychometrika, 46(4):443–459, 1981. Not openly available; Baker (1987) describes the method. doi:10.1007/BF02293801.">Bock and Aitkin, 1981</a>, pp. 444, 447]</span>.</p>
-<p>It is irtlib’s method for every model from the 1PL to the 4PL, and its only calibration method that
-takes a response matrix with missing responses
-(<a class="reference internal" href="../../adr/0006-calibrator-contract.html"><span class="doc">ADR-0006</span></a>). Its estimates assume a normal population of
+<p>It is irtlib’s method for every model from the 1PL to the 4PL, and takes a response matrix with
+missing responses (<a class="reference internal" href="../../adr/0006-calibrator-contract.html"><span class="doc">ADR-0006</span></a>), as <a class="reference internal" href="mcmc.html"><span class="doc">Markov Chain Monte Carlo</span></a> does. Its estimates assume a normal population of
 abilities, where <a class="reference internal" href="cml.html"><span class="doc">Conditional Maximum Likelihood</span></a> assumes nothing about it, and its likelihood is the one that
 <a class="reference internal" href="../fit/index.html"><span class="doc">Item and Person Fit</span></a> and <a class="reference internal" href="../comparison.html"><span class="doc">Model Comparison</span></a> take. For the 3PL and 4PL, priors on the
 item parameters keep the estimates stable.</p>
@@ -947,11 +947,11 @@ columns with one row per item.</p>
       </div>
     </a>
     <a class="right-next"
-       href="cml.html"
+       href="mcmc.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Conditional Maximum Likelihood</p>
+        <p class="prev-next-title">Markov Chain Monte Carlo</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

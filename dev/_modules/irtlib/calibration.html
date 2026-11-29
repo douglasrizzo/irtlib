@@ -442,7 +442,7 @@
 <div class="viewcode-block" id="ConvergenceWarning">
 <a class="viewcode-back" href="../../api/calibration.html#irtlib.calibration.ConvergenceWarning">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ConvergenceWarning</span><span class="p">(</span><span class="ne">RuntimeWarning</span><span class="p">):</span>
-<span class="w">  </span><span class="sd">"""A calibration ran out of cycles before its stopping rule was met."""</span></div>
+<span class="w">  </span><span class="sd">"""A calibration ran out of cycles before its stopping rule was met, or its chains did not agree."""</span></div>
 
 
 
@@ -452,10 +452,10 @@
 <span class="w">  </span><span class="sd">"""The likelihood a calibration maximizes, whose logarithm at the estimates it reports.</span>
 
 <span class="sd">  ``MARGINAL`` is the likelihood of the item parameters with abilities integrated out over a grid, which marginal</span>
-<span class="sd">  maximum likelihood maximizes; ``CONDITIONAL`` the likelihood of the responses given each examinee's number</span>
-<span class="sd">  correct, which conditional maximum likelihood maximizes; ``JOINT`` the likelihood of the responses given every</span>
-<span class="sd">  examinee's ability, which joint maximum likelihood maximizes over the abilities and the item parameters together. A</span>
-<span class="sd">  member equals its name in lower case.</span>
+<span class="sd">  maximum likelihood maximizes, and in whose posterior Markov chain Monte Carlo draws the items; ``CONDITIONAL`` the</span>
+<span class="sd">  likelihood of the responses given each examinee's number correct, which conditional maximum likelihood maximizes;</span>
+<span class="sd">  ``JOINT`` the likelihood of the responses given every examinee's ability, which joint maximum likelihood maximizes</span>
+<span class="sd">  over the abilities and the item parameters together. A member equals its name in lower case.</span>
 
 <span class="sd">  Examples</span>
 <span class="sd">  --------</span>
@@ -497,11 +497,13 @@
 <span class="sd">  log_likelihoods : numpy.ndarray</span>
 <span class="sd">      The same logarithm after each cycle of the calibration's algorithm, such as an EM cycle, a Newton-Raphson</span>
 <span class="sd">      iteration, or an item and an ability step of joint maximum likelihood, the extrapolations of an acceleration</span>
-<span class="sd">      left out; empty if the calibration stopped before its first cycle, and otherwise the last is</span>
-<span class="sd">      ``log_likelihood``. With priors, without the log-prior.</span>
+<span class="sd">      left out; empty if the calibration stopped before its first cycle. For a method that maximizes the likelihood,</span>
+<span class="sd">      the last is ``log_likelihood``. Markov chain Monte Carlo records it after each iteration of its chains, at the</span>
+<span class="sd">      mean of the items they drew in it, so its last differs from ``log_likelihood``, at the posterior means. With</span>
+<span class="sd">      priors, without the log-prior.</span>
 <span class="sd">  likelihood : Likelihood</span>
-<span class="sd">      The likelihood the calibration maximizes, given as a member or its name. Model comparison and S-X² take only</span>
-<span class="sd">      marginal ones.</span>
+<span class="sd">      The likelihood the calibration maximizes, or, for Markov chain Monte Carlo, in whose posterior it draws the</span>
+<span class="sd">      items, given as a member or its name. Model comparison and S-X² take only marginal ones.</span>
 <span class="sd">  n_parameters : int</span>
 <span class="sd">      The number of free parameters estimated: a parameter shared by every item counted once, and for the joint</span>
 <span class="sd">      likelihood the ability of every examinee kept, less one for each constraint that fixes the scale.</span>
@@ -509,10 +511,11 @@
 <span class="sd">      The number of parameters estimated for each item, a parameter shared by every item counted for each.</span>
 <span class="sd">  converged : bool</span>
 <span class="sd">      Whether the stopping rule was met; if not, the calibration ran out of cycles or could not go on, and warned with</span>
-<span class="sd">      :py:class:`ConvergenceWarning`.</span>
+<span class="sd">      :py:class:`ConvergenceWarning`. For Markov chain Monte Carlo, whether its chains agree.</span>
 <span class="sd">  change : float</span>
 <span class="sd">      The stopping rule's final value: the largest change of an estimated item parameter in the last cycle; for</span>
-<span class="sd">      Newton-Raphson, in the cycle's full step, before any halving.</span>
+<span class="sd">      Newton-Raphson, in the cycle's full step, before any halving; for Markov chain Monte Carlo, the largest potential</span>
+<span class="sd">      scale reduction.</span>
 <span class="sd">  grid : irtlib.quadrature.QuadratureGrid or None</span>
 <span class="sd">      The nodes abilities were integrated over, which item fit uses too: set when the likelihood is marginal, and None</span>
 <span class="sd">      otherwise, since no other likelihood integrates over abilities.</span>

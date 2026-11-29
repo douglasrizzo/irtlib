@@ -998,7 +998,11 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_log_probability</span><span class="p">(</span><span class="n">z</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">log_floor</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">log_dmc</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""Return log P from the logit and log c, or log Q from the negated logit and log(1 - d)."""</span>
-  <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="n">log_floor</span><span class="p">,</span> <span class="n">log_dmc</span> <span class="o">+</span> <span class="n">log_expit</span><span class="p">(</span><span class="n">z</span><span class="p">))</span>
+  <span class="n">log_above_floor</span> <span class="o">=</span> <span class="n">log_dmc</span> <span class="o">+</span> <span class="n">log_expit</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+  <span class="c1"># with no floor, c = 0 or d = 1 for every item, logaddexp(-inf, x) is x: skip it, the costliest step</span>
+  <span class="k">if</span> <span class="n">numpy</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">isneginf</span><span class="p">(</span><span class="n">log_floor</span><span class="p">)):</span>
+    <span class="k">return</span> <span class="n">log_above_floor</span>
+  <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="n">log_floor</span><span class="p">,</span> <span class="n">log_above_floor</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="log_likelihood">

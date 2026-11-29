@@ -390,6 +390,7 @@
 <li class="toctree-l1"><a class="reference internal" href="0009-item-bank-format.html">ADR-0009: The Item Bank Format</a></li>
 <li class="toctree-l1"><a class="reference internal" href="0010-ability-estimation-contract.html">ADR-0010: The Ability Estimation Contract</a></li>
 <li class="toctree-l1"><a class="reference internal" href="0011-plotting.html">ADR-0011: Plotting Is an Optional Module With One Calling Convention</a></li>
+<li class="toctree-l1"><a class="reference internal" href="0012-mcmc-result.html">ADR-0012: Markov Chain Monte Carlo Returns a Calibration With Its Draws</a></li>
 </ul>
 </div>
 </nav></div>
@@ -454,13 +455,13 @@
 <h1>ADR-0008: Scale, Priors and Fixed Parameters<a class="headerlink" href="#adr-0008-scale-priors-and-fixed-parameters" title="Link to this heading">#</a></h1>
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
-<p>Accepted 2026-11-27</p>
+<p>Accepted 2026-11-27; revised 2026-11-28</p>
 </section>
 <section id="context">
 <h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
-<p>Item estimates mean something only on a scale, which every method fixes its own way. The 3PL and
+<p>Item estimates mean something only on a scale, which each method fixes. The 3PL and
 4PL need priors to keep their estimates finite and plausible, and the same priors serve the 2PL
-(Mislevy, 1986, p. 189; Baker, 1987, pp. 130-131). Two families of priors were on the table:
+(Mislevy, 1986, p. 189; Baker, 1987, pp. 130-131). Two families of priors competed:
 Mislevy’s (1986, p. 183) normal priors on <span class="math notranslate nohighlight">\(\log a\)</span>, <span class="math notranslate nohighlight">\(b\)</span> and the logit of <span class="math notranslate nohighlight">\(c\)</span>; and mirt’s, on the
 slope, the intercept and the logits of <span class="math notranslate nohighlight">\(c\)</span> and <span class="math notranslate nohighlight">\(d\)</span> that mirt estimates (mirt 1.48 manual, p. 155).
 The two give different estimates from the same hyperparameters: mirt’s lognormal prior on the slope
@@ -477,7 +478,7 @@ estimate; mirt’s manual advises removing such items or using priors (p. 132).<
 <ul class="simple">
 <li><p><strong>Scale.</strong></p>
 <ul>
-<li><p>Marginal maximum likelihood: ability normal with mean 0 and variance 1, mirt’s default
+<li><p>Marginal maximum likelihood and Markov chain Monte Carlo: ability <span class="math notranslate nohighlight">\(N(0, 1)\)</span>, mirt’s default
 (manual pp. 122, 131).</p></li>
 <li><p>The 1PL: a common slope estimated with that normal ability distribution.</p></li>
 <li><p>Conditional maximum likelihood: difficulties summing to zero.</p></li>
@@ -485,8 +486,9 @@ estimate; mirt’s manual advises removing such items or using priors (p. 132).<
 </ul>
 </li>
 <li><p><strong>Priors.</strong> mirt’s densities on mirt’s parameters: lognormal on the slope, normal on the
-intercept, and normal on the logits of <span class="math notranslate nohighlight">\(c\)</span> and <span class="math notranslate nohighlight">\(d\)</span>. A prior is given per parameter and applies to
-every item. There is no default prior; the 3PL’s documentation recommends one.</p></li>
+intercept, and normal on the logits of <span class="math notranslate nohighlight">\(c\)</span> and <span class="math notranslate nohighlight">\(d\)</span>. One prior per parameter applies to every item.
+There is no default prior; the 3PL’s documentation recommends one. Markov chain Monte Carlo needs
+one on every parameter it draws.</p></li>
 <li><p><strong>Fixed parameters.</strong> A parameter can be fixed at one value for every item. Slopes fixed at 1 with
 the normal ability distribution give mirt’s <code class="docutils literal notranslate"><span class="pre">&quot;1PL&quot;</span></code> (manual pp. 123, 133); <span class="math notranslate nohighlight">\(d\)</span> fixed at 1 gives the
 3PL as a special case of the 4PL.</p></li>
@@ -500,7 +502,7 @@ for the Rasch model, raise one for any other (Haberman, 2004, pp. 11, 37-38).</p
 <section id="consequences">
 <h2>Consequences<a class="headerlink" href="#consequences" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p>Priors use mirt’s definitions, so the parity tests cover calibrations with priors.</p></li>
+<li><p>Priors use mirt’s definitions, so the parity tests cover them.</p></li>
 <li><p>A caller who wants Mislevy’s priors must translate them: BILOG’s defaults are not mirt’s.</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">&quot;Rasch&quot;</span></code> form, which needs an estimated variance, waits for a need.</p></li>
 <li><p>A 3PL calibrated without a prior may put guessing estimates at the boundary.</p></li>

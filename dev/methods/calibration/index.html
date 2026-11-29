@@ -382,6 +382,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../models/index.html">Models</a></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Calibration</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="mml.html">Marginal Maximum Likelihood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcmc.html">Markov Chain Monte Carlo</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cml.html">Conditional Maximum Likelihood</a></li>
 <li class="toctree-l2"><a class="reference internal" href="jml.html">Joint Maximum Likelihood</a></li>
 </ul>
@@ -454,7 +455,7 @@
 <h1>Calibration<a class="headerlink" href="#calibration" title="Link to this heading">#</a></h1>
 <p>Calibration estimates the items’ parameters, with the covariance of each item’s estimates and their
 standard errors, from a response matrix.
-irtlib has three methods, each a calibrator configured at construction whose <code class="docutils literal notranslate"><span class="pre">calibrate</span></code> method
+irtlib has four methods, each a calibrator configured at construction whose <code class="docutils literal notranslate"><span class="pre">calibrate</span></code> method
 returns a <a class="reference internal" href="../../api/calibration.html#irtlib.calibration.Calibration" title="irtlib.calibration.Calibration"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibration</span></code></a>
 (<a class="reference internal" href="../../adr/0006-calibrator-contract.html"><span class="doc">ADR-0006</span></a>). They differ in what they do with the examinees’
 abilities, which are unknown too:</p>
@@ -474,13 +475,19 @@ abilities, which are unknown too:</p>
 <td><p>taken</p></td>
 <td><p>abilities <span class="math notranslate nohighlight">\(N(0, 1)\)</span></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="cml.html"><span class="doc">Conditional Maximum Likelihood</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="mcmc.html"><span class="doc">Markov Chain Monte Carlo</span></a></p></td>
+<td><p>1PL to 3PL, with a prior on every parameter</p></td>
+<td><p>drawn with the items from a normal population, and left aside</p></td>
+<td><p>taken</p></td>
+<td><p>abilities <span class="math notranslate nohighlight">\(N(0, 1)\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="cml.html"><span class="doc">Conditional Maximum Likelihood</span></a></p></td>
 <td><p>Rasch</p></td>
 <td><p>conditioned out, on each number correct</p></td>
 <td><p>refused</p></td>
 <td><p>difficulties summing to 0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="jml.html"><span class="doc">Joint Maximum Likelihood</span></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="jml.html"><span class="doc">Joint Maximum Likelihood</span></a></p></td>
 <td><p>Rasch, 2PL</p></td>
 <td><p>estimated with the items, and returned</p></td>
 <td><p>refused</p></td>
@@ -490,12 +497,17 @@ abilities, which are unknown too:</p>
 </table>
 </div>
 <p>The scales follow <a class="reference internal" href="../../adr/0008-scale-priors-fixed-parameters.html"><span class="doc">ADR-0008</span></a>, so the 1PL of marginal
-maximum likelihood, with one estimated slope and abilities <span class="math notranslate nohighlight">\(N(0, 1)\)</span>, and the Rasch model of the
-other two compare only after a linear change of the ability scale. Item fit and model comparison take
-a calibration’s result only when its likelihood is marginal.</p>
+maximum likelihood and Markov chain Monte Carlo, with one estimated slope and abilities <span class="math notranslate nohighlight">\(N(0, 1)\)</span>,
+and the Rasch model of the other two compare only after a linear change of the ability scale. Markov
+chain Monte Carlo keeps its chains’ draws after the burn-in, and summarizes them by their means and
+covariances; its estimates agree with those of marginal maximum likelihood under the same priors, at
+a far higher cost, as <a class="reference internal" href="mcmc.html"><span class="doc">its page</span></a> shows with sources and measurements. Item fit and
+model comparison take a calibration’s result only when its likelihood is marginal, as those of
+these two methods are.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="mml.html">Marginal Maximum Likelihood</a></li>
+<li class="toctree-l1"><a class="reference internal" href="mcmc.html">Markov Chain Monte Carlo</a></li>
 <li class="toctree-l1"><a class="reference internal" href="cml.html">Conditional Maximum Likelihood</a></li>
 <li class="toctree-l1"><a class="reference internal" href="jml.html">Joint Maximum Likelihood</a></li>
 </ul>

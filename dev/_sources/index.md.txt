@@ -15,8 +15,9 @@ interface may change before the first release.
 
 Researchers estimate the items' parameters, with their standard errors, from the responses of a
 sample of examinees: by {doc}`methods/calibration/mml` for the 1PL to 4PL, which takes missing
-responses, by {doc}`methods/calibration/cml` for the Rasch model, or by
-{doc}`methods/calibration/jml` for the Rasch model and the 2PL. {doc}`methods/fit/index` and
+responses, by {doc}`methods/calibration/mcmc` for the posterior of the 1PL to 3PL, by
+{doc}`methods/calibration/cml` for the Rasch model, or by {doc}`methods/calibration/jml` for the
+Rasch model and the 2PL. {doc}`methods/fit/index` and
 {doc}`methods/comparison` then check the calibration.
 
 ## Score examinees

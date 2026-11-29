@@ -530,14 +530,24 @@ These pages never say “estimation” alone where calibration and ability estim
 confused.</p>
 </dd>
 <dt>calibrator</dt><dd><p>An object that calibrates items by one method: <a class="reference internal" href="methods/calibration/mml.html#irtlib.mml.MMLCalibrator" title="irtlib.mml.MMLCalibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">MMLCalibrator</span></code></a>,
-<a class="reference internal" href="methods/calibration/cml.html#irtlib.cml.CMLCalibrator" title="irtlib.cml.CMLCalibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">CMLCalibrator</span></code></a> or <a class="reference internal" href="methods/calibration/jml.html#irtlib.jml.JMLCalibrator" title="irtlib.jml.JMLCalibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">JMLCalibrator</span></code></a>. Its <code class="docutils literal notranslate"><span class="pre">calibrate</span></code> method
-returns a <a class="reference internal" href="api/calibration.html#irtlib.calibration.Calibration" title="irtlib.calibration.Calibration"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibration</span></code></a>.</p>
+<a class="reference internal" href="methods/calibration/mcmc.html#irtlib.mcmc.MCMCCalibrator" title="irtlib.mcmc.MCMCCalibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">MCMCCalibrator</span></code></a>, <a class="reference internal" href="methods/calibration/cml.html#irtlib.cml.CMLCalibrator" title="irtlib.cml.CMLCalibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">CMLCalibrator</span></code></a> or
+<a class="reference internal" href="methods/calibration/jml.html#irtlib.jml.JMLCalibrator" title="irtlib.jml.JMLCalibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">JMLCalibrator</span></code></a>. Its <code class="docutils literal notranslate"><span class="pre">calibrate</span></code> method returns a
+<a class="reference internal" href="api/calibration.html#irtlib.calibration.Calibration" title="irtlib.calibration.Calibration"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibration</span></code></a>.</p>
 </dd>
-<dt>marginal, conditional and joint likelihood</dt><dd><p>The likelihoods the three calibration methods maximize: with the abilities integrated out over a
+<dt>marginal, conditional and joint likelihood</dt><dd><p>The likelihoods the maximum likelihood methods maximize: with the abilities integrated out over a
 population distribution (marginal), given each examinee’s number correct (conditional), or given
 every examinee’s ability, estimated with the items (joint). The methods are <em>marginal maximum
 likelihood</em> (MML), <em>conditional maximum likelihood</em> (CML) and <em>joint maximum likelihood</em> (JML).
 In the API: <a class="reference internal" href="api/calibration.html#irtlib.calibration.Likelihood" title="irtlib.calibration.Likelihood"><code class="xref py py-class docutils literal notranslate"><span class="pre">Likelihood</span></code></a>.</p>
+</dd>
+<dt>Markov chain Monte Carlo</dt><dd><p>Calibration by drawing the abilities and the item parameters, in turn, from their posterior given
+the responses (MCMC). A <em>chain</em> is one sequence of such <em>draws</em>, from its own starting values; its
+first iterations, the <em>burn-in</em>, are discarded. In the API: <a class="reference internal" href="methods/calibration/mcmc.html#irtlib.mcmc.MCMCCalibrator" title="irtlib.mcmc.MCMCCalibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">MCMCCalibrator</span></code></a>,
+whose result keeps the <code class="docutils literal notranslate"><span class="pre">draws</span></code> of every chain.</p>
+</dd>
+<dt>potential scale reduction</dt><dd><p>The factor by which the spread of a parameter’s draws could still shrink if the chains ran on:
+near 1 once the chains agree. Also called <em>R-hat</em> or the <em>Gelman-Rubin statistic</em>. In the API:
+<a class="reference internal" href="methods/calibration/mcmc.html#irtlib.mcmc.potential_scale_reduction" title="irtlib.mcmc.potential_scale_reduction"><code class="xref py py-func docutils literal notranslate"><span class="pre">potential_scale_reduction()</span></code></a>.</p>
 </dd>
 <dt>quadrature grid</dt><dd><p>The abilities that calibration and ability estimation integrate over, the <em>nodes</em> <span class="math notranslate nohighlight">\(X_q\)</span>,
 <span class="math notranslate nohighlight">\(q = 1, \dots, Q\)</span>, each with a weight. Also called <em>quadrature points</em>. In the API:
@@ -549,10 +559,12 @@ to the node’s weight times the density there, and the masses sum to 1. In the 
 <a class="reference internal" href="methods/models/quadrature.html#irtlib.quadrature.normal_log_prior" title="irtlib.quadrature.normal_log_prior"><code class="xref py py-func docutils literal notranslate"><span class="pre">normal_log_prior()</span></code></a>, <a class="reference internal" href="methods/models/quadrature.html#irtlib.quadrature.prior_masses" title="irtlib.quadrature.prior_masses"><code class="xref py py-func docutils literal notranslate"><span class="pre">prior_masses()</span></code></a>.</p>
 </dd>
 <dt>item priors</dt><dd><p>Priors on the item parameters, under which the calibrated parameters are <em>Bayes modal</em> estimates:
-they maximize the likelihood times the priors. In the API: <a class="reference internal" href="methods/calibration/mml.html#irtlib.mml.Priors" title="irtlib.mml.Priors"><code class="xref py py-class docutils literal notranslate"><span class="pre">Priors</span></code></a>.</p>
+they maximize the likelihood times the priors. Markov chain Monte Carlo draws from the posterior
+they give. In the API: <a class="reference internal" href="methods/calibration/mml.html#irtlib.mml.Priors" title="irtlib.mml.Priors"><code class="xref py py-class docutils literal notranslate"><span class="pre">Priors</span></code></a>.</p>
 </dd>
-<dt>cycle</dt><dd><p>One round of a calibration’s algorithm, such as an EM cycle. In the API: the <code class="docutils literal notranslate"><span class="pre">cycles</span></code> of a
-<a class="reference internal" href="api/calibration.html#irtlib.calibration.Calibration" title="irtlib.calibration.Calibration"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibration</span></code></a>; <code class="docutils literal notranslate"><span class="pre">converged</span></code> says whether its stopping rule was met.</p>
+<dt>cycle</dt><dd><p>One round of a calibration’s algorithm, such as an EM cycle or an iteration of a chain. In the
+API: the <code class="docutils literal notranslate"><span class="pre">cycles</span></code> of a <a class="reference internal" href="api/calibration.html#irtlib.calibration.Calibration" title="irtlib.calibration.Calibration"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibration</span></code></a>; <code class="docutils literal notranslate"><span class="pre">converged</span></code> says whether its
+stopping rule was met, or its chains agree.</p>
 </dd>
 </dl>
 </section>
@@ -566,7 +578,9 @@ they maximize the likelihood times the priors. In the API: <a class="reference i
 functions of <a class="reference internal" href="methods/ability/index.html#module-irtlib.ability" title="irtlib.ability"><code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.ability</span></code></a>.</p>
 </dd>
 <dt>posterior</dt><dd><p>An examinee’s distribution of ability given its responses: proportional to the prior times the
-likelihood. In the API: <a class="reference internal" href="methods/models/quadrature.html#irtlib.quadrature.posterior" title="irtlib.quadrature.posterior"><code class="xref py py-func docutils literal notranslate"><span class="pre">posterior()</span></code></a>, over the nodes of a grid.</p>
+likelihood. In the API: <a class="reference internal" href="methods/models/quadrature.html#irtlib.quadrature.posterior" title="irtlib.quadrature.posterior"><code class="xref py py-func docutils literal notranslate"><span class="pre">posterior()</span></code></a>, over the nodes of a grid. The
+posterior of the item parameters, which Markov chain Monte Carlo draws from, is their distribution
+given the responses in the same way.</p>
 </dd>
 </dl>
 </section>
@@ -693,6 +707,30 @@ functions of <a class="reference internal" href="methods/comparison.html#module-
 <tr class="row-even"><td><p><span class="math notranslate nohighlight">\(Q\)</span></p></td>
 <td><p>number of nodes</p></td>
 <td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(\beta_i\)</span></p></td>
+<td><p>the item parameters drawn by Markov chain Monte Carlo, and those of item <span class="math notranslate nohighlight">\(i\)</span></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(t\)</span></p></td>
+<td><p>an iteration of a chain</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(m\)</span>, <span class="math notranslate nohighlight">\(n\)</span></p></td>
+<td><p>number of chains, and of draws each keeps</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">chains</span></code>, <code class="docutils literal notranslate"><span class="pre">draws.shape[1]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(B/n\)</span>, <span class="math notranslate nohighlight">\(W\)</span></p></td>
+<td><p>variance between the chains’ means, and mean variance within the chains</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\hat V\)</span>, <span class="math notranslate nohighlight">\(df\)</span></p></td>
+<td><p>pooled variance of the draws, and its degrees of freedom</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sqrt{\hat R}\)</span></p></td>
+<td><p>potential scale reduction</p></td>
+<td><p><a class="reference internal" href="methods/calibration/mcmc.html#irtlib.mcmc.potential_scale_reduction" title="irtlib.mcmc.potential_scale_reduction"><code class="xref py py-func docutils literal notranslate"><span class="pre">potential_scale_reduction()</span></code></a></p></td>
 </tr>
 </tbody>
 </table>
