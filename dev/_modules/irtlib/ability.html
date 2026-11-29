@@ -443,13 +443,13 @@
   <span class="n">_SEARCH_POINTS</span><span class="p">,</span>
   <span class="n">_BatchObjective</span><span class="p">,</span>
   <span class="n">_Bounds</span><span class="p">,</span>
-  <span class="n">_brent</span><span class="p">,</span>
-  <span class="n">_brent_rows</span><span class="p">,</span>
   <span class="n">_Derivatives</span><span class="p">,</span>
   <span class="n">_Examinee</span><span class="p">,</span>
   <span class="n">_maxima</span><span class="p">,</span>
   <span class="n">_maximum</span><span class="p">,</span>
   <span class="n">_PriorTerms</span><span class="p">,</span>
+  <span class="n">_root</span><span class="p">,</span>
+  <span class="n">_roots</span><span class="p">,</span>
   <span class="n">_Rows</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.irt</span><span class="w"> </span><span class="kn">import</span> <span class="n">THETA_MAX_EXTENDED</span><span class="p">,</span> <span class="n">THETA_MIN_EXTENDED</span>
@@ -1286,7 +1286,7 @@
   <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
   <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">_brackets</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">():</span>
     <span class="n">ends</span><span class="p">,</span> <span class="n">ends_values</span> <span class="o">=</span> <span class="n">scan</span><span class="p">[</span><span class="n">index</span> <span class="p">:</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span> <span class="p">:</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-    <span class="n">root</span><span class="p">,</span> <span class="n">used</span> <span class="o">=</span> <span class="n">_brent</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">ends</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ends</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ends_values</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ends_values</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">)</span>
+    <span class="n">root</span><span class="p">,</span> <span class="n">used</span> <span class="o">=</span> <span class="n">_root</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">ends</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ends</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ends_values</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ends_values</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">)</span>
     <span class="n">candidates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
     <span class="n">evaluations</span> <span class="o">+=</span> <span class="n">used</span>
   <span class="n">candidates</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">_outward_bounds</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">bounds</span><span class="p">))</span>
@@ -1381,7 +1381,7 @@
     <span class="n">scan</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">*</span><span class="n">bounds</span><span class="p">,</span> <span class="n">_SCAN_POINTS</span><span class="p">)</span>
     <span class="n">values</span> <span class="o">=</span> <span class="n">batch</span><span class="o">.</span><span class="n">modified_score_grid</span><span class="p">(</span><span class="n">scan</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
     <span class="n">owner</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">divmod</span><span class="p">(</span><span class="n">_brackets</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">scan</span><span class="o">.</span><span class="n">size</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="n">roots</span><span class="p">,</span> <span class="n">used</span><span class="p">,</span> <span class="n">failed</span> <span class="o">=</span> <span class="n">_brent_rows</span><span class="p">(</span>
+    <span class="n">roots</span><span class="p">,</span> <span class="n">used</span><span class="p">,</span> <span class="n">failed</span> <span class="o">=</span> <span class="n">_roots</span><span class="p">(</span>
       <span class="n">batch</span><span class="o">.</span><span class="n">modified_score</span><span class="p">,</span>
       <span class="n">rows</span><span class="p">[</span><span class="n">owner</span><span class="p">],</span>
       <span class="p">(</span><span class="n">scan</span><span class="p">[</span><span class="n">index</span><span class="p">],</span> <span class="n">scan</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]),</span>

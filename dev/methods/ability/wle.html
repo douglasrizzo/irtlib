@@ -517,13 +517,14 @@ correct or all incorrect, and with a guessing parameter it can lie where <span c
 <p><strong>The search.</strong> It evaluates the modified score at 121 equally spaced abilities within the bounds,
 0.1 apart on the default <span class="math notranslate nohighlight">\([-6, 6]\)</span>, so two roots closer than that can fall between the same two
 points and go unseen.
-Each change of sign from positive to negative, refined by Brent’s method step for step as SciPy
-1.18.1’s <code class="docutils literal notranslate"><span class="pre">scipy.optimize.brentq</span></code> takes it (<code class="docutils literal notranslate"><span class="pre">scipy/optimize/Zeros/brentq.c:36-130</span></code>), from the values
-of the scan at its ends, is a maximum of the weighted likelihood, and so is a bound the score points
-out of. Of several, the estimate is the one of largest weighted likelihood, ranked by integrating the
-score from the lower bound with <code class="docutils literal notranslate"><span class="pre">scipy.integrate.quad</span></code>. irtlib’s estimate lies within the bounds
-whatever the responses. An examinee who answered no item has no estimate, NaN, and standard error
-<span class="math notranslate nohighlight">\(\infty\)</span>, as under maximum likelihood (<a class="reference internal" href="../../adr/0010-ability-estimation-contract.html"><span class="doc">ADR-0010</span></a>).</p>
+Each change of sign from positive to negative, refined by Brent’s method as SciPy’s
+<code class="docutils literal notranslate"><span class="pre">scipy.optimize.brentq</span></code> implements it (SciPy 1.18.1, <code class="docutils literal notranslate"><span class="pre">scipy/optimize/Zeros/brentq.c:36-130</span></code>), from
+the values of the scan at its ends, is a maximum of the weighted likelihood, and so is a bound the
+score points out of. Of several, the estimate is the one of largest weighted likelihood, ranked by
+integrating the score from the lower bound with <code class="docutils literal notranslate"><span class="pre">scipy.integrate.quad</span></code>. irtlib’s estimate lies
+within the bounds whatever the responses. An examinee who answered no item has no estimate, NaN,
+and standard error <span class="math notranslate nohighlight">\(\infty\)</span>, as under maximum likelihood
+(<a class="reference internal" href="../../adr/0010-ability-estimation-contract.html"><span class="doc">ADR-0010</span></a>).</p>
 <details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
 <summary class="sd-summary-title sd-card-header">
 <span class="sd-summary-text">Comparison with mirt and catR</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
