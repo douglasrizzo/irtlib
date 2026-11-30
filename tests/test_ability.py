@@ -10,9 +10,7 @@ from __future__ import annotations
 
 import functools
 import math
-import re
 import tracemalloc
-import warnings
 from itertools import product
 from typing import TYPE_CHECKING
 
@@ -39,7 +37,7 @@ if TYPE_CHECKING:
   from collections.abc import Callable
 
   from irtlib.quadrature import LogPrior
-  from irtlib.typing import FloatArray, IntArray
+  from irtlib.typing import FloatArray
 
 _NAN = np.nan
 _ESTIMATORS = {
@@ -214,34 +212,6 @@ class TestEveryEstimator:
       np.testing.assert_array_equal(together.theta[row], alone.theta[0])
       assert together.evaluations[row] == alone.evaluations[0], row
 
-  # NaN parameters make NumPy warn of invalid values, alone as together
-  @pytest.mark.filterwarnings("ignore::RuntimeWarning")
-  @pytest.mark.parametrize(
-    ("estimator", "options"),
-    [
-      pytest.param(maximum_likelihood, {"bounds": (-6.0, 6.0)}, id="ml"),
-      pytest.param(maximum_a_posteriori, {}, id="map"),
-    ],
-  )
-  def test_a_nan_slope_is_searched_as_each_examinee_alone(
-    self, estimator: Callable[..., AbilityEstimates], options: dict[str, object]
-  ) -> None:
-    """A NaN slope's NaN derivative goes on past the lower bound, together as alone.
-
-    The items are not checked for NaN. Alone, a derivative that is not at most 0 at the lower bound goes on to the
-    upper one and to Newton's method; a batch that stopped at the lower bound unless the derivative was positive gave
-    -6 after 2 evaluations, against -5.9999993 after 26.
-    """
-    items = np.array([[_NAN, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 1.0]])
-    matrix = np.array([[1.0, 0.0], [0.0, 1.0]])
-
-    together = estimator(matrix, items, **options)
-
-    for row in range(2):
-      alone = estimator(matrix[row : row + 1], items, **options)
-      np.testing.assert_array_equal(together.theta[row], alone.theta[0])
-      assert together.evaluations[row] == alone.evaluations[0]
-
   def test_examinees_with_no_items_get_the_prior_mode_together(self) -> None:
     """Several rows of a matrix with no items get the normal prior's mode and standard deviation, as one row does.
 
@@ -277,19 +247,6 @@ class TestEveryEstimator:
     np.testing.assert_array_equal(estimates.theta, [_NAN] * 3)
     np.testing.assert_array_equal(estimates.standard_errors, [math.inf] * 3)
     np.testing.assert_array_equal(estimates.evaluations, [0, 0, 0])
-
-  def test_a_batch_names_the_search_points_of_its_first_failing_row(self) -> None:
-    """A batch that finds no finite log-posterior raises the error its first failing row raises alone.
-
-    The first row answered an item of slope 60, searched on 2,401 points, the second only one of slope 1, on 101; a
-    prior of standard deviation 1e-154 centred at 100 has no mass at any of them. Searching the groups of rows from
-    the fewest points named 101.
-    """
-    items = np.array([[60.0, 0.0, 0.2, 1.0], [1.0, 0.0, 0.2, 1.0]])
-    matrix = np.array([[1.0, 0.0], [_NAN, 1.0]])
-
-    with pytest.raises(ValueError, match="any of the 2401 search points"):
-      maximum_a_posteriori(matrix, items, log_prior=normal_log_prior(100.0, 1e-154))
 
   def test_a_batch_searches_its_points_a_chunk_of_rows_at_a_time(self) -> None:
     """The memory of a batched search does not grow with its rows: 2,000 rows of steep items peak below 64 MB.
@@ -353,6 +310,23 @@ class TestEveryEstimator:
       estimator(_RESPONSES, _ITEMS[:3])
     with pytest.raises(ValueError, match="a response must be 0 or 1"):
       estimator(np.full((1, 4), 0.5), _ITEMS)
+
+  @pytest.mark.parametrize("estimator", _ESTIMATORS.values(), ids=_ESTIMATORS.keys())
+  @pytest.mark.parametrize(("column", "value"), [(0, _NAN), (1, _NAN), (1, math.inf)], ids=["nan_a", "nan_b", "inf_b"])
+  @pytest.mark.parametrize("n_rows", [1, 3], ids=["one", "several"])
+  def test_items_with_a_parameter_that_is_not_finite_are_rejected(
+    self, estimator: Callable[..., AbilityEstimates], column: int, value: float, n_rows: int
+  ) -> None:
+    """An item with a NaN or infinite parameter fails before any search, naming the item, for one examinee or several.
+
+    Unchecked, maximum likelihood and MAP gave -6 to every examinee for a NaN parameter, EAP raised an error that named
+    the examinees and the WLE one that named nothing.
+    """
+    items = _ITEMS.copy()
+    items[2, column] = value
+
+    with pytest.raises(ValueError, match=r"items\[2\] is \[.*\]; item parameters must be finite numbers"):
+      estimator(_RESPONSES[:n_rows], items)
 
   @pytest.mark.parametrize(
     "estimator",
@@ -701,50 +675,6 @@ class TestMaximumLikelihood:
     assert estimates.evaluations[0] == 2
 
 
-class TestRootSearch:
-  """The WLE's root search over many brackets, one bracket at a time."""
-
-  @staticmethod
-  def _lines(theta: FloatArray, rows: IntArray) -> FloatArray:
-    """Row 0: 1 - 2 theta, NaN at 0.5; row 1: a step from 1 to -1 at 1e-200; row 2: 1.1 - 2 theta."""
-    nan_at_half = np.where(theta == 0.5, _NAN, 1.0 - 2.0 * theta)
-    step = np.where(theta > 1e-200, -1.0, 1.0)
-    return np.select([rows == 0, rows == 1], [nan_at_half, step], 1.1 - 2.0 * theta)
-
-  def test_a_failed_search_fails_its_own_bracket_alone(self) -> None:
-    """A NaN value or a search out of iterations fails only its bracket, and the ends are not evaluated again.
-
-    Row 0's line has values of equal size at the ends of [0, 1], so brentq first tries 0.5, where it is NaN. Row 1's
-    step leaves brentq only bisection, and with a tolerance of 1e-300 it needs about 700 halvings of [-1, 1], beyond
-    its 100 iterations. Row 2's line is exact under interpolation: one step from the ends' values lands on its root,
-    1.1 / 2 = 0.55, where it is 0. A search that let one bracket's failure reach another's, or raised, fails, and so
-    does one that evaluated the ends again, which counts 3 evaluations for row 2.
-    """
-    rows = np.array([0, 1, 2])
-    ends = (np.array([0.0, -1.0, 0.0]), np.array([1.0, 1.0, 1.0]))
-    values = (self._lines(ends[0], rows), self._lines(ends[1], rows))
-
-    roots, used, failed = _search._roots(self._lines, rows, ends, values, tol=1e-300)  # noqa: SLF001
-
-    np.testing.assert_array_equal(failed, [True, True, False])
-    assert np.isnan(roots[:2]).all()
-    assert roots[2] == 1.1 / 2.0
-    np.testing.assert_array_equal(used, [0, 0, 1])
-
-  def test_one_bracket_out_of_iterations_raises(self) -> None:
-    """One bracket's search out of brentq's iterations raises a RuntimeError rather than return the point it reached.
-
-    Row 1's step needs about 700 halvings of [-1, 1] at a tolerance of 1e-300, beyond brentq's 100 iterations. A
-    search that took brentq's last point for a root returns a number.
-    """
-
-    def step(theta: float) -> float:
-      return float(self._lines(np.array([theta]), np.array([1]))[0])
-
-    with pytest.raises(RuntimeError, match="has not converged after 100 iterations"):
-      _search._root(step, -1.0, 1.0, 1.0, -1.0, tol=1e-300)  # noqa: SLF001
-
-
 class TestFallback:
   """The estimator a maximum likelihood estimate falls back to where it is not finite."""
 
@@ -867,30 +797,6 @@ class TestMaximumAPosteriori:
 
     assert estimates.theta[0] == 0.3
     assert estimates.evaluations[0] == 5
-
-  @pytest.mark.parametrize("sd", [1e160, 1e200])
-  def test_a_normal_prior_wider_than_any_float_precision_is_flat(self, sd: float) -> None:
-    """A normal prior so wide that 1 / sd^2 underflows leaves the likelihood's maximum within the bounds.
-
-    The reference is the argmax of the written-out log-likelihood on a dense grid. Computing the prior's precision as
-    sd**2 overflowed and raised OverflowError.
-    """
-    items = np.array([[1.2, -1.0, 0.2, 1.0], [0.8, 0.0, 0.1, 0.95], [1.6, 0.7, 0.25, 1.0]])
-    pattern = np.array([1.0, 0.0, 1.0])
-    fine = np.linspace(-6.0, 6.0, 120_001)
-
-    estimates = maximum_a_posteriori(_rows(pattern), items, log_prior=normal_log_prior(0.3, sd))
-
-    assert estimates.theta[0] == pytest.approx(fine[np.argmax(_log_likelihood(fine, items, pattern))], abs=1e-4)
-
-  def test_a_normal_prior_narrower_than_any_float_precision_has_no_mass_between_points(self) -> None:
-    """A normal prior so narrow that 1 / sd^2 overflows has no mass at the search points, the documented error.
-
-    Its mean, 0.33, is none of the 201 points, where the log-density is -inf. Computing the precision as 1 / sd**2
-    raised ZeroDivisionError.
-    """
-    with pytest.raises(ValueError, match="not finite at any of the 201 search points"):
-      maximum_a_posteriori(_rows([1.0, 0.0]), _ITEMS[:2], log_prior=normal_log_prior(0.33, 1e-200))
 
   def test_a_prior_that_writes_into_the_abilities_it_is_given_raises(self) -> None:
     """A prior must not write into the abilities it is given, and one that does raises instead of moving the estimate.
@@ -1375,64 +1281,6 @@ class TestWeightedLikelihood:
       alone = weighted_likelihood(matrix[row : row + 1], items)
       np.testing.assert_allclose(together.theta[row], alone.theta[0], rtol=1e-12)
       assert together.evaluations[row] == alone.evaluations[0], row
-
-  @staticmethod
-  def _nan_on_first_step() -> tuple[FloatArray, float]:
-    """Return three items whose modified score, after answers 1, 0 and 1, is NaN where brentq first steps, and there.
-
-    An item of slope 1e300 adds exactly 0 to the modified score at every point of the scan, and NaN at its difficulty,
-    where a times P' overflows before it meets P'' = 0. Its difficulty is the first point SciPy's brentq tries after a
-    correct answer to an item at -0.4 and an incorrect one to an item at 0.9.
-    """
-    items = np.array([[1.0, -0.4, 0.0, 1.0], [1.3, 0.9, 0.0, 1.0], [1e300, 0.0, 0.0, 1.0]])
-    score = _search._Examinee.of(np.array([1.0, 0.0]), items[:2]).modified_score_at  # noqa: SLF001
-    scan = np.linspace(-6.0, 6.0, 121)
-    turn = next(k for k in range(120) if score(scan[k]) > 0.0 >= score(scan[k + 1]))
-    tried: list[float] = []
-    brentq(lambda theta: tried.append(theta) or score(theta), scan[turn], scan[turn + 1], xtol=1e-6)
-    items[2, 1] = tried[2]
-    return items, tried[2]
-
-  # the steep item overflows at its difficulty, alone as together
-  @pytest.mark.filterwarnings("ignore::RuntimeWarning")
-  def test_a_row_whose_root_search_meets_a_nan_score_raises_as_alone(self) -> None:
-    """A row whose root search meets a NaN modified score raises SciPy's brentq's ValueError in a matrix as alone.
-
-    The row's third item makes the score NaN where Brent's method first steps (:py:meth:`_nan_on_first_step`). A batch
-    that took the NaN point for a root, instead of searching the row alone, returns an estimate.
-    """
-    items, nan_at = self._nan_on_first_step()
-    matrix = np.array([[1.0, 0.0, _NAN], [1.0, 0.0, 1.0]])
-    message = re.escape(f"x={nan_at} is NaN; solver cannot continue")
-
-    with pytest.raises(ValueError, match=message):
-      weighted_likelihood(matrix[1:], items)
-    with pytest.raises(ValueError, match=message):
-      weighted_likelihood(matrix, items)
-
-  # the steep item overflows at its difficulty, alone as together
-  @pytest.mark.filterwarnings("ignore::RuntimeWarning")
-  def test_rows_warn_and_raise_in_their_order(self) -> None:
-    """A row's ranking warning comes before a later row's error, and not at all after an earlier row's error.
-
-    The ranking row answered only an item of slope 200 with c = 0.2, wrongly, whose ranking integral does not
-    converge; the failing row's third item makes its score NaN where Brent's method first steps. A batch that warned
-    after the loop, or handled the failing rows first, breaks one order or the other.
-    """
-    nan_items, _ = self._nan_on_first_step()
-    items = np.vstack([[[200.0, 0.0, 0.2, 1.0]], nan_items])
-    ranking, failing = [0.0, _NAN, _NAN, _NAN], [_NAN, 1.0, 0.0, 1.0]
-
-    with (
-      pytest.warns(IntegrationWarning, match=r"examinee in row 0: .*subdivisions"),
-      pytest.raises(ValueError, match="is NaN"),
-    ):
-      weighted_likelihood(np.array([ranking, failing]), items)
-    with warnings.catch_warnings(record=True) as caught:
-      warnings.simplefilter("always", IntegrationWarning)
-      with pytest.raises(ValueError, match="is NaN"):
-        weighted_likelihood(np.array([failing, ranking]), items)
-    assert not [warning for warning in caught if issubclass(warning.category, IntegrationWarning)]
 
   def test_a_ranking_integral_that_does_not_converge_warns_from_the_callers_line(self) -> None:
     """A ranking integral that does not converge warns, naming the row, from the line that called the estimator.

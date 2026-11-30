@@ -299,8 +299,8 @@ def person_mean_squares(responses: npt.ArrayLike, items: npt.ArrayLike, theta: n
   TypeError
       If the responses are neither Booleans, integers nor floats, or ``theta`` holds values other than numbers.
   ValueError
-      If ``items`` is not an ``(n, 4)`` matrix, ``responses`` is not a matrix with one column per item, a response is
-      not 0, 1 or NaN, or ``theta`` does not hold one ability per row of ``responses``.
+      If ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per
+      item, a response is not 0, 1 or NaN, or ``theta`` does not hold one ability per row of ``responses``.
 
   Examples
   --------

@@ -577,8 +577,8 @@ def log_likelihood(theta: float | FloatArray, responses: npt.ArrayLike, items: F
   TypeError
       If the responses are neither Booleans, integers nor floats.
   ValueError
-      If ``items`` is not an ``(n, 4)`` matrix, ``responses`` is not a matrix with one column per item, or a response
-      is not 0, 1 or NaN.
+      If ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per
+      item, or a response is not 0, 1 or NaN.
 
   Examples
   --------
@@ -616,8 +616,8 @@ def log_likelihood_function(responses: npt.ArrayLike, items: FloatArray) -> Call
   TypeError
       If the responses are neither Booleans, integers nor floats.
   ValueError
-      If ``items`` is not an ``(n, 4)`` matrix, ``responses`` is not a matrix with one column per item, or a response
-      is not 0, 1 or NaN.
+      If ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per
+      item, or a response is not 0, 1 or NaN.
 
   Examples
   --------
@@ -664,7 +664,7 @@ def number_correct_probabilities(theta: float | FloatArray, items: FloatArray) -
   Raises
   ------
   ValueError
-      If ``items`` is not an ``(n, 4)`` matrix.
+      If ``items`` is not an ``(n, 4)`` matrix of finite numbers.
 
   Examples
   --------

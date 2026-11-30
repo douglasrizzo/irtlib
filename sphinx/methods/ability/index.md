@@ -22,6 +22,13 @@ likelihood of examinee $j$'s responses $u_{ij}$, the product of $P_i^{u_{ij}} Q_
 the items $i$ it answered, and $I(\theta)$ the test information of those items, both as
 {doc}`/methods/models/item-response-functions` defines them.
 
+An item with a parameter that is NaN or infinite is an error that names the item. The guarantees on
+these pages hold for the parameters and priors a calibration gives. Values whose arithmetic can
+leave the range of a double, such as a discrimination above about $5.6 \times 10^{102}$ or a normal
+prior with a standard deviation near $10^{-154}$, give NumPy's warnings or SciPy's errors, and an
+estimate may then be NaN or differ between a matrix and a row alone
+({doc}`ADR-0014 </adr/0014-numerical-domain>`).
+
 | Estimator | Standard error | Responses all correct or all incorrect | No item answered |
 |---|---|---|---|
 | {doc}`ml` | $1/\sqrt{I(\hat\theta)}$ | $\pm\infty$, or the bound they point to | NaN |

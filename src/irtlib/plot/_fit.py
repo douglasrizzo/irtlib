@@ -645,9 +645,7 @@ def _standardized_residuals(row: FloatArray, theta: float, items: FloatArray) ->
   # (u - P) / sqrt(P Q) is sqrt(Q / P) for a correct response and -sqrt(P / Q) for an incorrect one, which the
   # log-probabilities give without rounding P or Q to 0 far from the difficulty
   sign = 2 * row - 1
-  # a residual beyond the largest float, past some 1,420 units of a (theta - b) from the difficulty, is infinite
-  with numpy.errstate(over="ignore"):
-    return sign * numpy.exp(sign * (log_q - log_p) / 2)
+  return sign * numpy.exp(sign * (log_q - log_p) / 2)
 
 
 def _draw_fit_map(ax: Axes, x: FloatArray, fit_t: FloatArray, label: str | None) -> None:

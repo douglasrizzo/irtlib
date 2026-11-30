@@ -201,8 +201,8 @@ def expected_a_posteriori(
       If the responses are neither Booleans, integers nor floats.
   ValueError
       If ``grid_prior`` is given together with ``grid`` or ``log_prior``. Also if ``items`` is not an ``(n, 4)``
-      matrix, ``responses`` is not a matrix with one column per item, a response is not 0, 1 or NaN, or the log-prior
-      is NaN or +inf at a node or has no mass on the grid.
+      matrix of finite numbers, ``responses`` is not a matrix with one column per item, a response is not 0, 1 or NaN,
+      or the log-prior is NaN or +inf at a node or has no mass on the grid.
 
   Examples
   --------
@@ -281,8 +281,9 @@ def number_correct_eap(
   Raises
   ------
   ValueError
-      If ``items`` is not an ``(n, 4)`` matrix, the log-prior is NaN or +inf at a node or has no mass on the grid, or a
-      number correct has probability 0 on the grid, as on a long test under a prior far from its items.
+      If ``items`` is not an ``(n, 4)`` matrix of finite numbers, the log-prior is NaN or +inf at a node or has no
+      mass on the grid, or a number correct has probability 0 on the grid, as on a long test under a prior far from its
+      items.
 
   Examples
   --------
@@ -355,9 +356,9 @@ def maximum_a_posteriori(
   TypeError
       If the responses are neither Booleans, integers nor floats.
   ValueError
-      If ``tol`` is not positive, ``bounds`` is not a finite interval, ``items`` is not an ``(n, 4)`` matrix,
-      ``responses`` is not a matrix with one column per item, a response is not 0, 1 or NaN, or the log-posterior is
-      not finite at any search point.
+      If ``tol`` is not positive, ``bounds`` is not a finite interval, ``items`` is not an ``(n, 4)`` matrix of
+      finite numbers, ``responses`` is not a matrix with one column per item, a response is not 0, 1 or NaN, or the
+      log-posterior is not finite at any search point.
 
   Examples
   --------
@@ -440,9 +441,6 @@ def _posterior_modes(
 def _normal_prior_terms(log_prior: LogPrior) -> _PriorTerms | None:
   """Return a normal prior's terms for the searches' derivatives; None for any other prior.
 
-  A normal prior whose precision, 1 / sd^2, is not a finite positive float, from a standard deviation near the floats'
-  limits, also gives None, leaving its posterior to the search without derivatives.
-
   Returns
   -------
   _PriorTerms or None
@@ -451,10 +449,7 @@ def _normal_prior_terms(log_prior: LogPrior) -> _PriorTerms | None:
   if not isinstance(log_prior, _NormalLogPrior):
     return None
   inverse = 1.0 / log_prior.sd
-  precision = inverse * inverse
-  if not 0.0 < precision < math.inf:
-    return None
-  return _PriorTerms(log_prior, log_prior.mean, precision)
+  return _PriorTerms(log_prior, log_prior.mean, inverse * inverse)
 
 
 def _posterior_derivatives(examinee: _Examinee, prior: _PriorTerms | None) -> _Derivatives | None:
@@ -523,8 +518,8 @@ def maximum_likelihood(
       If the responses are neither Booleans, integers nor floats.
   ValueError
       If both ``bounds`` and ``fallback`` are given, ``bounds`` is not a finite interval, ``tol`` is not positive,
-      ``items`` is not an ``(n, 4)`` matrix, ``responses`` is not a matrix with one column per item, a response is not
-      0, 1 or NaN, or the fallback does not return one estimate per row it is given.
+      ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per item,
+      a response is not 0, 1 or NaN, or the fallback does not return one estimate per row it is given.
 
   Examples
   --------
@@ -802,8 +797,8 @@ def weighted_likelihood(
   TypeError
       If the responses are neither Booleans, integers nor floats.
   ValueError
-      If ``bounds`` is not a finite interval, ``tol`` is not positive, ``items`` is not an ``(n, 4)`` matrix,
-      ``responses`` is not a matrix with one column per item, or a response is not 0, 1 or NaN.
+      If ``bounds`` is not a finite interval, ``tol`` is not positive, ``items`` is not an ``(n, 4)`` matrix of
+      finite numbers, ``responses`` is not a matrix with one column per item, or a response is not 0, 1 or NaN.
 
   Examples
   --------
@@ -884,8 +879,8 @@ def _outward_bounds(values: FloatArray, bounds: _Bounds) -> list[float]:
 def _weighted_likelihood_roots(matrix: FloatArray, items: FloatArray, bounds: _Bounds, tol: float) -> AbilityEstimates:
   """Return what :py:func:`_weighted_likelihood_root` returns for each row, every row's scan and roots at once.
 
-  The rows with several maxima, or none, are ranked one at a time, and those whose root search fails are searched
-  alone, so that each raises or warns as it does alone, in the order of the rows.
+  The rows with several maxima, or none, are ranked one at a time, each warning as it does alone, in the order of the
+  rows.
 
   Returns
   -------
@@ -904,16 +899,11 @@ def _weighted_likelihood_roots(matrix: FloatArray, items: FloatArray, bounds: _B
   for k in numpy.flatnonzero(~settled).tolist():
     row = int(rows[k])
     examinee = _Examinee.of(matrix[row, batch.answered[row]], items[batch.answered[row]])
-    if scans.failed[scans.of_row(k)].any():
-      theta[row], _, evaluations[row], messages = _weighted_likelihood_root(
-        examinee.responses, examinee.items, bounds, tol
-      )
-    else:
-      found, ranking_evaluations, messages = _most_likely(
-        examinee.modified_score_at, bounds[0], scans.candidates(k, bounds)
-      )
-      theta[row] = found
-      evaluations[row] += ranking_evaluations
+    found, ranking_evaluations, messages = _most_likely(
+      examinee.modified_score_at, bounds[0], scans.candidates(k, bounds)
+    )
+    theta[row] = found
+    evaluations[row] += ranking_evaluations
     _warn_ranking(row, messages)
   return AbilityEstimates(
     theta, _inverse_root_information(batch, theta), evaluations, numpy.zeros(theta.size, dtype=bool)
@@ -933,8 +923,6 @@ class _Scans:
   """Each bracket's root."""
   used: IntArray
   """Each bracket's evaluations of the modified score, besides the two at its ends."""
-  failed: BoolArray
-  """Whether each bracket's search failed, where it raises for the row alone."""
   starts: IntArray
   """Where each row's brackets start, and after the last row's, where they end."""
 
@@ -944,14 +932,14 @@ class _Scans:
     scan = numpy.linspace(*bounds, _SCAN_POINTS)
     values = batch.modified_score_grid(scan, rows)
     owner, index = numpy.divmod(_brackets(values), scan.size - 1)
-    roots, used, failed = _roots(
+    roots, used = _roots(
       batch.modified_score,
       rows[owner],
       (scan[index], scan[index + 1]),
       (values[owner, index], values[owner, index + 1]),
       tol=tol,
     )
-    return cls(values, owner, roots, used, failed, numpy.searchsorted(owner, numpy.arange(rows.size + 1)))
+    return cls(values, owner, roots, used, numpy.searchsorted(owner, numpy.arange(rows.size + 1)))
 
   def of_row(self, k: int) -> slice:
     """Return the brackets of the row at position ``k``, which are consecutive."""
@@ -964,10 +952,8 @@ class _Scans:
 
   @property
   def settled(self) -> BoolArray:
-    """Return whether each row has a single maximum, found without a failed search."""
-    failed = numpy.zeros(self.values.shape[0], dtype=bool)
-    failed[self.owner[self.failed]] = True
-    return (self.n_candidates == 1) & ~failed
+    """Return whether each row has a single maximum."""
+    return self.n_candidates == 1
 
   def only_candidate(self, bounds: _Bounds) -> FloatArray:
     """Return the maximum of each row that has one: its root, else the bound the score points out of."""

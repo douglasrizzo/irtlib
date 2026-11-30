@@ -15,8 +15,6 @@ type LogPrior = Callable[[FloatArray], FloatArray]
 
 _MIN_NODES = 2
 _POSTERIOR_NDIM = 2
-# from this sd up, a squared standardized deviation overflows only beyond 1e54 from the mean, where NumPy warns of it
-_UNGUARDED_SD = 1e-100
 
 
 def normal_log_prior(mean: float = 0.0, sd: float = 1.0) -> LogPrior:
@@ -73,15 +71,6 @@ class _NormalLogPrior:
 
   def __call__(self, theta: FloatArray) -> FloatArray:
     """Return the log-density at each ability."""
-    if self.sd >= _UNGUARDED_SD:
-      return self._log_density(theta)
-    with numpy.errstate(over="ignore"):
-      return self._log_density(theta)
-
-  def _log_density(self, theta: FloatArray) -> FloatArray:
-    """Return the log-density at each ability, a squared deviation that overflows giving -inf."""
-    # from the standardized deviation and log(sd), finite for every finite, positive sd, where the variance, 2*pi
-    # times it, or a squared deviation over it can overflow
     deviation = (theta - self.mean) / self.sd
     return -0.5 * deviation * deviation - self._log_scale
 
@@ -414,8 +403,8 @@ def _posterior_and_log_sums(log_likelihood: FloatArray, log_masses: FloatArray) 
       f"{log_likelihood.shape}"
     )
     raise ValueError(msg)
-  # finite terms can overflow to -inf, and +inf meets the prior's -inf as NaN: the checks below name both
-  with numpy.errstate(over="ignore", invalid="ignore"):
+  # a log-likelihood of +inf meets the prior's -inf as NaN, which the checks below name
+  with numpy.errstate(invalid="ignore"):
     log_joint = log_likelihood + log_masses
   # a log-joint finite at every node has mass in every row and no NaN or +inf log-likelihood, so it passes both checks
   if not numpy.isfinite(log_joint).all():

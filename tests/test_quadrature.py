@@ -72,10 +72,6 @@ def _zero_everywhere(theta: FloatArray) -> FloatArray:
   return np.full_like(theta, -np.inf)
 
 
-def _minus_1e308_everywhere(theta: FloatArray) -> FloatArray:
-  return np.full_like(theta, -1e308)
-
-
 @pytest.mark.parametrize(("mean", "sd"), [(0.0, 1.0), (0.5, 2.0), (-1.5, 0.3)])
 def test_normal_log_prior_is_the_normal_log_density(mean: float, sd: float) -> None:
   """The prior's values are SciPy's normal log-density; fails if the variance, the constant or the mean is wrong."""
@@ -120,51 +116,6 @@ def test_normal_log_prior_rejects_an_invalid_mean_or_sd(mean: float, sd: float, 
   """A mean that is not finite, or a standard deviation that is not finite and positive, is an error."""
   with pytest.raises(ValueError, match=match):
     normal_log_prior(mean, sd)
-
-
-@pytest.mark.parametrize("sd", [6e153, 1e200, np.float64(1e200)])
-def test_a_very_wide_normal_prior_is_flat_at_minus_log_sd(sd: float) -> None:
-  """With 2 pi sd^2 past the largest float, the log-density is still -log(sd) - log(2 pi)/2 at every ability.
-
-  Over [-6, 6] the term -(theta / sd)^2 / 2 is below 1e-300, so the closed form is flat. A log-density computed from
-  the variance is -inf everywhere (6e153) or overflows with a warning, which the test suite turns into an error.
-  """
-  theta = np.array([-6.0, 0.0, 6.0])
-
-  log_density = normal_log_prior(0.0, sd)(theta)
-
-  np.testing.assert_allclose(log_density, -math.log(sd) - 0.5 * math.log(2 * math.pi), rtol=1e-15)
-
-
-@pytest.mark.parametrize("sd", [1e-161, 1e-200])
-def test_a_very_narrow_normal_prior_has_a_density_only_at_its_mean(sd: float) -> None:
-  """With sd^2 near or below the smallest float, the log-density is -inf off the mean and finite at it.
-
-  At the mean it is -log(sd) - log(2 pi)/2; 0.05 and 1 away from it, the squared standardized deviation is past the
-  largest float, so the density is 0. A log-density computed from the variance overflows or divides by 0 with a
-  warning, which the test suite turns into an error, or is NaN at the mean.
-  """
-  theta = np.array([0.0, 0.05, 1.05])
-
-  log_density = normal_log_prior(0.05, sd)(theta)
-
-  assert log_density[0] == -np.inf
-  assert log_density[2] == -np.inf
-  assert log_density[1] == pytest.approx(-math.log(sd) - 0.5 * math.log(2 * math.pi), rel=1e-15)
-
-
-def test_a_prior_with_sd_just_below_1e_100_gives_minus_infinity_where_the_square_overflows() -> None:
-  """With sd = 9e-101, an ability 1e55 from the mean has a squared standardized deviation past the largest float.
-
-  Its log-density is -inf, and the overflow raises no warning. A guard that covers only smaller standard deviations
-  warns of the overflow, which the test suite turns into an error.
-  """
-  sd = 9e-101
-
-  log_density = normal_log_prior(0.0, sd)(np.array([0.0, 1e55]))
-
-  assert log_density[1] == -np.inf
-  assert log_density[0] == pytest.approx(-math.log(sd) - 0.5 * math.log(2 * math.pi), rel=1e-15)
 
 
 @pytest.mark.parametrize(
@@ -567,19 +518,6 @@ def test_one_examinee_with_an_undefined_or_massless_posterior_is_an_error(
 
   with pytest.raises(ValueError, match=match):
     posterior(np.array([log_likelihood]), grid, uniform_log_prior(-1.0, 1.0))
-
-
-def test_a_log_joint_that_overflows_at_every_node_has_no_mass() -> None:
-  """A finite log-likelihood and log-prior whose sum overflows to -inf at every node leave no mass: an error.
-
-  Both are -1e308 at the three nodes of a grid with unit weights, so each passes its own check, and their sum is -inf.
-  Deciding the checks on the log-likelihood alone returns NaN after a warning of the overflow, which the test suite
-  turns into an error.
-  """
-  grid = QuadratureGrid.uniform(3, -1.0, 1.0)
-
-  with pytest.raises(ValueError, match=r"no mass at any node for the examinees in rows \[0\]"):
-    posterior(np.full((1, 3), -1e308), grid, _minus_1e308_everywhere)
 
 
 @pytest.mark.parametrize("shape", [(121,), (2, 120), (2, 121, 1)])

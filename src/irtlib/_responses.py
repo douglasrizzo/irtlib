@@ -60,7 +60,7 @@ def response_matrix(responses: npt.ArrayLike) -> FloatArray:
 
 
 def item_matrix(items: npt.ArrayLike) -> FloatArray:
-  """Return an item matrix as a new float array, after checking its shape.
+  """Return an item matrix as a new float array, after checking its shape and that every parameter is finite.
 
   Parameters
   ----------
@@ -75,12 +75,18 @@ def item_matrix(items: npt.ArrayLike) -> FloatArray:
   Raises
   ------
   ValueError
-      If ``items`` is not an ``(n, 4)`` matrix.
+      If ``items`` is not an ``(n, 4)`` matrix, or a parameter is NaN or infinite; the message names the first such
+      item by its row.
   """
   # a float copy, so that 1 - d cannot wrap around in an unsigned integer type
   items = numpy.array(items, dtype=float)
   if items.shape[1:] != (_N_COLUMNS,):
     msg = f"items must be an (n, 4) matrix, one row per item, got shape {items.shape}"
+    raise ValueError(msg)
+  finite = numpy.isfinite(items).all(axis=1)
+  if not finite.all():
+    item = int(numpy.flatnonzero(~finite)[0])
+    msg = f"items[{item}] is {items[item].tolist()}; item parameters must be finite numbers"
     raise ValueError(msg)
   return items
 
@@ -105,8 +111,8 @@ def responses_and_items(responses: npt.ArrayLike, items: npt.ArrayLike) -> tuple
   TypeError
       If the responses are neither Booleans, integers nor floats.
   ValueError
-      If ``items`` is not an ``(n, 4)`` matrix, ``responses`` is not a matrix with one column per item, or a response
-      is not 0, 1 or NaN.
+      If ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per
+      item, or a response is not 0, 1 or NaN.
   """
   items = item_matrix(items)
   matrix = response_matrix(responses)
