@@ -10,7 +10,7 @@ import numpy
 import numpy.typing as npt
 
 from . import irt
-from ._responses import _N_COLUMNS
+from ._responses import item_matrix
 from .typing import FloatArray
 
 
@@ -88,12 +88,4 @@ def _item_matrix(items: FloatArray) -> FloatArray:
   if matrix.dtype.kind not in "iuf":
     msg = f"items holds {matrix.dtype} values; item parameters must be real numbers"
     raise TypeError(msg)
-  matrix = matrix.astype(float)
-  if matrix.shape[1:] != (_N_COLUMNS,):
-    msg = f"items must be a matrix with one row [a, b, c, d] per item, shape (n_items, 4), got shape {matrix.shape}"
-    raise ValueError(msg)
-  if not numpy.isfinite(matrix).all():
-    item = int(numpy.flatnonzero(~numpy.isfinite(matrix).all(axis=1))[0])
-    msg = f"items[{item}] is {matrix[item].tolist()}; item parameters must be finite numbers"
-    raise ValueError(msg)
-  return matrix
+  return item_matrix(matrix)

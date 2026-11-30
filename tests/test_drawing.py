@@ -114,8 +114,12 @@ def test_rejects_abilities_that_are_not_one_finite_number_per_examinee(
 @pytest.mark.parametrize(
   ("items", "message"),
   [
-    pytest.param(np.array([1.0, 0.0, 0.0, 1.0]), "shape (n_items, 4), got shape (4,)", id="one row"),
-    pytest.param(np.ones((2, 3)), "shape (n_items, 4), got shape (2, 3)", id="three columns"),
+    pytest.param(
+      np.array([1.0, 0.0, 0.0, 1.0]), "items must be an (n, 4) matrix, one row per item, got shape (4,)", id="one row"
+    ),
+    pytest.param(
+      np.ones((2, 3)), "items must be an (n, 4) matrix, one row per item, got shape (2, 3)", id="three columns"
+    ),
     pytest.param(
       np.array([[1.0, 0.0, 0.0, 1.0], [1.0, np.nan, 0.0, 1.0]]),
       "items[1] is [1.0, nan, 0.0, 1.0]; item parameters must be finite numbers",

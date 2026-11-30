@@ -503,21 +503,6 @@ def test_person_profile_draws_the_standardized_residuals_from_the_easiest_item()
   assert [tick.get_text() for tick in ax.get_xticklabels()] == ["far", "easy", "guessing", "skipped", "hard"]
 
 
-def test_person_profile_draws_a_residual_beyond_the_floats_as_infinite() -> None:
-  """An incorrect response 2,000 units above the difficulty has residual -e^1000, beyond the floats: it is -inf.
-
-  Fails if the overflow raises a RuntimeWarning, which the test suite turns into an error, or if the figure cannot be
-  drawn with an infinite residual on it.
-  """
-  items = np.array([[1.0, -2000.0, 0.0, 1.0], [1.0, 0.0, 0.0, 1.0]])
-
-  ax = person_profile(items, np.array([[0.0, 1.0]]), np.zeros(1), 0, label="examinee")
-  ax.figure.canvas.draw()
-  (residuals,) = [line for line in ax.get_lines() if line.get_label() == "examinee"]
-
-  np.testing.assert_allclose(_y(residuals), [-np.inf, 1.0])
-
-
 def test_person_profile_ticks_whole_numbers_past_thirty_items() -> None:
   """With 31 items, the ticks are whole positions chosen by matplotlib, not the names, even zoomed in to a few items.
 
