@@ -686,8 +686,8 @@ An examinee who answered no item, or whose ability is infinite or NaN, gets NaN 
 <dd class="field-odd"><dl class="simple">
 <dt>TypeError</dt><dd><p>If the responses are neither Booleans, integers nor floats, or <code class="docutils literal notranslate"><span class="pre">theta</span></code> holds values other than numbers.</p>
 </dd>
-<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">items</span></code> is not an <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">4)</span></code> matrix, <code class="docutils literal notranslate"><span class="pre">responses</span></code> is not a matrix with one column per item, a response is
-not 0, 1 or NaN, or <code class="docutils literal notranslate"><span class="pre">theta</span></code> does not hold one ability per row of <code class="docutils literal notranslate"><span class="pre">responses</span></code>.</p>
+<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">items</span></code> is not an <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">4)</span></code> matrix of finite numbers, <code class="docutils literal notranslate"><span class="pre">responses</span></code> is not a matrix with one column per
+item, a response is not 0, 1 or NaN, or <code class="docutils literal notranslate"><span class="pre">theta</span></code> does not hold one ability per row of <code class="docutils literal notranslate"><span class="pre">responses</span></code>.</p>
 </dd>
 </dl>
 </dd>

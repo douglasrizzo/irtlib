@@ -622,8 +622,8 @@
 <span class="sd">      If the responses are neither Booleans, integers nor floats.</span>
 <span class="sd">  ValueError</span>
 <span class="sd">      If ``grid_prior`` is given together with ``grid`` or ``log_prior``. Also if ``items`` is not an ``(n, 4)``</span>
-<span class="sd">      matrix, ``responses`` is not a matrix with one column per item, a response is not 0, 1 or NaN, or the log-prior</span>
-<span class="sd">      is NaN or +inf at a node or has no mass on the grid.</span>
+<span class="sd">      matrix of finite numbers, ``responses`` is not a matrix with one column per item, a response is not 0, 1 or NaN,</span>
+<span class="sd">      or the log-prior is NaN or +inf at a node or has no mass on the grid.</span>
 
 <span class="sd">  Examples</span>
 <span class="sd">  --------</span>
@@ -708,8 +708,9 @@
 <span class="sd">  Raises</span>
 <span class="sd">  ------</span>
 <span class="sd">  ValueError</span>
-<span class="sd">      If ``items`` is not an ``(n, 4)`` matrix, the log-prior is NaN or +inf at a node or has no mass on the grid, or a</span>
-<span class="sd">      number correct has probability 0 on the grid, as on a long test under a prior far from its items.</span>
+<span class="sd">      If ``items`` is not an ``(n, 4)`` matrix of finite numbers, the log-prior is NaN or +inf at a node or has no</span>
+<span class="sd">      mass on the grid, or a number correct has probability 0 on the grid, as on a long test under a prior far from its</span>
+<span class="sd">      items.</span>
 
 <span class="sd">  Examples</span>
 <span class="sd">  --------</span>
@@ -785,9 +786,9 @@
 <span class="sd">  TypeError</span>
 <span class="sd">      If the responses are neither Booleans, integers nor floats.</span>
 <span class="sd">  ValueError</span>
-<span class="sd">      If ``tol`` is not positive, ``bounds`` is not a finite interval, ``items`` is not an ``(n, 4)`` matrix,</span>
-<span class="sd">      ``responses`` is not a matrix with one column per item, a response is not 0, 1 or NaN, or the log-posterior is</span>
-<span class="sd">      not finite at any search point.</span>
+<span class="sd">      If ``tol`` is not positive, ``bounds`` is not a finite interval, ``items`` is not an ``(n, 4)`` matrix of</span>
+<span class="sd">      finite numbers, ``responses`` is not a matrix with one column per item, a response is not 0, 1 or NaN, or the</span>
+<span class="sd">      log-posterior is not finite at any search point.</span>
 
 <span class="sd">  Examples</span>
 <span class="sd">  --------</span>
@@ -871,9 +872,6 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_normal_prior_terms</span><span class="p">(</span><span class="n">log_prior</span><span class="p">:</span> <span class="n">LogPrior</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_PriorTerms</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""Return a normal prior's terms for the searches' derivatives; None for any other prior.</span>
 
-<span class="sd">  A normal prior whose precision, 1 / sd^2, is not a finite positive float, from a standard deviation near the floats'</span>
-<span class="sd">  limits, also gives None, leaving its posterior to the search without derivatives.</span>
-
 <span class="sd">  Returns</span>
 <span class="sd">  -------</span>
 <span class="sd">  _PriorTerms or None</span>
@@ -882,10 +880,7 @@
   <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">log_prior</span><span class="p">,</span> <span class="n">_NormalLogPrior</span><span class="p">):</span>
     <span class="k">return</span> <span class="kc">None</span>
   <span class="n">inverse</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">log_prior</span><span class="o">.</span><span class="n">sd</span>
-  <span class="n">precision</span> <span class="o">=</span> <span class="n">inverse</span> <span class="o">*</span> <span class="n">inverse</span>
-  <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="n">precision</span> <span class="o">&lt;</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">:</span>
-    <span class="k">return</span> <span class="kc">None</span>
-  <span class="k">return</span> <span class="n">_PriorTerms</span><span class="p">(</span><span class="n">log_prior</span><span class="p">,</span> <span class="n">log_prior</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">_PriorTerms</span><span class="p">(</span><span class="n">log_prior</span><span class="p">,</span> <span class="n">log_prior</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="n">inverse</span> <span class="o">*</span> <span class="n">inverse</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_posterior_derivatives</span><span class="p">(</span><span class="n">examinee</span><span class="p">:</span> <span class="n">_Examinee</span><span class="p">,</span> <span class="n">prior</span><span class="p">:</span> <span class="n">_PriorTerms</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Derivatives</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -956,8 +951,8 @@
 <span class="sd">      If the responses are neither Booleans, integers nor floats.</span>
 <span class="sd">  ValueError</span>
 <span class="sd">      If both ``bounds`` and ``fallback`` are given, ``bounds`` is not a finite interval, ``tol`` is not positive,</span>
-<span class="sd">      ``items`` is not an ``(n, 4)`` matrix, ``responses`` is not a matrix with one column per item, a response is not</span>
-<span class="sd">      0, 1 or NaN, or the fallback does not return one estimate per row it is given.</span>
+<span class="sd">      ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per item,</span>
+<span class="sd">      a response is not 0, 1 or NaN, or the fallback does not return one estimate per row it is given.</span>
 
 <span class="sd">  Examples</span>
 <span class="sd">  --------</span>
@@ -1238,8 +1233,8 @@
 <span class="sd">  TypeError</span>
 <span class="sd">      If the responses are neither Booleans, integers nor floats.</span>
 <span class="sd">  ValueError</span>
-<span class="sd">      If ``bounds`` is not a finite interval, ``tol`` is not positive, ``items`` is not an ``(n, 4)`` matrix,</span>
-<span class="sd">      ``responses`` is not a matrix with one column per item, or a response is not 0, 1 or NaN.</span>
+<span class="sd">      If ``bounds`` is not a finite interval, ``tol`` is not positive, ``items`` is not an ``(n, 4)`` matrix of</span>
+<span class="sd">      finite numbers, ``responses`` is not a matrix with one column per item, or a response is not 0, 1 or NaN.</span>
 
 <span class="sd">  Examples</span>
 <span class="sd">  --------</span>
@@ -1321,8 +1316,8 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_weighted_likelihood_roots</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">bounds</span><span class="p">:</span> <span class="n">_Bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""Return what :py:func:`_weighted_likelihood_root` returns for each row, every row's scan and roots at once.</span>
 
-<span class="sd">  The rows with several maxima, or none, are ranked one at a time, and those whose root search fails are searched</span>
-<span class="sd">  alone, so that each raises or warns as it does alone, in the order of the rows.</span>
+<span class="sd">  The rows with several maxima, or none, are ranked one at a time, each warning as it does alone, in the order of the</span>
+<span class="sd">  rows.</span>
 
 <span class="sd">  Returns</span>
 <span class="sd">  -------</span>
@@ -1341,16 +1336,11 @@
   <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="n">settled</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">():</span>
     <span class="n">row</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
     <span class="n">examinee</span> <span class="o">=</span> <span class="n">_Examinee</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">matrix</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">batch</span><span class="o">.</span><span class="n">answered</span><span class="p">[</span><span class="n">row</span><span class="p">]],</span> <span class="n">items</span><span class="p">[</span><span class="n">batch</span><span class="o">.</span><span class="n">answered</span><span class="p">[</span><span class="n">row</span><span class="p">]])</span>
-    <span class="k">if</span> <span class="n">scans</span><span class="o">.</span><span class="n">failed</span><span class="p">[</span><span class="n">scans</span><span class="o">.</span><span class="n">of_row</span><span class="p">(</span><span class="n">k</span><span class="p">)]</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-      <span class="n">theta</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="n">_</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">_weighted_likelihood_root</span><span class="p">(</span>
-        <span class="n">examinee</span><span class="o">.</span><span class="n">responses</span><span class="p">,</span> <span class="n">examinee</span><span class="o">.</span><span class="n">items</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">tol</span>
-      <span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-      <span class="n">found</span><span class="p">,</span> <span class="n">ranking_evaluations</span><span class="p">,</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">_most_likely</span><span class="p">(</span>
-        <span class="n">examinee</span><span class="o">.</span><span class="n">modified_score_at</span><span class="p">,</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">scans</span><span class="o">.</span><span class="n">candidates</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">bounds</span><span class="p">)</span>
-      <span class="p">)</span>
-      <span class="n">theta</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">found</span>
-      <span class="n">evaluations</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">+=</span> <span class="n">ranking_evaluations</span>
+    <span class="n">found</span><span class="p">,</span> <span class="n">ranking_evaluations</span><span class="p">,</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">_most_likely</span><span class="p">(</span>
+      <span class="n">examinee</span><span class="o">.</span><span class="n">modified_score_at</span><span class="p">,</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">scans</span><span class="o">.</span><span class="n">candidates</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">bounds</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">theta</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">found</span>
+    <span class="n">evaluations</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">+=</span> <span class="n">ranking_evaluations</span>
     <span class="n">_warn_ranking</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">messages</span><span class="p">)</span>
   <span class="k">return</span> <span class="n">AbilityEstimates</span><span class="p">(</span>
     <span class="n">theta</span><span class="p">,</span> <span class="n">_inverse_root_information</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">theta</span><span class="p">),</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
@@ -1370,8 +1360,6 @@
 <span class="w">  </span><span class="sd">"""Each bracket's root."""</span>
   <span class="n">used</span><span class="p">:</span> <span class="n">IntArray</span>
 <span class="w">  </span><span class="sd">"""Each bracket's evaluations of the modified score, besides the two at its ends."""</span>
-  <span class="n">failed</span><span class="p">:</span> <span class="n">BoolArray</span>
-<span class="w">  </span><span class="sd">"""Whether each bracket's search failed, where it raises for the row alone."""</span>
   <span class="n">starts</span><span class="p">:</span> <span class="n">IntArray</span>
 <span class="w">  </span><span class="sd">"""Where each row's brackets start, and after the last row's, where they end."""</span>
 
@@ -1381,14 +1369,14 @@
     <span class="n">scan</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">*</span><span class="n">bounds</span><span class="p">,</span> <span class="n">_SCAN_POINTS</span><span class="p">)</span>
     <span class="n">values</span> <span class="o">=</span> <span class="n">batch</span><span class="o">.</span><span class="n">modified_score_grid</span><span class="p">(</span><span class="n">scan</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
     <span class="n">owner</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">divmod</span><span class="p">(</span><span class="n">_brackets</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">scan</span><span class="o">.</span><span class="n">size</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="n">roots</span><span class="p">,</span> <span class="n">used</span><span class="p">,</span> <span class="n">failed</span> <span class="o">=</span> <span class="n">_roots</span><span class="p">(</span>
+    <span class="n">roots</span><span class="p">,</span> <span class="n">used</span> <span class="o">=</span> <span class="n">_roots</span><span class="p">(</span>
       <span class="n">batch</span><span class="o">.</span><span class="n">modified_score</span><span class="p">,</span>
       <span class="n">rows</span><span class="p">[</span><span class="n">owner</span><span class="p">],</span>
       <span class="p">(</span><span class="n">scan</span><span class="p">[</span><span class="n">index</span><span class="p">],</span> <span class="n">scan</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]),</span>
       <span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">owner</span><span class="p">,</span> <span class="n">index</span><span class="p">],</span> <span class="n">values</span><span class="p">[</span><span class="n">owner</span><span class="p">,</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]),</span>
       <span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">owner</span><span class="p">,</span> <span class="n">roots</span><span class="p">,</span> <span class="n">used</span><span class="p">,</span> <span class="n">failed</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">size</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">owner</span><span class="p">,</span> <span class="n">roots</span><span class="p">,</span> <span class="n">used</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">size</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)))</span>
 
   <span class="k">def</span><span class="w"> </span><span class="nf">of_row</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">slice</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the brackets of the row at position ``k``, which are consecutive."""</span>
@@ -1401,10 +1389,8 @@
 
   <span class="nd">@property</span>
   <span class="k">def</span><span class="w"> </span><span class="nf">settled</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BoolArray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return whether each row has a single maximum, found without a failed search."""</span>
-    <span class="n">failed</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
-    <span class="n">failed</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">owner</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">failed</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">True</span>
-    <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_candidates</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">failed</span>
+<span class="w">    </span><span class="sd">"""Return whether each row has a single maximum."""</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_candidates</span> <span class="o">==</span> <span class="mi">1</span>
 
   <span class="k">def</span><span class="w"> </span><span class="nf">only_candidate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bounds</span><span class="p">:</span> <span class="n">_Bounds</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the maximum of each row that has one: its root, else the bound the score points out of."""</span>

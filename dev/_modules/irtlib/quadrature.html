@@ -431,8 +431,6 @@
 
 <span class="n">_MIN_NODES</span> <span class="o">=</span> <span class="mi">2</span>
 <span class="n">_POSTERIOR_NDIM</span> <span class="o">=</span> <span class="mi">2</span>
-<span class="c1"># from this sd up, a squared standardized deviation overflows only beyond 1e54 from the mean, where NumPy warns of it</span>
-<span class="n">_UNGUARDED_SD</span> <span class="o">=</span> <span class="mf">1e-100</span>
 
 
 <div class="viewcode-block" id="normal_log_prior">
@@ -492,15 +490,6 @@
 
   <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the log-density at each ability."""</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sd</span> <span class="o">&gt;=</span> <span class="n">_UNGUARDED_SD</span><span class="p">:</span>
-      <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log_density</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
-    <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">over</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
-      <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log_density</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
-
-  <span class="k">def</span><span class="w"> </span><span class="nf">_log_density</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return the log-density at each ability, a squared deviation that overflows giving -inf."""</span>
-    <span class="c1"># from the standardized deviation and log(sd), finite for every finite, positive sd, where the variance, 2*pi</span>
-    <span class="c1"># times it, or a squared deviation over it can overflow</span>
     <span class="n">deviation</span> <span class="o">=</span> <span class="p">(</span><span class="n">theta</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">sd</span>
     <span class="k">return</span> <span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">deviation</span> <span class="o">*</span> <span class="n">deviation</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_log_scale</span>
 
@@ -854,8 +843,8 @@
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">log_likelihood</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-  <span class="c1"># finite terms can overflow to -inf, and +inf meets the prior's -inf as NaN: the checks below name both</span>
-  <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">over</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+  <span class="c1"># a log-likelihood of +inf meets the prior's -inf as NaN, which the checks below name</span>
+  <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
     <span class="n">log_joint</span> <span class="o">=</span> <span class="n">log_likelihood</span> <span class="o">+</span> <span class="n">log_masses</span>
   <span class="c1"># a log-joint finite at every node has mass in every row and no NaN or +inf log-likelihood, so it passes both checks</span>
   <span class="k">if</span> <span class="ow">not</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">log_joint</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>

@@ -46,8 +46,8 @@ $\infty$. The general form has no published source; the
 list it.
 
 **The search.** It evaluates the log-posterior at equally spaced abilities within the bounds: under a
-normal prior whose precision $1 / \sigma^2$ is a finite positive float, as many as the
-{doc}`ml` search for the same items, and under any other prior 201, 0.06 apart on $[-6, 6]$. Three or
+normal prior, as many as the {doc}`ml` search for the same items, and under any other prior 201,
+0.06 apart on $[-6, 6]$. Three or
 more tied at the maximum make a flat posterior, and the estimate is the middle one; otherwise the
 best is refined between its neighbours, and the refinement is kept only if no worse, so the estimate
 stays inside the prior's support and is the highest of the modes the points separate. With a normal
