@@ -444,14 +444,20 @@ class TestItemBankGenerate:
   def test_parameters_follow_the_documented_distributions(self) -> None:
     """Over 5,000 4PL items each parameter has the mean and standard deviation of its distribution.
 
-    The discrimination is N(1.2, 0.25), the difficulty N(0, 1), the guessing parameter N(0.25, 0.02) and the upper
-    asymptote U(0.94, 1), whose standard deviation is 0.06 / sqrt(12); swapping a mean and a standard deviation, or
-    the bounds of d, moves them. Each parameter is read through its property, so a property that returned another
-    column fails too. The tolerances are about five standard errors.
+    The discrimination is 1.7 times N(1.2, 0.25), so N(2.04, 0.425), the difficulty N(0, 1), the guessing parameter
+    N(0.25, 0.02) and the upper asymptote U(0.94, 1), whose standard deviation is 0.06 / sqrt(12); swapping a mean and
+    a standard deviation, leaving out the scaling constant 1.7, or moving the bounds of d, moves them. Each parameter is
+    read through its property, so a property that returned another column fails too. The tolerances are about five
+    standard errors.
     """
     bank = ItemBank.generate(5000, rng=1)
     columns = [bank.discrimination, bank.difficulty, bank.pseudo_guessing, bank.upper_asymptote]
-    expected = [(1.2, 0.25, 0.02), (0.0, 1.0, 0.07), (0.25, 0.02, 0.002), (0.97, 0.06 / math.sqrt(12), 0.002)]
+    expected = [
+      (1.7 * 1.2, 1.7 * 0.25, 0.034),
+      (0.0, 1.0, 0.07),
+      (0.25, 0.02, 0.002),
+      (0.97, 0.06 / math.sqrt(12), 0.002),
+    ]
 
     for column, (mean, std, tolerance) in zip(columns, expected, strict=True):
       assert np.mean(column) == pytest.approx(mean, abs=tolerance)
@@ -467,14 +473,14 @@ class TestItemBankGenerate:
 
   @pytest.mark.parametrize("corr", [-1.0, 1.0])
   def test_a_correlation_of_one_or_minus_one_puts_a_on_a_line_in_b(self, corr: float) -> None:
-    """At corr = 1 or -1 every item's discrimination is 1.2 + corr * 0.25 * b, and the bank builds.
+    """At corr = 1 or -1 every item's discrimination is 1.7 (1.2 + corr * 0.25 * b), and the bank builds.
 
     A check that rejected the ends of [-1, 1] raises for them. The tolerance is the rounding of the singular value
-    decomposition NumPy draws through, about 2e-9.
+    decomposition NumPy draws through, about 2e-9, times 1.7.
     """
     bank = ItemBank.generate(50, model=IrtModel.PL2, corr=corr, rng=0)
 
-    np.testing.assert_allclose(bank.discrimination, 1.2 + corr * 0.25 * bank.difficulty, rtol=0, atol=1e-8)
+    np.testing.assert_allclose(bank.discrimination, 1.7 * (1.2 + corr * 0.25 * bank.difficulty), rtol=0, atol=2e-8)
 
   @pytest.mark.parametrize("corr", [2.0, -2.0, math.nan])
   def test_a_correlation_outside_minus_one_to_one_raises(self, corr: float) -> None:
@@ -542,7 +548,7 @@ class TestItemBankGenerate:
     With seed 876, one of the 500 drawn discriminations is negative, and the next draw of the pair is positive.
     Adding its absolute value to every item instead would leave one item with a = 0 and move the whole distribution;
     reflecting it to its absolute value, or redrawing a alone, does not truncate the bivariate normal; redrawing every
-    item would change the others.
+    item would change the others. The bank's discriminations are the draws times the scaling constant 1.7.
     """
     rng = np.random.default_rng(876)
     raw_b, raw_a = rng.multivariate_normal([0, 1.2], [[1, 0], [0, 0.25**2]], 500).T
@@ -552,9 +558,9 @@ class TestItemBankGenerate:
 
     bank = ItemBank.generate(500, model="2PL", rng=876)
 
-    np.testing.assert_array_equal(bank.discrimination[raw_a > 0], raw_a[raw_a > 0])
+    np.testing.assert_array_equal(bank.discrimination[raw_a > 0], 1.7 * raw_a[raw_a > 0])
     np.testing.assert_array_equal(bank.difficulty[raw_a > 0], raw_b[raw_a > 0])
-    assert bank.discrimination[raw_a <= 0].tolist() == [redrawn_a]
+    assert bank.discrimination[raw_a <= 0].tolist() == [1.7 * redrawn_a]
     assert bank.difficulty[raw_a <= 0].tolist() == [redrawn_b]
 
 
@@ -807,3 +813,106 @@ class TestItemBankCsv:
     bank = _read_csv_text(tmp_path, "\ufeffb\n0.5\n")
 
     assert bank.difficulty.tolist() == [0.5]
+
+
+_D = 1.7
+"""The scaling constant of the tests below, the one Barrada et al. (2010, p. 443, Equations 9 and 10) write."""
+
+
+class TestItemBankScalingConstant:
+  """Tests for building, reading and writing a bank whose parameters are written with a scaling constant D."""
+
+  def test_a_bank_built_with_a_scaling_constant_gives_the_probabilities_of_the_model_with_it(self) -> None:
+    """The bank's probabilities are those of c + (d - c) / (1 + exp(-D a (theta - b))), and b, c and d are kept.
+
+    The model with the constant is Mislevy (1986, p. 183, Equation 18), with the 4PL's d. Keeping a as given gives the
+    probabilities of D = 1; dividing by D, or converting b too, gives others.
+    """
+    item = [1.2, -0.5, 0.2, 0.9]
+    a, b, c, d = item
+    thetas = np.array([-2.0, -0.5, 0.3, 1.5])
+
+    bank = ItemBank(np.array([item]), D=_D)
+
+    expected = [c + (d - c) / (1 + math.exp(-_D * a * (theta - b))) for theta in thetas]
+    np.testing.assert_allclose(bank.icc(thetas)[:, 0], expected, rtol=1e-14)
+    assert bank.items[0, 1:].tolist() == [b, c, d]
+
+  def test_a_filled_in_discrimination_is_converted_too(self) -> None:
+    """A matrix of difficulties alone, written with D = 1.7, gives a = 1.7: its a = 1 is on the same model.
+
+    Converting only the discriminations given leaves a = 1, the probabilities of D = 1.
+    """
+    bank = ItemBank(np.array([[0.5], [-1.0]]), D=_D)
+
+    assert bank.discrimination.tolist() == [_D, _D]
+
+  def test_from_csv_converts_the_discriminations_it_reads(self, tmp_path: Path) -> None:
+    """A file written with D = 1.7 gives a bank whose discriminations are 1.7 times the file's, with b as read.
+
+    Reading the file without passing the constant on to the bank keeps the file's discriminations.
+    """
+    path = tmp_path / "bank.csv"
+    path.write_text("name,a,b\nq1,1.2,-0.5\nq2,0.8,1.1\n", encoding="utf-8")
+
+    bank = ItemBank.from_csv(path, D=_D)
+
+    assert bank.discrimination.tolist() == [_D * 1.2, _D * 0.8]
+    assert bank.difficulty.tolist() == [-0.5, 1.1]
+
+  def test_to_csv_divides_the_discriminations_by_the_scaling_constant(self, tmp_path: Path) -> None:
+    """A file written for D = 1.7 holds each discrimination divided by 1.7, and the other parameters as they are.
+
+    Multiplying instead, or writing the bank's own discriminations, gives other text.
+    """
+    bank = ItemBank(np.array([[2.04, -0.5, 0.2, 1.0], [1.7, 1.1, 0.15, 0.98]]), names=["q1", "q2"])
+    path = tmp_path / "bank.csv"
+
+    bank.to_csv(path, D=_D)
+
+    expected = f"name,a,b,c,d\nq1,{2.04 / _D!r},-0.5,0.2,1.0\nq2,1.0,1.1,0.15,0.98\n"
+    assert path.read_text(encoding="utf-8") == expected
+
+  def test_writing_then_reading_with_the_same_scaling_constant_gives_back_the_bank(self, tmp_path: Path) -> None:
+    """Written and read back with D = 1.7, the discriminations come back within two units in the last place.
+
+    b, c, d and the names come back exactly. Converting the other parameters, or one side alone, moves them further.
+    """
+    bank = ItemBank.generate(50, rng=4)
+    path = tmp_path / "bank.csv"
+
+    bank.to_csv(path, D=_D)
+    loaded = ItemBank.from_csv(path, D=_D)
+
+    np.testing.assert_array_max_ulp(loaded.discrimination, bank.discrimination, maxulp=2)
+    np.testing.assert_array_equal(loaded.items[:, 1:], bank.items[:, 1:])
+    assert loaded.names == bank.names
+
+  def test_a_discrimination_that_overflows_once_converted_raises_without_a_warning(self) -> None:
+    """a = 1e308 under D = 2 is beyond the largest float on irtlib's models: the bank's error, and no overflow warning.
+
+    Multiplying with NumPy's overflow warning on raises RuntimeWarning, an error under the suite's warning filter,
+    before the bank checks its parameters.
+    """
+    with pytest.raises(ValueError, match="NaN or infinite parameters"):
+      ItemBank(np.array([[1e308, 0.0]]), D=2.0)
+
+  @pytest.mark.parametrize("constant", [0.0, -_D, math.nan, math.inf])
+  def test_a_scaling_constant_that_is_not_positive_and_finite_raises(self, tmp_path: Path, constant: float) -> None:
+    """Building, reading or writing with D = 0, negative, NaN or infinite raises ValueError naming D.
+
+    Unchecked, 0 and -1.7 raise the bank's error about a <= 0, NaN its error about a NaN parameter, and infinity one
+    about an infinite parameter, none naming the argument at fault; a reader's error starts with the file's path, as if
+    the file were wrong; and a writer that checks after opening the file empties the file it was given.
+    """
+    message = "^" + re.escape(f"D must be a positive finite number, got {constant!r}")
+    path = tmp_path / "bank.csv"
+    path.write_text("b\n0.5\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match=message):
+      ItemBank(np.array([[1.0, 0.5]]), D=constant)
+    with pytest.raises(ValueError, match=message):
+      ItemBank.from_csv(path, D=constant)
+    with pytest.raises(ValueError, match=message):
+      ItemBank(np.array([[1.0, 0.5]])).to_csv(path, D=constant)
+    assert path.read_text(encoding="utf-8") == "b\n0.5\n"

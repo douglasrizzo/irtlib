@@ -36,6 +36,13 @@ discrimination $a_i$
 : How sharply item $i$ separates examinees of lower and higher ability: the slope of its
   characteristic curve. Also called the *slope parameter*. `ItemBank.discrimination`.
 
+scaling constant $D$
+: A constant that some sources and programs multiply each discrimination by, so that the logistic
+  models approximate the normal ogive models ({doc}`/methods/models/item-response-functions`). Also
+  called the *scaling factor*. irtlib's models have none, which is $D = 1$. In the API: the `D`
+  argument of {class}`irtlib.ItemBank`, {meth}`~irtlib.ItemBank.from_csv` and
+  {meth}`~irtlib.ItemBank.to_csv`.
+
 difficulty $b_i$
 : The ability at which item $i$'s characteristic curve is steepest, on the same scale as $\theta$.
   Also called the *location* or *threshold*. `ItemBank.difficulty`.
@@ -188,6 +195,7 @@ model comparison
 | $N$ | number of examinees | |
 | $M_j$ | number of items examinee $j$ answered | |
 | $a_i$, $b_i$, $c_i$, $d_i$ | discrimination, difficulty, guessing parameter and upper asymptote of item $i$ | `discrimination`, `difficulty`, `pseudo_guessing`, `upper_asymptote` |
+| $D$ | scaling constant | `D` |
 | $P_i(\theta)$ | probability of a correct response to item $i$ | {func}`irtlib.irt.icc` |
 | $Q_i(\theta)$ | $1 - P_i(\theta)$, probability of an incorrect response | |
 | $I_i(\theta)$ | information of item $i$ | {func}`irtlib.irt.information` |

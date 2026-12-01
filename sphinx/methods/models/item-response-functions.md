@@ -2,7 +2,8 @@
 
 :API: {py:mod}`irtlib.irt`
 :Sources: {cite:t}`Magis2013`; {cite:t}`Magis2012`; {cite:t}`Barton1981`; {cite:t}`Baker1987`;
-  {cite:t}`Veerkamp1994`; {cite:t}`Barrada2006`; {cite:t}`Orlando2000`; {cite:t}`Thissen1995`
+  {cite:t}`Veerkamp1994`; {cite:t}`Barrada2006`; {cite:t}`Orlando2000`; {cite:t}`Thissen1995`;
+  {cite:t}`Mislevy1986`
 
 ## Motivation
 
@@ -29,8 +30,18 @@ $$
 P_i' = a_i (d_i - c_i) F_i (1 - F_i), \quad P_i'' = a_i P_i' (1 - 2 F_i),
 $$
 
-the derivatives of {cite:t}`Barton1981{p. A2}` written with $F_i$ and their constant $D$ set to 1;
+the derivatives of {cite:t}`Barton1981{p. A2}` written with $F_i$ and their scaling constant $D$ set to 1;
 the first is also {cite:t}`Magis2013{p. 306, Equations 4 and 5}`.
+
+**The scaling constant.** Some sources write the logistic models with a constant multiplying the
+discrimination, the *scaling constant* $D$, so that $F_i(\theta) = 1 / (1 + e^{-D a_i(\theta - b_i)})$:
+$D$ is "taken as 1 by some writers for convenience and as 1.7 by others", so that the logistic
+models approximate the normal ogive models {cite:p}`Mislevy1986{p. 183, Equation 18}`. The functions
+above are those with $D = 1$. $D$ and $a_i$ enter them only as the product $D a_i$, so an item whose
+discrimination is $a_i$ under a constant $D$ is the item whose discrimination is $D a_i$ here, with
+the same $b_i$, $c_i$ and $d_i$. An {class}`~irtlib.ItemBank` converts the parameters of a model
+with a constant as it is built, read from a file or written to one, through its `D`
+argument ({doc}`ADR-0015 </adr/0015-scaling-constant>`).
 
 **Information.** The information item $i$ gives about the ability is $I_i = P_i'^2 / (P_i Q_i)$
 {cite:p}`Magis2012{p. 4, Equation 4}`, for the 4PL
