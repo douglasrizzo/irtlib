@@ -635,7 +635,9 @@ def _inverse_root_information(batch: _Rows, theta: FloatArray) -> FloatArray:
   standard_errors = numpy.full(theta.size, math.inf)
   finite = numpy.flatnonzero(numpy.isfinite(theta))
   information = batch.total_information(theta[finite], finite)
-  variance = numpy.divide(1.0, information, out=numpy.full(finite.size, math.inf), where=information.astype(bool))
+  # a subnormal information's reciprocal overflows to inf, the standard error a row alone gets with no warning
+  with numpy.errstate(over="ignore"):
+    variance = numpy.divide(1.0, information, out=numpy.full(finite.size, math.inf), where=information.astype(bool))
   standard_errors[finite] = numpy.sqrt(variance)
   return standard_errors
 

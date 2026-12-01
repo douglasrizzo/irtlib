@@ -546,6 +546,25 @@ class TestMaximumLikelihood:
     assert estimates.standard_errors[0] == pytest.approx(_information(expected, _ITEMS[[0, 1, 3]]) ** -0.5, rel=1e-12)
     assert estimates.evaluations[0] == 0
 
+  def test_a_subnormal_information_gives_an_infinite_standard_error_in_a_matrix_as_alone(self) -> None:
+    """Two rows estimated at the bounds -6 and 6 on a steep 3PL item get the standard errors each gets alone.
+
+    At -6 the logit is about -369 and the information, written out, is a subnormal float whose reciprocal overflows,
+    so the standard error there is inf; at 6 it is finite. A matrix that warned of the overflow, which a row alone does
+    not, fails under the suite's warnings as errors.
+    """
+    item = np.array([[38.22909834976266, 3.6434910802221747, 0.23818743069639164, 1.0]])
+    matrix = np.array([[1.0], [0.0]])
+
+    together = maximum_likelihood(matrix, item, bounds=(-6.0, 6.0))
+
+    assert 0.0 < _information(-6.0, item) < 1.0 / np.finfo(float).max
+    np.testing.assert_array_equal(together.theta, [6.0, -6.0])
+    assert together.standard_errors[1] == math.inf
+    for row in range(2):
+      alone = maximum_likelihood(matrix[row : row + 1], item, bounds=(-6.0, 6.0))
+      assert together.standard_errors[row] == alone.standard_errors[0], row
+
   @pytest.mark.parametrize("estimator", [maximum_likelihood, weighted_likelihood], ids=["ml", "wle"])
   def test_an_examinee_who_answered_nothing_has_no_estimate(self, estimator: Callable[..., AbilityEstimates]) -> None:
     """A row with every response missing gets NaN for the estimate and inf for its standard error, after no evaluation.
