@@ -453,9 +453,11 @@ simplest that fits every item. The 3PL fixes <span class="math notranslate nohig
 item the same discrimination (<span class="bibtex-citation" id="id1">Magis and Raîche [<a class="reference internal" href="../references.html#id32" title="David Magis and Gilles Raîche. Random generation of response patterns under computerized adaptive testing with the R package catR. Journal of Statistical Software, 48(8):1–31, 2012. Open access. doi:10.18637/jss.v048.i08.">2012</a>]</span>, p. 3).</p>
 <p><a class="reference internal" href="#irtlib.ItemBank.generate" title="irtlib.ItemBank.generate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ItemBank.generate</span></code></a> draws random banks. <span class="bibtex-citation" id="id2">Barrada <em>et al.</em> [<a class="reference internal" href="../references.html#id9" title="Juan Ramón Barrada, Julio Olea, Vicente Ponsoda, and Francisco José Abad. A method for the comparison of item selection rules in computerized adaptive testing. Applied Psychological Measurement, 34(6):438–452, 2010. Open copy: https://personal.unizar.es/barrada/papers/10_APM_Barrada.pdf. doi:10.1177/0146621610370152.">2010</a>]</span> (p. 445)
 simulate banks of 500 items whose “parameter distributions were: a ~ N(1.2, .25), b ~ N(0, 1) and c ~ N(.25,
-.02)”, with <span class="math notranslate nohighlight">\(a\)</span> and <span class="math notranslate nohighlight">\(b\)</span> uncorrelated or correlated at <span class="math notranslate nohighlight">\(r_{ab} = .5\)</span>. The page does not say whether
-the second number is a standard deviation or a variance, nor how the correlation was induced, and it bounds neither
-<span class="math notranslate nohighlight">\(a\)</span> nor <span class="math notranslate nohighlight">\(c\)</span>. The rest is irtlib’s choice:</p>
+.02)”, with <span class="math notranslate nohighlight">\(a\)</span> and <span class="math notranslate nohighlight">\(b\)</span> uncorrelated or correlated at <span class="math notranslate nohighlight">\(r_{ab} = .5\)</span>. Their item information
+carries the scaling constant <span class="math notranslate nohighlight">\(D = 1.7\)</span> (p. 443, Equations 9 and 10), so their discriminations are converted to
+irtlib’s models, which have none, as a bank built with <code class="docutils literal notranslate"><span class="pre">D=1.7</span></code> converts them: multiplied by 1.7. The
+page does not say whether the second number is a standard deviation or a variance, nor how the correlation was
+induced, and it bounds neither <span class="math notranslate nohighlight">\(a\)</span> nor <span class="math notranslate nohighlight">\(c\)</span>. The rest is irtlib’s choice:</p>
 <ul class="simple">
 <li><p>the second numbers are read as standard deviations;</p></li>
 <li><p><span class="math notranslate nohighlight">\(a\)</span> and <span class="math notranslate nohighlight">\(b\)</span> are drawn from a bivariate normal with correlation <code class="docutils literal notranslate"><span class="pre">corr</span></code>, and an item whose <span class="math notranslate nohighlight">\(a\)</span> is
@@ -465,7 +467,7 @@ not positive is drawn again, <span class="math notranslate nohighlight">\(a\)</s
 </ul>
 <dl class="py class">
 <dt class="sig sig-object py" id="irtlib.ItemBank">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">irtlib.</span></span><span class="sig-name descname"><span class="pre">ItemBank</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/irtlib/bank.html#ItemBank"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.ItemBank" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">irtlib.</span></span><span class="sig-name descname"><span class="pre">ItemBank</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">D</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/irtlib/bank.html#ItemBank"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.ItemBank" title="Link to this definition">#</a></dt>
 <dd><p>The calibrated items of a test, with their names and the values derived from their parameters.</p>
 <p>Every item has a name, a non-empty string unique within the bank, and is referred to by its row
 index, from 0 to <code class="docutils literal notranslate"><span class="pre">n_items</span> <span class="pre">-</span> <span class="pre">1</span></code>: <code class="docutils literal notranslate"><span class="pre">names[item]</span></code> is its name and <a class="reference internal" href="#irtlib.ItemBank.index" title="irtlib.ItemBank.index"><code class="xref py py-meth docutils literal notranslate"><span class="pre">index()</span></code></a> gives a name’s
@@ -483,6 +485,13 @@ and <span class="math notranslate nohighlight">\(d = 1\)</span>; a 1-D array is 
 <dt><strong>names</strong><span class="classifier">iterable of str or None, optional</span></dt><dd><p>One name per item, in row order. Default is None, which names each item <code class="docutils literal notranslate"><span class="pre">item_</span></code> followed by
 its index, zero-padded to the width of the last index: <code class="docutils literal notranslate"><span class="pre">item_000</span></code> to <code class="docutils literal notranslate"><span class="pre">item_499</span></code> in a
 500-item bank.</p>
+</dd>
+<dt><strong>D</strong><span class="classifier">float, optional</span></dt><dd><p>The scaling constant <span class="math notranslate nohighlight">\(D\)</span> of the model the parameters are written for: a constant that
+some sources and programs multiply each discrimination by, such as 1.7, and that irtlib’s models
+do not have. The bank multiplies every discrimination by it, a filled-in <span class="math notranslate nohighlight">\(a = 1\)</span>
+included, and keeps the other parameters. Default is 1, for parameters written without the
+constant, which are kept as they are. The <a class="reference internal" href="../methods/models/item-response-functions.html"><span class="doc">Item Response Functions</span></a> page
+defines it.</p>
 </dd>
 </dl>
 </dd>
@@ -503,8 +512,9 @@ its index, zero-padded to the width of the last index: <code class="docutils lit
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
 <dt>ValueError</dt><dd><p>If the matrix does not have 1 to 4 columns, has no items, or has a parameter that is NaN,
-infinite or outside <span class="math notranslate nohighlight">\(a &gt; 0\)</span> and <span class="math notranslate nohighlight">\(0 \leq c &lt; d \leq 1\)</span>; or if <code class="docutils literal notranslate"><span class="pre">names</span></code> does not
-hold one name per item, or holds an empty or repeated name.</p>
+infinite or outside <span class="math notranslate nohighlight">\(a &gt; 0\)</span> and <span class="math notranslate nohighlight">\(0 \leq c &lt; d \leq 1\)</span>; if <code class="docutils literal notranslate"><span class="pre">names</span></code> does not
+hold one name per item, or holds an empty or repeated name; or if <code class="docutils literal notranslate"><span class="pre">D</span></code> is not a
+positive finite number.</p>
 </dd>
 <dt>TypeError</dt><dd><p>If items is not a numpy.ndarray, or <code class="docutils literal notranslate"><span class="pre">names</span></code> is a string or holds a value that is not one.</p>
 </dd>
@@ -523,6 +533,18 @@ hold one name per item, or holds an empty or repeated name.</p>
 <span class="go">1</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ItemBank</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"3PL"</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">names</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
 <span class="go">('item_00', 'item_01')</span>
+</pre></div>
+</div>
+<p>Parameters written with the scaling constant 1.7 are converted as the bank is built:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ItemBank</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.2</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]]),</span> <span class="n">D</span><span class="o">=</span><span class="mf">1.7</span><span class="p">)</span><span class="o">.</span><span class="n">discrimination</span>
+<span class="go">array([2.04])</span>
+</pre></div>
+</div>
+<p>A bank of another shape than <a class="reference internal" href="#irtlib.ItemBank.generate" title="irtlib.ItemBank.generate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">generate()</span></code></a> draws is built from its parameters’ columns:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">lognormal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ItemBank</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">)]))</span>
+<span class="go">ItemBank(n_items=200, model=3PL)</span>
 </pre></div>
 </div>
 <dl class="py property">
@@ -555,7 +577,7 @@ hold one name per item, or holds an empty or repeated name.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="irtlib.ItemBank.from_csv">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_csv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Self" title="(in Python v3.15)"><span class="pre">Self</span></a></span></span><a class="reference internal" href="../_modules/irtlib/bank.html#ItemBank.from_csv"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.ItemBank.from_csv" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_csv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">D</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Self" title="(in Python v3.15)"><span class="pre">Self</span></a></span></span><a class="reference internal" href="../_modules/irtlib/bank.html#ItemBank.from_csv"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.ItemBank.from_csv" title="Link to this definition">#</a></dt>
 <dd><p>Read a bank from a CSV file in the format <a class="reference internal" href="#irtlib.ItemBank.to_csv" title="irtlib.ItemBank.to_csv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_csv()</span></code></a> writes.</p>
 <p>The file is UTF-8 text, comma-separated, with numbers such as <code class="docutils literal notranslate"><span class="pre">-1.25</span></code> or <code class="docutils literal notranslate"><span class="pre">1e-05</span></code>, a dot as
 the decimal mark. Its first row is a header naming the columns, in any order:</p>
@@ -572,6 +594,11 @@ checks what it reads as it checks a matrix, and its errors start with the file�
 <dd class="field-odd"><dl class="simple">
 <dt><strong>path</strong><span class="classifier">str or os.PathLike</span></dt><dd><p>The file to read.</p>
 </dd>
+<dt><strong>D</strong><span class="classifier">float, optional</span></dt><dd><p>The scaling constant <span class="math notranslate nohighlight">\(D\)</span> of the model the file’s parameters are written for, which
+every discrimination read, a missing <code class="docutils literal notranslate"><span class="pre">a</span></code> included, is multiplied by, as
+<a class="reference internal" href="#irtlib.ItemBank" title="irtlib.ItemBank"><code class="xref py py-class docutils literal notranslate"><span class="pre">ItemBank</span></code></a> does. Default is 1, for parameters written without the constant, which
+are kept as they are.</p>
+</dd>
 </dl>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -582,9 +609,10 @@ checks what it reads as it checks a matrix, and its errors start with the file�
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt>ValueError</dt><dd><p>If the file is empty; if its header names another column, names a column twice, or has no
-<code class="docutils literal notranslate"><span class="pre">b</span></code>; if a row, a blank line before the last item included, does not hold one value per
-column, or a parameter is not a number; or if the bank rejects the parameters or names read.</p>
+<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">D</span></code> is not a positive finite number; if the file is empty; if its header
+names another column, names a column twice, or has no <code class="docutils literal notranslate"><span class="pre">b</span></code>; if a row, a blank line before
+the last item included, does not hold one value per column, or a parameter is not a number;
+or if the bank rejects the parameters or names read.</p>
 </dd>
 </dl>
 </dd>
@@ -599,7 +627,8 @@ column, or a parameter is not a number; or if the bank rejects the parameters or
 <span class="math notranslate nohighlight">\(a = 1\)</span>, <span class="math notranslate nohighlight">\(c = 0\)</span> and <span class="math notranslate nohighlight">\(d = 1\)</span>. The module docstring gives their source and says
 which choices are irtlib’s.</p>
 <ul class="simple">
-<li><p>discrimination: normal with mean 1.2 and standard deviation 0.25, truncated to positive values;</p></li>
+<li><p>discrimination: 1.7 times a draw from the normal with mean 1.2 and standard deviation 0.25,
+truncated to positive values;</p></li>
 <li><p>difficulty: standard normal, with correlation <code class="docutils literal notranslate"><span class="pre">corr</span></code> to the discrimination;</p></li>
 <li><p>guessing parameter: normal with mean 0.25 and standard deviation 0.02, clipped at 0;</p></li>
 <li><p>upper asymptote: uniform on [0.94, 1).</p></li>
@@ -844,15 +873,27 @@ else <code class="docutils literal notranslate"><span class="pre">PL2</span></co
 
 <dl class="py method">
 <dt class="sig sig-object py" id="irtlib.ItemBank.to_csv">
-<span class="sig-name descname"><span class="pre">to_csv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/irtlib/bank.html#ItemBank.to_csv"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.ItemBank.to_csv" title="Link to this definition">#</a></dt>
-<dd><p>Write the bank to a CSV file that <a class="reference internal" href="#irtlib.ItemBank.from_csv" title="irtlib.ItemBank.from_csv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_csv()</span></code></a> reads back as an equal bank.</p>
+<span class="sig-name descname"><span class="pre">to_csv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">D</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/irtlib/bank.html#ItemBank.to_csv"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.ItemBank.to_csv" title="Link to this definition">#</a></dt>
+<dd><p>Write the bank to a CSV file that <a class="reference internal" href="#irtlib.ItemBank.from_csv" title="irtlib.ItemBank.from_csv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_csv()</span></code></a> reads back.</p>
 <p>The header is <code class="docutils literal notranslate"><span class="pre">name,a,b,c,d</span></code>, followed by one row per item. Each parameter is written with the
-fewest digits that read back as the same float, so the parameters come back exactly. A name is
-quoted where it holds a comma, a quote or a line break. An existing file is overwritten.</p>
+fewest digits that read back as the same float, so the file reads back as an equal bank. Written
+and read back with another <code class="docutils literal notranslate"><span class="pre">D</span></code> than 1, the discriminations come back within two
+units in the last place. A name is quoted where it holds a comma, a quote or a line break. An existing
+file is overwritten.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
 <dt><strong>path</strong><span class="classifier">str or os.PathLike</span></dt><dd><p>The file to write.</p>
+</dd>
+<dt><strong>D</strong><span class="classifier">float, optional</span></dt><dd><p>The scaling constant <span class="math notranslate nohighlight">\(D\)</span> of the model the file is written for, which every
+discrimination is divided by; the other parameters are written as they are. Default is 1,
+for a file without the constant, which keeps the discriminations as they are.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">D</span></code> is not a positive finite number.</p>
 </dd>
 </dl>
 </dd>

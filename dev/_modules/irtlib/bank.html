@@ -423,9 +423,11 @@
 
 <span class="sd">:py:meth:`ItemBank.generate &lt;irtlib.ItemBank.generate&gt;` draws random banks. :cite:t:`Barrada2010` (p. 445)</span>
 <span class="sd">simulate banks of 500 items whose "parameter distributions were: a ~ N(1.2, .25), b ~ N(0, 1) and c ~ N(.25,</span>
-<span class="sd">.02)", with :math:`a` and :math:`b` uncorrelated or correlated at :math:`r_{ab} = .5`. The page does not say whether</span>
-<span class="sd">the second number is a standard deviation or a variance, nor how the correlation was induced, and it bounds neither</span>
-<span class="sd">:math:`a` nor :math:`c`. The rest is irtlib's choice:</span>
+<span class="sd">.02)", with :math:`a` and :math:`b` uncorrelated or correlated at :math:`r_{ab} = .5`. Their item information</span>
+<span class="sd">carries the scaling constant :math:`D = 1.7` (p. 443, Equations 9 and 10), so their discriminations are converted to</span>
+<span class="sd">irtlib's models, which have none, as a bank built with ``D=1.7`` converts them: multiplied by 1.7. The</span>
+<span class="sd">page does not say whether the second number is a standard deviation or a variance, nor how the correlation was</span>
+<span class="sd">induced, and it bounds neither :math:`a` nor :math:`c`. The rest is irtlib's choice:</span>
 
 <span class="sd">- the second numbers are read as standard deviations;</span>
 <span class="sd">- :math:`a` and :math:`b` are drawn from a bivariate normal with correlation ``corr``, and an item whose :math:`a` is</span>
@@ -435,6 +437,7 @@
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
@@ -463,6 +466,10 @@
 
 <span class="n">_NAMED_IN_ERRORS</span> <span class="o">=</span> <span class="mi">5</span>
 <span class="sd">"""The most items a parameter error names; it counts the others."""</span>
+
+<span class="n">_BARRADA_D</span> <span class="o">=</span> <span class="mf">1.7</span>
+<span class="sd">"""The scaling constant of the model whose discriminations :py:meth:`ItemBank.generate` draws (Barrada et al., 2010,</span>
+<span class="sd">p. 443, Equations 9 and 10)."""</span>
 
 
 <div class="viewcode-block" id="IrtModel">
@@ -510,6 +517,13 @@
 <span class="sd">      One name per item, in row order. Default is None, which names each item ``item_`` followed by</span>
 <span class="sd">      its index, zero-padded to the width of the last index: ``item_000`` to ``item_499`` in a</span>
 <span class="sd">      500-item bank.</span>
+<span class="sd">  D : float, optional</span>
+<span class="sd">      The scaling constant :math:`D` of the model the parameters are written for: a constant that</span>
+<span class="sd">      some sources and programs multiply each discrimination by, such as 1.7, and that irtlib's models</span>
+<span class="sd">      do not have. The bank multiplies every discrimination by it, a filled-in :math:`a = 1`</span>
+<span class="sd">      included, and keeps the other parameters. Default is 1, for parameters written without the</span>
+<span class="sd">      constant, which are kept as they are. The :doc:`/methods/models/item-response-functions` page</span>
+<span class="sd">      defines it.</span>
 
 <span class="sd">  Attributes</span>
 <span class="sd">  ----------</span>
@@ -530,8 +544,9 @@
 <span class="sd">  ------</span>
 <span class="sd">  ValueError</span>
 <span class="sd">      If the matrix does not have 1 to 4 columns, has no items, or has a parameter that is NaN,</span>
-<span class="sd">      infinite or outside :math:`a &gt; 0` and :math:`0 \leq c &lt; d \leq 1`; or if ``names`` does not</span>
-<span class="sd">      hold one name per item, or holds an empty or repeated name.</span>
+<span class="sd">      infinite or outside :math:`a &gt; 0` and :math:`0 \leq c &lt; d \leq 1`; if ``names`` does not</span>
+<span class="sd">      hold one name per item, or holds an empty or repeated name; or if ``D`` is not a</span>
+<span class="sd">      positive finite number.</span>
 <span class="sd">  TypeError</span>
 <span class="sd">      If items is not a numpy.ndarray, or ``names`` is a string or holds a value that is not one.</span>
 
@@ -548,9 +563,22 @@
 <span class="sd">  1</span>
 <span class="sd">  &gt;&gt;&gt; ItemBank.generate(100, model="3PL", rng=7).names[:2]</span>
 <span class="sd">  ('item_00', 'item_01')</span>
+
+<span class="sd">  Parameters written with the scaling constant 1.7 are converted as the bank is built:</span>
+
+<span class="sd">  &gt;&gt;&gt; ItemBank(np.array([[1.2, -0.5, 0.2, 1.0]]), D=1.7).discrimination</span>
+<span class="sd">  array([2.04])</span>
+
+<span class="sd">  A bank of another shape than :py:meth:`generate` draws is built from its parameters' columns:</span>
+
+<span class="sd">  &gt;&gt;&gt; rng = np.random.default_rng(3)</span>
+<span class="sd">  &gt;&gt;&gt; a, b = rng.lognormal(0.0, 0.3, 200), rng.uniform(-3.0, 3.0, 200)</span>
+<span class="sd">  &gt;&gt;&gt; ItemBank(np.column_stack([a, b, np.full(200, 0.2)]))</span>
+<span class="sd">  ItemBank(n_items=200, model=3PL)</span>
 <span class="sd">  """</span>
 
-  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">D</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># noqa: N803 - the scaling constant's symbol in IRT</span>
+    <span class="n">_check_scaling_constant</span><span class="p">(</span><span class="n">D</span><span class="p">)</span>
     <span class="c1"># a float copy the caller cannot change afterwards</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_items</span> <span class="o">=</span> <span class="n">_normalize</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
     <span class="n">n_columns</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
@@ -566,6 +594,10 @@
     <span class="c1"># dicts keep their insertion order, which is the row order</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_names</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_index_by_name</span><span class="p">)</span>
 
+    <span class="c1"># onto irtlib's models, which have no scaling constant: an item's D a is its discrimination there;</span>
+    <span class="c1"># a product beyond the largest float is infinite, which _validate rejects, with no overflow warning</span>
+    <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">over</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*=</span> <span class="n">D</span>
     <span class="c1"># after the names, which its messages give</span>
     <span class="n">_validate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_names</span><span class="p">)</span>
     <span class="c1"># Read-only, together with the column views below, so the cached values derived from the</span>
@@ -837,7 +869,8 @@
 <span class="sd">    :math:`a = 1`, :math:`c = 0` and :math:`d = 1`. The module docstring gives their source and says</span>
 <span class="sd">    which choices are irtlib's.</span>
 
-<span class="sd">    * discrimination: normal with mean 1.2 and standard deviation 0.25, truncated to positive values;</span>
+<span class="sd">    * discrimination: 1.7 times a draw from the normal with mean 1.2 and standard deviation 0.25,</span>
+<span class="sd">      truncated to positive values;</span>
 <span class="sd">    * difficulty: standard normal, with correlation ``corr`` to the discrimination;</span>
 <span class="sd">    * guessing parameter: normal with mean 0.25 and standard deviation 0.02, clipped at 0;</span>
 <span class="sd">    * upper asymptote: uniform on [0.94, 1).</span>
@@ -919,13 +952,18 @@
       <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
         <span class="n">assert_never</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">])</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
+    <span class="n">items</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">])</span><span class="o">.</span><span class="n">T</span>
+    <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="n">IrtModel</span><span class="o">.</span><span class="n">PL1</span><span class="p">:</span>
+      <span class="c1"># a = 1 on irtlib's models, the Rasch model</span>
+      <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+    <span class="c1"># the discriminations were drawn under the source's scaling constant</span>
+    <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">D</span><span class="o">=</span><span class="n">_BARRADA_D</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ItemBank.from_csv">
 <a class="viewcode-back" href="../../api/bank.html#irtlib.ItemBank.from_csv">[docs]</a>
   <span class="nd">@classmethod</span>
-  <span class="k">def</span><span class="w"> </span><span class="nf">from_csv</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">from_csv</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">D</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>  <span class="c1"># noqa: N803 - the scaling constant's symbol in IRT</span>
 <span class="w">    </span><span class="sd">"""Read a bank from a CSV file in the format :py:meth:`to_csv` writes.</span>
 
 <span class="sd">    The file is UTF-8 text, comma-separated, with numbers such as ``-1.25`` or ``1e-05``, a dot as</span>
@@ -943,6 +981,11 @@
 <span class="sd">    ----------</span>
 <span class="sd">    path : str or os.PathLike</span>
 <span class="sd">        The file to read.</span>
+<span class="sd">    D : float, optional</span>
+<span class="sd">        The scaling constant :math:`D` of the model the file's parameters are written for, which</span>
+<span class="sd">        every discrimination read, a missing ``a`` included, is multiplied by, as</span>
+<span class="sd">        :py:class:`ItemBank` does. Default is 1, for parameters written without the constant, which</span>
+<span class="sd">        are kept as they are.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -952,13 +995,16 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If the file is empty; if its header names another column, names a column twice, or has no</span>
-<span class="sd">        ``b``; if a row, a blank line before the last item included, does not hold one value per</span>
-<span class="sd">        column, or a parameter is not a number; or if the bank rejects the parameters or names read.</span>
+<span class="sd">        If ``D`` is not a positive finite number; if the file is empty; if its header</span>
+<span class="sd">        names another column, names a column twice, or has no ``b``; if a row, a blank line before</span>
+<span class="sd">        the last item included, does not hold one value per column, or a parameter is not a number;</span>
+<span class="sd">        or if the bank rejects the parameters or names read.</span>
 <span class="sd">    """</span>
+    <span class="c1"># before the file, so that its error does not start with the file's path</span>
+    <span class="n">_check_scaling_constant</span><span class="p">(</span><span class="n">D</span><span class="p">)</span>
     <span class="n">items</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">_read_csv</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
     <span class="k">try</span><span class="p">:</span>
-      <span class="n">bank</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+      <span class="n">bank</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">D</span><span class="o">=</span><span class="n">D</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
       <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span>
       <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
@@ -967,23 +1013,38 @@
 
 <div class="viewcode-block" id="ItemBank.to_csv">
 <a class="viewcode-back" href="../../api/bank.html#irtlib.ItemBank.to_csv">[docs]</a>
-  <span class="k">def</span><span class="w"> </span><span class="nf">to_csv</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Write the bank to a CSV file that :py:meth:`from_csv` reads back as an equal bank.</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">to_csv</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">D</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># noqa: N803 - the scaling constant's symbol in IRT</span>
+<span class="w">    </span><span class="sd">"""Write the bank to a CSV file that :py:meth:`from_csv` reads back.</span>
 
 <span class="sd">    The header is ``name,a,b,c,d``, followed by one row per item. Each parameter is written with the</span>
-<span class="sd">    fewest digits that read back as the same float, so the parameters come back exactly. A name is</span>
-<span class="sd">    quoted where it holds a comma, a quote or a line break. An existing file is overwritten.</span>
+<span class="sd">    fewest digits that read back as the same float, so the file reads back as an equal bank. Written</span>
+<span class="sd">    and read back with another ``D`` than 1, the discriminations come back within two</span>
+<span class="sd">    units in the last place. A name is quoted where it holds a comma, a quote or a line break. An existing</span>
+<span class="sd">    file is overwritten.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    path : str or os.PathLike</span>
 <span class="sd">        The file to write.</span>
+<span class="sd">    D : float, optional</span>
+<span class="sd">        The scaling constant :math:`D` of the model the file is written for, which every</span>
+<span class="sd">        discrimination is divided by; the other parameters are written as they are. Default is 1,</span>
+<span class="sd">        for a file without the constant, which keeps the discriminations as they are.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If ``D`` is not a positive finite number.</span>
 <span class="sd">    """</span>
+    <span class="n">_check_scaling_constant</span><span class="p">(</span><span class="n">D</span><span class="p">)</span>
+    <span class="n">items</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="c1"># from irtlib's models onto the one the file is written for</span>
+    <span class="n">items</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/=</span> <span class="n">D</span>
     <span class="k">with</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
       <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">writer</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
       <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">((</span><span class="s2">"name"</span><span class="p">,</span> <span class="o">*</span><span class="n">_CSV_PARAMETERS</span><span class="p">))</span>
       <span class="c1"># repr of a float is the shortest text that reads back as that float</span>
-      <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="nb">map</span><span class="p">(</span><span class="nb">repr</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_names</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span></div>
+      <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">((</span><span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="nb">map</span><span class="p">(</span><span class="nb">repr</span><span class="p">,</span> <span class="n">row</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_names</span><span class="p">,</span> <span class="n">items</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span></div>
 
 
   <span class="nd">@override</span>
@@ -1022,6 +1083,24 @@
 <span class="w">    </span><span class="sd">"""Index the item matrix as NumPy does: ``bank[i]`` is item ``i``'s read-only row, ``bank[-1]`` the last item's."""</span>
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">[</span><span class="n">index</span><span class="p">]</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_scaling_constant</span><span class="p">(</span><span class="n">D</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># noqa: N803 - the scaling constant's symbol in IRT</span>
+<span class="w">  </span><span class="sd">"""Raise ValueError unless a scaling constant is a positive finite number.</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  D : float</span>
+<span class="sd">      The scaling constant a bank is built, read or written with.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``D`` is NaN, infinite, zero or negative.</span>
+<span class="sd">  """</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">D</span><span class="p">)</span> <span class="ow">and</span> <span class="n">D</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"D must be a positive finite number, got </span><span class="si">{</span><span class="n">D</span><span class="si">!r}</span><span class="s2">"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_normalize</span><span class="p">(</span><span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>

@@ -472,6 +472,12 @@ models (1PL to 4PL). The 1PL with every discrimination equal to 1 is the <em>Ras
 <dt>discrimination <span class="math notranslate nohighlight">\(a_i\)</span></dt><dd><p>How sharply item <span class="math notranslate nohighlight">\(i\)</span> separates examinees of lower and higher ability: the slope of its
 characteristic curve. Also called the <em>slope parameter</em>. <code class="docutils literal notranslate"><span class="pre">ItemBank.discrimination</span></code>.</p>
 </dd>
+<dt>scaling constant <span class="math notranslate nohighlight">\(D\)</span></dt><dd><p>A constant that some sources and programs multiply each discrimination by, so that the logistic
+models approximate the normal ogive models (<a class="reference internal" href="methods/models/item-response-functions.html"><span class="doc">Item Response Functions</span></a>). Also
+called the <em>scaling factor</em>. irtlib’s models have none, which is <span class="math notranslate nohighlight">\(D = 1\)</span>. In the API: the <code class="docutils literal notranslate"><span class="pre">D</span></code>
+argument of <a class="reference internal" href="api/bank.html#irtlib.ItemBank" title="irtlib.ItemBank"><code class="xref py py-class docutils literal notranslate"><span class="pre">irtlib.ItemBank</span></code></a>, <a class="reference internal" href="api/bank.html#irtlib.ItemBank.from_csv" title="irtlib.ItemBank.from_csv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_csv()</span></code></a> and
+<a class="reference internal" href="api/bank.html#irtlib.ItemBank.to_csv" title="irtlib.ItemBank.to_csv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_csv()</span></code></a>.</p>
+</dd>
 <dt>difficulty <span class="math notranslate nohighlight">\(b_i\)</span></dt><dd><p>The ability at which item <span class="math notranslate nohighlight">\(i\)</span>’s characteristic curve is steepest, on the same scale as <span class="math notranslate nohighlight">\(\theta\)</span>.
 Also called the <em>location</em> or <em>threshold</em>. <code class="docutils literal notranslate"><span class="pre">ItemBank.difficulty</span></code>.</p>
 </dd>
@@ -640,95 +646,99 @@ functions of <a class="reference internal" href="methods/comparison.html#module-
 <td><p>discrimination, difficulty, guessing parameter and upper asymptote of item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">discrimination</span></code>, <code class="docutils literal notranslate"><span class="pre">difficulty</span></code>, <code class="docutils literal notranslate"><span class="pre">pseudo_guessing</span></code>, <code class="docutils literal notranslate"><span class="pre">upper_asymptote</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(P_i(\theta)\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(D\)</span></p></td>
+<td><p>scaling constant</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">D</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(P_i(\theta)\)</span></p></td>
 <td><p>probability of a correct response to item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p><a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.icc" title="irtlib.irt.icc"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.icc()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(Q_i(\theta)\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(Q_i(\theta)\)</span></p></td>
 <td><p><span class="math notranslate nohighlight">\(1 - P_i(\theta)\)</span>, probability of an incorrect response</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(I_i(\theta)\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(I_i(\theta)\)</span></p></td>
 <td><p>information of item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p><a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.information" title="irtlib.irt.information"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.information()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(I(\theta)\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(I(\theta)\)</span></p></td>
 <td><p>test information, <span class="math notranslate nohighlight">\(\sum_i I_i(\theta)\)</span></p></td>
 <td><p><a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.total_information" title="irtlib.irt.total_information"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.total_information()</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(SE(\hat{\theta})\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(SE(\hat{\theta})\)</span></p></td>
 <td><p>standard error of the ability estimate</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">standard_errors</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(u_{ij}\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(u_{ij}\)</span></p></td>
 <td><p>examinee <span class="math notranslate nohighlight">\(j\)</span>’s response to item <span class="math notranslate nohighlight">\(i\)</span>: 1 if correct, 0 if not</p></td>
 <td><p>an entry of <code class="docutils literal notranslate"><span class="pre">responses</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(N_i\)</span>, <span class="math notranslate nohighlight">\(s_i\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(N_i\)</span>, <span class="math notranslate nohighlight">\(s_i\)</span></p></td>
 <td><p>number of examinees who answered item <span class="math notranslate nohighlight">\(i\)</span>, and number who answered it correctly</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(p_i\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(p_i\)</span></p></td>
 <td><p>proportion correct of item <span class="math notranslate nohighlight">\(i\)</span>, <span class="math notranslate nohighlight">\(s_i / N_i\)</span></p></td>
 <td><p><a class="reference internal" href="methods/classical.html#irtlib.classical.proportion_correct" title="irtlib.classical.proportion_correct"><code class="xref py py-func docutils literal notranslate"><span class="pre">proportion_correct()</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(R_{ij}\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(R_{ij}\)</span></p></td>
 <td><p>examinee <span class="math notranslate nohighlight">\(j\)</span>’s rest score for item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(r_i\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(r_i\)</span></p></td>
 <td><p>item-rest correlation of item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p><a class="reference internal" href="methods/classical.html#irtlib.classical.item_rest_correlation" title="irtlib.classical.item_rest_correlation"><code class="xref py py-func docutils literal notranslate"><span class="pre">item_rest_correlation()</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(L_j(\theta)\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(L_j(\theta)\)</span></p></td>
 <td><p>likelihood of examinee <span class="math notranslate nohighlight">\(j\)</span>’s responses at ability <span class="math notranslate nohighlight">\(\theta\)</span></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(S_k(\theta)\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(S_k(\theta)\)</span></p></td>
 <td><p>probability of a number correct of <span class="math notranslate nohighlight">\(k\)</span> at ability <span class="math notranslate nohighlight">\(\theta\)</span></p></td>
 <td><p><a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.number_correct_probabilities" title="irtlib.irt.number_correct_probabilities"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.number_correct_probabilities()</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\bar S_k\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\bar S_k\)</span></p></td>
 <td><p>probability of a number correct of <span class="math notranslate nohighlight">\(k\)</span> over the prior</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">NumberCorrectEstimates.probability</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\pi(\theta)\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\pi(\theta)\)</span></p></td>
 <td><p>prior density of ability</p></td>
 <td><p>the <code class="docutils literal notranslate"><span class="pre">log_prior</span></code> argument</p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(X_q\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(X_q\)</span></p></td>
 <td><p>node <span class="math notranslate nohighlight">\(q\)</span> of the quadrature grid</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">QuadratureGrid.nodes</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(A_q\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(A_q\)</span></p></td>
 <td><p>prior mass at node <span class="math notranslate nohighlight">\(X_q\)</span></p></td>
 <td><p><a class="reference internal" href="methods/models/quadrature.html#irtlib.quadrature.prior_masses" title="irtlib.quadrature.prior_masses"><code class="xref py py-func docutils literal notranslate"><span class="pre">prior_masses()</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(Q\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(Q\)</span></p></td>
 <td><p>number of nodes</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(\beta_i\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(\beta_i\)</span></p></td>
 <td><p>the item parameters drawn by Markov chain Monte Carlo, and those of item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(t\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(t\)</span></p></td>
 <td><p>an iteration of a chain</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(m\)</span>, <span class="math notranslate nohighlight">\(n\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m\)</span>, <span class="math notranslate nohighlight">\(n\)</span></p></td>
 <td><p>number of chains, and of draws each keeps</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">chains</span></code>, <code class="docutils literal notranslate"><span class="pre">draws.shape[1]</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(B/n\)</span>, <span class="math notranslate nohighlight">\(W\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(B/n\)</span>, <span class="math notranslate nohighlight">\(W\)</span></p></td>
 <td><p>variance between the chains’ means, and mean variance within the chains</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\hat V\)</span>, <span class="math notranslate nohighlight">\(df\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\hat V\)</span>, <span class="math notranslate nohighlight">\(df\)</span></p></td>
 <td><p>pooled variance of the draws, and its degrees of freedom</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sqrt{\hat R}\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\sqrt{\hat R}\)</span></p></td>
 <td><p>potential scale reduction</p></td>
 <td><p><a class="reference internal" href="methods/calibration/mcmc.html#irtlib.mcmc.potential_scale_reduction" title="irtlib.mcmc.potential_scale_reduction"><code class="xref py py-func docutils literal notranslate"><span class="pre">potential_scale_reduction()</span></code></a></p></td>
 </tr>

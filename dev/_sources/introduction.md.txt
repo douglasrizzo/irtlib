@@ -44,8 +44,9 @@ shape the curve:
 The three-parameter model (3PL) fixes every $d_i = 1$, the two-parameter model (2PL) also every
 $c_i = 0$, and the one-parameter model (1PL) also gives every item the same discrimination; the
 Rasch model is the 1PL with every discrimination equal to 1 {cite:p}`Magis2012{p. 3}`. irtlib writes
-the models without the scaling constant that some programs multiply each $a_i$ by
-({doc}`/adr/0001-scope`).
+the models without the scaling constant $D$ that some sources and programs multiply each $a_i$ by
+({doc}`/adr/0001-scope`), and converts the parameters of items written with one
+({doc}`/methods/models/item-response-functions`).
 
 Each response also carries *information* about the ability: the more information a test's items
 give at an examinee's ability, the smaller the standard error of the estimate made from their

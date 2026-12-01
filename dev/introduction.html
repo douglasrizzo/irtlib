@@ -482,8 +482,9 @@ item correctly, below 1 for an item that such examinees still miss
 <p>The three-parameter model (3PL) fixes every <span class="math notranslate nohighlight">\(d_i = 1\)</span>, the two-parameter model (2PL) also every
 <span class="math notranslate nohighlight">\(c_i = 0\)</span>, and the one-parameter model (1PL) also gives every item the same discrimination; the
 Rasch model is the 1PL with every discrimination equal to 1 <span class="bibtex-citation" id="id3">[<a class="reference internal" href="#id68" title="David Magis and Gilles Raîche. Random generation of response patterns under computerized adaptive testing with the R package catR. Journal of Statistical Software, 48(8):1–31, 2012. Open access. doi:10.18637/jss.v048.i08.">Magis and Raîche, 2012</a>, p. 3]</span>. irtlib writes
-the models without the scaling constant that some programs multiply each <span class="math notranslate nohighlight">\(a_i\)</span> by
-(<a class="reference internal" href="adr/0001-scope.html"><span class="doc">ADR-0001: irtlib Implements Item Response Theory for Unidimensional Dichotomous Items</span></a>).</p>
+the models without the scaling constant <span class="math notranslate nohighlight">\(D\)</span> that some sources and programs multiply each <span class="math notranslate nohighlight">\(a_i\)</span> by
+(<a class="reference internal" href="adr/0001-scope.html"><span class="doc">ADR-0001: irtlib Implements Item Response Theory for Unidimensional Dichotomous Items</span></a>), and converts the parameters of items written with one
+(<a class="reference internal" href="methods/models/item-response-functions.html"><span class="doc">Item Response Functions</span></a>).</p>
 <p>Each response also carries <em>information</em> about the ability: the more information a test’s items
 give at an examinee’s ability, the smaller the standard error of the estimate made from their
 responses <span class="bibtex-citation" id="id4">[<a class="reference internal" href="#id68" title="David Magis and Gilles Raîche. Random generation of response patterns under computerized adaptive testing with the R package catR. Journal of Statistical Software, 48(8):1–31, 2012. Open access. doi:10.18637/jss.v048.i08.">Magis and Raîche, 2012</a>, p. 4, Equation 3]</span>. The formulas of these quantities are on the

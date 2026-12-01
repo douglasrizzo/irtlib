@@ -393,6 +393,7 @@
 <li class="toctree-l1"><a class="reference internal" href="0012-mcmc-result.html">ADR-0012: Markov Chain Monte Carlo Returns a Calibration With Its Draws</a></li>
 <li class="toctree-l1"><a class="reference internal" href="0013-license.html">ADR-0013: irtlib Is BSD-3-Clause and Holds No Translated Outside Code</a></li>
 <li class="toctree-l1"><a class="reference internal" href="0014-numerical-domain.html">ADR-0014: irtlib Checks the Model’s Domain, Not the Limits of Floating Point</a></li>
+<li class="toctree-l1"><a class="reference internal" href="0015-scaling-constant.html">ADR-0015: The Scaling Constant at the Item Bank’s Boundary</a></li>
 </ul>
 </div>
 </nav></div>
@@ -457,7 +458,7 @@
 <h1>ADR-0009: The Item Bank Format<a class="headerlink" href="#adr-0009-the-item-bank-format" title="Link to this heading">#</a></h1>
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
-<p>Accepted 2026-11-27</p>
+<p>Accepted 2026-11-27; scaling constant linked 2026-12-01</p>
 </section>
 <section id="context">
 <h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
@@ -488,7 +489,8 @@ per-item inputs, such as a response matrix’s columns, match items by position.
 a dot as the decimal mark and a required header; parameter columns named <code class="docutils literal notranslate"><span class="pre">a</span></code> to <code class="docutils literal notranslate"><span class="pre">d</span></code> in any
 order, with <code class="docutils literal notranslate"><span class="pre">b</span></code> required and the defaults above for the others; an optional name column headed
 <code class="docutils literal notranslate"><span class="pre">name</span></code> or empty, as R’s <code class="docutils literal notranslate"><span class="pre">write.csv</span></code> heads row names; any other column an error that names it.
-<code class="docutils literal notranslate"><span class="pre">to_csv</span></code> writes each number so that it reads back exactly.</p></li>
+<code class="docutils literal notranslate"><span class="pre">to_csv</span></code> writes each number so that it reads back exactly. Both convert the discriminations of a
+file written for a model with a scaling constant (ADR-0015).</p></li>
 </ul>
 </section>
 <section id="consequences">

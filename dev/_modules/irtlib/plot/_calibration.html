@@ -808,7 +808,7 @@
 <span class="sd">      from irtlib.mml import Priors</span>
 <span class="sd">      from irtlib.plot import mcmc_trace</span>
 
-<span class="sd">      bank = ItemBank.generate(10, "2PL", rng=2)</span>
+<span class="sd">      bank = ItemBank.generate(10, "2PL", rng=1)</span>
 <span class="sd">      responses = draw_responses(numpy.random.default_rng(1).normal(size=300), bank.items, rng=3)</span>
 <span class="sd">      calibrator = MCMCCalibrator(priors=Priors(slope=(0.0, 0.5), intercept=(0.0, 2.0)), chains=3, iterations=2000)</span>
 <span class="sd">      ax = mcmc_trace(calibrator.calibrate(responses, rng=4), 0)</span>
