@@ -375,7 +375,7 @@ def mcmc_trace(
       from irtlib.mml import Priors
       from irtlib.plot import mcmc_trace
 
-      bank = ItemBank.generate(10, "2PL", rng=2)
+      bank = ItemBank.generate(10, "2PL", rng=1)
       responses = draw_responses(numpy.random.default_rng(1).normal(size=300), bank.items, rng=3)
       calibrator = MCMCCalibrator(priors=Priors(slope=(0.0, 0.5), intercept=(0.0, 2.0)), chains=3, iterations=2000)
       ax = mcmc_trace(calibrator.calibrate(responses, rng=4), 0)

@@ -38,13 +38,12 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 
 <!-- backlog-index:start -->
 
-22 cards: 6 ready, 4 needs-research, 5 needs-decision, 3 blocked, 4 parked.
+21 cards: 6 ready, 4 needs-research, 4 needs-decision, 3 blocked, 4 parked.
 
 ## Waiting for the maintainer
 
 | Card | Area | Priority |
 |---|---|---|
-| [Generate banks of a chosen shape, and document the scaling constant D where users look](discovery/bank-generation.md) | discovery | 3 |
 | [Let a package that estimates one examinee at a time give the ability estimators' warnings as its own](estimation/caller-warnings.md) | estimation | 3 |
 | [Which abilities should the Rasch mean squares of a conditional calibration use?](fit/conditional-mean-squares.md) | fit | 3 |
 | [Should Markov chain Monte Carlo tune its proposals during the burn-in?](estimation/mcmc-proposal-tuning.md) | estimation | 4 |
@@ -55,7 +54,6 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 | Card | Area | Kind | Status | Effort | Blocked by | Raised by |
 |---|---|---|---|---|---|---|
 | [Find sources for the claims and defaults that have none on the shelf](discovery/sources-wanted.md) | discovery | research | needs-research | S |  | maintainer on 2026-11-27 |
-| [Generate banks of a chosen shape, and document the scaling constant D where users look](discovery/bank-generation.md) | discovery | decision | needs-decision | S |  | catsim's research walkthrough of 2026-11-26 |
 | [Choose the WLE's standard error (Warm's corrected SE, the sandwich SE)](estimation/wle-standard-errors.md) | estimation | technique | needs-research | S |  | catsim's Wang and Vispoel (1998) walkthrough |
 | [Let a package that estimates one examinee at a time give the ability estimators' warnings as its own](estimation/caller-warnings.md) | estimation | decision | needs-decision | S |  | review of catsim's estimators on irtlib on 2026-11-27 |
 | [Which abilities should the Rasch mean squares of a conditional calibration use?](fit/conditional-mean-squares.md) | fit | decision | needs-decision | XS |  | conditional maximum likelihood PR on 2026-11-27 |

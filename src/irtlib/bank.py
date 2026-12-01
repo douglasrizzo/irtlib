@@ -7,9 +7,11 @@ item the same discrimination (:cite:t:`Magis2012`, p. 3).
 
 :py:meth:`ItemBank.generate <irtlib.ItemBank.generate>` draws random banks. :cite:t:`Barrada2010` (p. 445)
 simulate banks of 500 items whose "parameter distributions were: a ~ N(1.2, .25), b ~ N(0, 1) and c ~ N(.25,
-.02)", with :math:`a` and :math:`b` uncorrelated or correlated at :math:`r_{ab} = .5`. The page does not say whether
-the second number is a standard deviation or a variance, nor how the correlation was induced, and it bounds neither
-:math:`a` nor :math:`c`. The rest is irtlib's choice:
+.02)", with :math:`a` and :math:`b` uncorrelated or correlated at :math:`r_{ab} = .5`. Their item information
+carries the scaling constant :math:`D = 1.7` (p. 443, Equations 9 and 10), so their discriminations are converted to
+irtlib's models, which have none, as a bank built with ``D=1.7`` converts them: multiplied by 1.7. The
+page does not say whether the second number is a standard deviation or a variance, nor how the correlation was
+induced, and it bounds neither :math:`a` nor :math:`c`. The rest is irtlib's choice:
 
 - the second numbers are read as standard deviations;
 - :math:`a` and :math:`b` are drawn from a bivariate normal with correlation ``corr``, and an item whose :math:`a` is
@@ -19,6 +21,7 @@ the second number is a standard deviation or a variance, nor how the correlation
 """
 
 import csv
+import math
 import os
 import re
 from collections.abc import Iterable, Sequence
@@ -47,6 +50,10 @@ _CSV_NAME_HEADERS = ("name", "")
 
 _NAMED_IN_ERRORS = 5
 """The most items a parameter error names; it counts the others."""
+
+_BARRADA_D = 1.7
+"""The scaling constant of the model whose discriminations :py:meth:`ItemBank.generate` draws (Barrada et al., 2010,
+p. 443, Equations 9 and 10)."""
 
 
 class IrtModel(StrEnum):
@@ -89,6 +96,13 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
       One name per item, in row order. Default is None, which names each item ``item_`` followed by
       its index, zero-padded to the width of the last index: ``item_000`` to ``item_499`` in a
       500-item bank.
+  D : float, optional
+      The scaling constant :math:`D` of the model the parameters are written for: a constant that
+      some sources and programs multiply each discrimination by, such as 1.7, and that irtlib's models
+      do not have. The bank multiplies every discrimination by it, a filled-in :math:`a = 1`
+      included, and keeps the other parameters. Default is 1, for parameters written without the
+      constant, which are kept as they are. The :doc:`/methods/models/item-response-functions` page
+      defines it.
 
   Attributes
   ----------
@@ -109,8 +123,9 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
   ------
   ValueError
       If the matrix does not have 1 to 4 columns, has no items, or has a parameter that is NaN,
-      infinite or outside :math:`a > 0` and :math:`0 \leq c < d \leq 1`; or if ``names`` does not
-      hold one name per item, or holds an empty or repeated name.
+      infinite or outside :math:`a > 0` and :math:`0 \leq c < d \leq 1`; if ``names`` does not
+      hold one name per item, or holds an empty or repeated name; or if ``D`` is not a
+      positive finite number.
   TypeError
       If items is not a numpy.ndarray, or ``names`` is a string or holds a value that is not one.
 
@@ -127,9 +142,22 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
   1
   >>> ItemBank.generate(100, model="3PL", rng=7).names[:2]
   ('item_00', 'item_01')
+
+  Parameters written with the scaling constant 1.7 are converted as the bank is built:
+
+  >>> ItemBank(np.array([[1.2, -0.5, 0.2, 1.0]]), D=1.7).discrimination
+  array([2.04])
+
+  A bank of another shape than :py:meth:`generate` draws is built from its parameters' columns:
+
+  >>> rng = np.random.default_rng(3)
+  >>> a, b = rng.lognormal(0.0, 0.3, 200), rng.uniform(-3.0, 3.0, 200)
+  >>> ItemBank(np.column_stack([a, b, np.full(200, 0.2)]))
+  ItemBank(n_items=200, model=3PL)
   """
 
-  def __init__(self, items: FloatArray, names: Iterable[str] | None = None) -> None:
+  def __init__(self, items: FloatArray, names: Iterable[str] | None = None, *, D: float = 1.0) -> None:  # noqa: N803 - the scaling constant's symbol in IRT
+    _check_scaling_constant(D)
     # a float copy the caller cannot change afterwards
     self._items = _normalize(items)
     n_columns = self._items.shape[1]
@@ -145,6 +173,10 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
     # dicts keep their insertion order, which is the row order
     self._names = tuple(self._index_by_name)
 
+    # onto irtlib's models, which have no scaling constant: an item's D a is its discrimination there;
+    # a product beyond the largest float is infinite, which _validate rejects, with no overflow warning
+    with numpy.errstate(over="ignore"):
+      self._items[:, 0] *= D
     # after the names, which its messages give
     _validate(self._items, self._names)
     # Read-only, together with the column views below, so the cached values derived from the
@@ -399,7 +431,8 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
     :math:`a = 1`, :math:`c = 0` and :math:`d = 1`. The module docstring gives their source and says
     which choices are irtlib's.
 
-    * discrimination: normal with mean 1.2 and standard deviation 0.25, truncated to positive values;
+    * discrimination: 1.7 times a draw from the normal with mean 1.2 and standard deviation 0.25,
+      truncated to positive values;
     * difficulty: standard normal, with correlation ``corr`` to the discrimination;
     * guessing parameter: normal with mean 0.25 and standard deviation 0.02, clipped at 0;
     * upper asymptote: uniform on [0.94, 1).
@@ -481,10 +514,15 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
       case _:
         assert_never(model)
 
-    return cls(numpy.array([a, b, c, d]).T)
+    items = numpy.array([a, b, c, d]).T
+    if model is IrtModel.PL1:
+      # a = 1 on irtlib's models, the Rasch model
+      return cls(items)
+    # the discriminations were drawn under the source's scaling constant
+    return cls(items, D=_BARRADA_D)
 
   @classmethod
-  def from_csv(cls, path: str | os.PathLike[str]) -> Self:
+  def from_csv(cls, path: str | os.PathLike[str], *, D: float = 1.0) -> Self:  # noqa: N803 - the scaling constant's symbol in IRT
     """Read a bank from a CSV file in the format :py:meth:`to_csv` writes.
 
     The file is UTF-8 text, comma-separated, with numbers such as ``-1.25`` or ``1e-05``, a dot as
@@ -502,6 +540,11 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
     ----------
     path : str or os.PathLike
         The file to read.
+    D : float, optional
+        The scaling constant :math:`D` of the model the file's parameters are written for, which
+        every discrimination read, a missing ``a`` included, is multiplied by, as
+        :py:class:`ItemBank` does. Default is 1, for parameters written without the constant, which
+        are kept as they are.
 
     Returns
     -------
@@ -511,35 +554,53 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
     Raises
     ------
     ValueError
-        If the file is empty; if its header names another column, names a column twice, or has no
-        ``b``; if a row, a blank line before the last item included, does not hold one value per
-        column, or a parameter is not a number; or if the bank rejects the parameters or names read.
+        If ``D`` is not a positive finite number; if the file is empty; if its header
+        names another column, names a column twice, or has no ``b``; if a row, a blank line before
+        the last item included, does not hold one value per column, or a parameter is not a number;
+        or if the bank rejects the parameters or names read.
     """
+    # before the file, so that its error does not start with the file's path
+    _check_scaling_constant(D)
     items, names = _read_csv(Path(path))
     try:
-      bank = cls(items, names)
+      bank = cls(items, names, D=D)
     except ValueError as error:
       msg = f"{path}: {error}"
       raise ValueError(msg) from error
     return bank
 
-  def to_csv(self, path: str | os.PathLike[str]) -> None:
-    """Write the bank to a CSV file that :py:meth:`from_csv` reads back as an equal bank.
+  def to_csv(self, path: str | os.PathLike[str], *, D: float = 1.0) -> None:  # noqa: N803 - the scaling constant's symbol in IRT
+    """Write the bank to a CSV file that :py:meth:`from_csv` reads back.
 
     The header is ``name,a,b,c,d``, followed by one row per item. Each parameter is written with the
-    fewest digits that read back as the same float, so the parameters come back exactly. A name is
-    quoted where it holds a comma, a quote or a line break. An existing file is overwritten.
+    fewest digits that read back as the same float, so the file reads back as an equal bank. Written
+    and read back with another ``D`` than 1, the discriminations come back within two
+    units in the last place. A name is quoted where it holds a comma, a quote or a line break. An existing
+    file is overwritten.
 
     Parameters
     ----------
     path : str or os.PathLike
         The file to write.
+    D : float, optional
+        The scaling constant :math:`D` of the model the file is written for, which every
+        discrimination is divided by; the other parameters are written as they are. Default is 1,
+        for a file without the constant, which keeps the discriminations as they are.
+
+    Raises
+    ------
+    ValueError
+        If ``D`` is not a positive finite number.
     """
+    _check_scaling_constant(D)
+    items = self._items.copy()
+    # from irtlib's models onto the one the file is written for
+    items[:, 0] /= D
     with Path(path).open("w", encoding="utf-8", newline="") as file:
       writer = csv.writer(file, lineterminator="\n")
       writer.writerow(("name", *_CSV_PARAMETERS))
       # repr of a float is the shortest text that reads back as that float
-      writer.writerows((name, *map(repr, row)) for name, row in zip(self._names, self._items.tolist(), strict=True))
+      writer.writerows((name, *map(repr, row)) for name, row in zip(self._names, items.tolist(), strict=True))
 
   @override
   def __repr__(self) -> str:
@@ -576,6 +637,24 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
   def __getitem__(self, index: int | slice | list[int] | IntArray) -> FloatArray:
     """Index the item matrix as NumPy does: ``bank[i]`` is item ``i``'s read-only row, ``bank[-1]`` the last item's."""
     return self._items[index]
+
+
+def _check_scaling_constant(D: float) -> None:  # noqa: N803 - the scaling constant's symbol in IRT
+  """Raise ValueError unless a scaling constant is a positive finite number.
+
+  Parameters
+  ----------
+  D : float
+      The scaling constant a bank is built, read or written with.
+
+  Raises
+  ------
+  ValueError
+      If ``D`` is NaN, infinite, zero or negative.
+  """
+  if not (math.isfinite(D) and D > 0):
+    msg = f"D must be a positive finite number, got {D!r}"
+    raise ValueError(msg)
 
 
 def _normalize(items: FloatArray) -> FloatArray:

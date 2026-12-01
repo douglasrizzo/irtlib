@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted 2026-11-27
+Accepted 2026-11-27; scaling constant linked 2026-12-01
 
 ## Context
 
@@ -32,7 +32,8 @@ below is catsim's, so a bank written by either package reads the same in the oth
   a dot as the decimal mark and a required header; parameter columns named `a` to `d` in any
   order, with `b` required and the defaults above for the others; an optional name column headed
   `name` or empty, as R's `write.csv` heads row names; any other column an error that names it.
-  `to_csv` writes each number so that it reads back exactly.
+  `to_csv` writes each number so that it reads back exactly. Both convert the discriminations of a
+  file written for a model with a scaling constant (ADR-0015).
 
 ## Consequences
 
