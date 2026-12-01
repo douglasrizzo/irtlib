@@ -1,0 +1,5 @@
+# The source distribution carries the whole test suite: its helpers, and the parity fixtures with
+# the R scripts that write them, so that a packager can run pytest from the unpacked sdist.
+# setuptools alone would add only the tests/test*.py modules, which cannot run without the rest.
+graft tests
+global-exclude __pycache__ *.py[cod]

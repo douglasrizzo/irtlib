@@ -141,7 +141,9 @@ jobs:
   test-wheel:
     name: Test the built wheel
     # Runs the suite against the built wheel, installed into a clean environment, so a packaging
-    # mistake (a missing module or data file) fails here.
+    # mistake (a missing module or data file) fails here; then runs the suite a source distribution
+    # carries, as a packager who builds from it would. The job keeps its name, which the branch
+    # rulesets require.
     needs: [build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -181,6 +183,19 @@ jobs:
           # irtlib and its tests run without catsim, which this environment does not have (ADR-0002).
           "$RUNNER_TEMP/wheel-venv/bin/python" -c "import importlib.util; assert importlib.util.find_spec('catsim') is None"
           "$RUNNER_TEMP/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider tests
+
+      - name: Run tests from the unpacked source distribution
+        run: |
+          # The sdist builds and installs on its own, and its tests, helpers and fixtures run from the
+          # unpacked tree, outside the repository's checkout.
+          uv venv --python 3.12 "$RUNNER_TEMP/sdist-venv"
+          uv pip install --python "$RUNNER_TEMP/sdist-venv" -r "$RUNNER_TEMP/runtime.txt" pytest hypothesis
+          sdist=(dist/*.tar.gz)
+          uv pip install --python "$RUNNER_TEMP/sdist-venv" "${sdist[0]}[plot]"
+          mkdir "$RUNNER_TEMP/sdist"
+          tar -xzf "${sdist[0]}" -C "$RUNNER_TEMP/sdist"
+          cd "$RUNNER_TEMP"/sdist/irtlib-*/
+          "$RUNNER_TEMP/sdist-venv/bin/pytest" -q -p no:cacheprovider
 
   build-docs:
     name: Build documentation
