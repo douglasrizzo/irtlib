@@ -245,20 +245,20 @@ class MeanSquares:
 
 
 def mean_squares(calibration: Calibration, responses: FloatArray, *, theta: npt.ArrayLike | None = None) -> MeanSquares:
-  """Return the outfit and infit mean squares of every item of a 1PL calibration, from its responses.
+  """Return the outfit and infit mean squares of every item of a calibration, from its responses.
 
-  Each response is compared with its probability at the examinee's ability: the ability passed as ``theta``, or else
-  the EAP estimate on the calibration's grid, with abilities normal with mean 0 and variance 1. An examinee whose
-  ability is infinite or NaN, such as the maximum likelihood estimate of responses all correct or all incorrect, is
-  left out of every item's sums, without a warning.
+  Each response is compared with its probability under the item's model, 1PL to 4PL, at the examinee's ability: the
+  ability passed as ``theta``, or else the EAP estimate on the calibration's grid, with abilities normal with mean 0
+  and variance 1. An examinee whose ability is infinite or NaN, such as the maximum likelihood estimate of responses
+  all correct or all incorrect, is left out of every item's sums, without a warning.
 
   The :doc:`/methods/fit/mean-squares` page gives the method, its sources and the origin of each default.
 
   Parameters
   ----------
   calibration : Calibration
-      A calibration of the 1PL, whose items all have the same slope, ``c = 0`` and ``d = 1``. Without ``theta``, it
-      must be of the marginal likelihood, on whose grid the abilities are estimated.
+      A calibration of any model, 1PL to 4PL. Without ``theta``, it must be of the marginal likelihood, on whose grid
+      the abilities are estimated.
   responses : numpy.ndarray
       The complete response matrix the calibration estimated its items from: one row per examinee, one column per
       item, 1 or 0.
@@ -278,10 +278,9 @@ def mean_squares(calibration: Calibration, responses: FloatArray, *, theta: npt.
   TypeError
       If the responses are neither Booleans, integers nor floats, or ``theta`` holds values other than numbers.
   ValueError
-      If the calibration's items are not those of a 1PL, or, without ``theta``, its likelihood is not marginal, so
-      that it has no grid; the responses fail :py:func:`irtlib.calibration.validate_responses`, have a missing
-      response, or do not have one column per item of the calibration; or ``theta`` does not hold one ability per row
-      of ``responses``.
+      If, without ``theta``, the calibration's likelihood is not marginal, so that it has no grid; the responses fail
+      :py:func:`irtlib.calibration.validate_responses`, have a missing response, or do not have one column per item of
+      the calibration; or ``theta`` does not hold one ability per row of ``responses``.
 
   Examples
   --------
@@ -306,13 +305,6 @@ def mean_squares(calibration: Calibration, responses: FloatArray, *, theta: npt.
   (array([0.903, 1.012, 0.907, 0.825]), array([0.933, 1.009, 0.929, 0.881]))
   """
   items = calibration.estimates
-  slope, _, guessing, upper = items.T
-  if not (numpy.all(slope == slope[0]) and numpy.all(guessing == 0) and numpy.all(upper == 1)):
-    msg = (
-      "the mean squares are defined for the Rasch model: the calibration must be a 1PL, every item with the same "
-      "slope, c = 0 and d = 1; S-X² (s_x2) evaluates the fit of any model"
-    )
-    raise ValueError(msg)
   matrix = _complete_responses(calibration, responses, "the mean squares", _REMOVE_MISSING)
   if theta is not None:
     abilities = _check_abilities(theta, matrix.shape[0])
@@ -412,6 +404,11 @@ def _at_abilities(
 
 def _mean_squares(responses: FloatArray, p: FloatArray, q: FloatArray) -> MeanSquares:
   """Return the mean squares of each column of responses, from the probabilities P and Q of each, leaving out NaN."""
+  # Wright and Masters' formulas for the Rasch model (1982, pp. 98-101, 108-109), at any model's P: they write the
+  # variance and kurtosis of a response in its P (p. 108), and Meijer and Sijtsma (2001, pp. 114-115) an examinee's
+  # mean squares, used under the 2PL and 3PL (pp. 124-125). No source on the shelf applies the examinees' to the 4PL,
+  # or the items' beyond the Rasch model; both take every model's P all the same, the examinees' mean squares
+  # paralleling the items' (Wright & Masters, 1982, p. 109).
   answered = ~numpy.isnan(responses)
   n_responses = answered.sum(axis=0)
   variance = p * q

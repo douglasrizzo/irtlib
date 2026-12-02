@@ -6,7 +6,6 @@ rate on data from the fitted model, and the mean squares' expectation on such da
 
 from __future__ import annotations
 
-import dataclasses
 import itertools
 from typing import TYPE_CHECKING
 
@@ -317,20 +316,6 @@ def test_mean_squares_are_near_one_on_rasch_data() -> None:
   fit = mean_squares(MMLCalibrator("1PL").calibrate(matrix), matrix)
   np.testing.assert_allclose(fit.outfit, 1.0, rtol=0, atol=0.25)
   np.testing.assert_allclose(fit.infit, 1.0, rtol=0, atol=0.1)
-
-
-@pytest.mark.parametrize(
-  ("column", "value"),
-  [(0, 1.3), (2, 0.1), (3, 0.95)],
-  ids=["own-slope", "guessing", "upper-asymptote"],
-)
-def test_mean_squares_refuse_a_calibration_other_than_the_1pl(column: int, value: float) -> None:
-  """The mean squares refuse a calibration with an item whose slope differs from the others', or c > 0, or d < 1."""
-  calibration = MMLCalibrator("1PL").calibrate(_LSAT7)
-  estimates = calibration.estimates.copy()
-  estimates[2, column] = value
-  with pytest.raises(ValueError, match="Rasch model"):
-    mean_squares(dataclasses.replace(calibration, estimates=estimates), _LSAT7)
 
 
 # Three items whose probabilities of a correct response at ability 0 are .6, .4 and .5: a 3PL, a 4PL and a 4PL item.
