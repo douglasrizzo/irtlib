@@ -333,6 +333,7 @@ class TestPrecision:
     standard_errors=np.array([0.5, 0.4, np.inf, np.inf, np.nan]),
     evaluations=np.zeros(5, dtype=int),
     from_fallback=np.zeros(5, dtype=bool),
+    warnings=((),) * 5,
   )
 
   @staticmethod
@@ -379,7 +380,9 @@ class TestPrecision:
       (ESTIMATES, math.inf, "prior_sd is inf; it must be finite and positive"),
       (ESTIMATES, math.nan, "prior_sd is nan; it must be finite and positive"),
       (
-        AbilityEstimates(np.array([np.inf]), np.array([np.inf]), np.zeros(1, dtype=int), np.zeros(1, dtype=bool)),
+        AbilityEstimates(
+          np.array([np.inf]), np.array([np.inf]), np.zeros(1, dtype=int), np.zeros(1, dtype=bool), ((),)
+        ),
         None,
         "no examinee has a finite estimate and standard error to plot",
       ),

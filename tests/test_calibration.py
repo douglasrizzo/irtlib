@@ -77,7 +77,7 @@ def test_a_grid_comes_with_the_marginal_likelihood_only(likelihood: Likelihood, 
     _calibration(likelihood, grid)
 
 
-_ABILITIES = AbilityEstimates(np.zeros(1), np.ones(1), np.zeros(1, dtype=int), np.zeros(1, dtype=bool))
+_ABILITIES = AbilityEstimates(np.zeros(1), np.ones(1), np.zeros(1, dtype=int), np.zeros(1, dtype=bool), ((),))
 
 
 @pytest.mark.parametrize(

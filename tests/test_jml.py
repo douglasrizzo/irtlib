@@ -26,6 +26,9 @@ from irtlib.cml import (
 from irtlib.drawing import draw_responses
 from irtlib.jml import (
   JMLCalibrator,
+  _abilities,  # noqa: PLC2701 - a group's warnings are mapped to its examinees, which no calibration reaches
+  _Fit,  # noqa: PLC2701 - the state whose group warnings are mapped
+  _Groups,  # noqa: PLC2701 - the groups whose warnings are mapped
   _identified,  # noqa: PLC2701 - the scale's move is checked on hand-worked values
 )
 from tests.mirt_fixtures import load, responses
@@ -564,6 +567,27 @@ def test_moving_the_scale_keeps_every_logit(
   moved, theta = _identified(items, np.array([0.0, 2.0]), np.array([1.0, 3.0]), rasch=rasch)
   np.testing.assert_allclose(moved[:, :2], expected_values, rtol=1e-12)
   np.testing.assert_allclose(theta, expected_theta, rtol=1e-12)
+
+
+def test_a_groups_ability_warnings_go_to_each_of_its_examinees() -> None:
+  """The warnings of a group's ability step go to every examinee in the group, by row; one left out gets none.
+
+  Under the Rasch model the examinees are grouped by number correct: rows 0, 1 and 4 score 1, row 2 scores 2, and row 3,
+  every item right, is left out. Only the second group's step warned. Warnings kept by group index would land on rows
+  0 and 1, and the calibration would name groups as rows. No calibration reaches this: the maximum likelihood search
+  warns only for items of a vanishing discrimination.
+  """
+  matrix = np.array([[1, 0, 0], [0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 0, 1]], dtype=float)
+  examinees = np.array([True, True, True, False, True])
+  groups = _Groups.of(matrix[examinees], rasch=True)
+  unsettled = RuntimeWarning("the maximum likelihood search reached [-1e+20, 1e+20] without settling")
+  fit = _Fit(np.arange(3), np.zeros((3, 4)), np.array([-0.5, 0.5]), np.array([7, 9]), warnings=((), (unsettled,)))
+  items = np.array([[1.0, -0.5, 0.0, 1.0], [1.0, 0.0, 0.0, 1.0], [1.0, 0.5, 0.0, 1.0]])
+
+  abilities = _abilities(fit, groups, items, matrix, examinees)
+
+  assert abilities.warnings == ((), (), (unsettled,), (), ())
+  np.testing.assert_array_equal(abilities.evaluations, [7, 7, 9, 0, 7])
 
 
 def test_running_out_of_cycles_is_flagged() -> None:

@@ -8,9 +8,11 @@ abilities of simulated examinees.
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import math
 import tracemalloc
+import warnings
 from itertools import product
 from typing import TYPE_CHECKING
 
@@ -137,6 +139,7 @@ class TestEveryEstimator:
       np.testing.assert_allclose(together.standard_errors[row], alone.standard_errors[0], rtol=1e-12)
       assert together.evaluations[row] == alone.evaluations[0]
     assert together.theta.shape == together.standard_errors.shape == together.evaluations.shape == (len(_RESPONSES),)
+    assert together.warnings == ((),) * len(_RESPONSES)
 
   @pytest.mark.parametrize(
     ("estimator", "options"),
@@ -531,6 +534,23 @@ class TestMaximumLikelihood:
     call_line = estimate.__code__.co_firstlineno + 1
     assert {(warning.filename, warning.lineno) for warning in caught} == {(__file__, call_line)}
     assert -6.9e20 < estimates.theta[0] < -1e20
+    assert [type(warning) for warning in estimates.warnings[0]] == [RuntimeWarning]
+    assert [str(warning) for warning in estimates.warnings[0]] == [str(warning.message) for warning in caught]
+
+  def test_a_search_that_cannot_settle_names_its_row_among_several(self) -> None:
+    """Among several rows, the warning of a search that cannot settle names its row, which alone carries it.
+
+    The first row is the case above; the second, all correct, has its supremum at +inf and settles at once. A warning
+    without the row leaves a caller who estimated many examinees unable to tell whose estimate fell short.
+    """
+    items = np.array([[1e-21, -1.0, 0.25, 1.0], [1e-21, 1.0, 0.25, 1.0]])
+
+    with pytest.warns(RuntimeWarning, match=r"^examinee in row 0: the maximum likelihood search .* without settling"):
+      estimates = maximum_likelihood(np.array([[0.0, 1.0], [1.0, 1.0]]), items)
+
+    assert [type(warning) for warning in estimates.warnings[0]] == [RuntimeWarning]
+    assert str(estimates.warnings[0][0]).startswith("the maximum likelihood search")
+    assert estimates.warnings[1] == ()
 
   @pytest.mark.parametrize(("correct", "expected"), [(1.0, math.inf), (0.0, -math.inf)], ids=["correct", "incorrect"])
   def test_a_constant_pattern_is_estimated_at_its_infinity(self, correct: float, expected: float) -> None:
@@ -767,6 +787,25 @@ class TestFallback:
     call_line = estimate.__code__.co_firstlineno + 1
     assert {(warning.filename, warning.lineno) for warning in caught} == {(__file__, call_line)}
     np.testing.assert_array_equal(estimates.from_fallback, [False, False, True])
+    assert estimates.warnings[:2] == ((), ())
+    assert [type(warning) for warning in estimates.warnings[2]] == [IntegrationWarning]
+    assert "subdivisions" in str(estimates.warnings[2][0])
+
+  def test_a_fallbacks_warnings_for_several_rows_are_renamed_by_the_callers_rows(self) -> None:
+    """The fallback's warnings for several rows name each row as the caller's matrix numbers it.
+
+    The fallback sees the second and fourth rows, its rows 0 and 1, and its ranking integral does not converge for its
+    row 1, the caller's row 3, which alone carries the warning. A warning passed through unchanged would name row 1.
+    """
+    items = np.array([[1.0, 0.0, 0.0, 1.0], [200.0, 0.0, 0.2, 1.0]])
+    responses = np.array([[1.0, 0.0], [1.0, _NAN], [1.0, 0.0], [_NAN, 0.0]])
+
+    with pytest.warns(IntegrationWarning, match=r"^examinee in row 3: .*subdivisions"):
+      estimates = maximum_likelihood(responses, items, fallback=weighted_likelihood)
+
+    np.testing.assert_array_equal(estimates.from_fallback, [False, True, False, True])
+    assert estimates.warnings[:3] == ((), (), ())
+    assert [type(warning) for warning in estimates.warnings[3]] == [IntegrationWarning]
 
   def test_bounds_and_a_fallback_together_are_rejected(self) -> None:
     """With bounds every estimate is finite, so a fallback would never apply; the two together are an error."""
@@ -777,6 +816,50 @@ class TestFallback:
     """A fallback that answers for the whole matrix instead of the rows it was given would scatter its estimates."""
     with pytest.raises(ValueError, match="estimates for 2 rows"):
       maximum_likelihood(_RESPONSES, _ITEMS, fallback=lambda _, items: self._EAP(_RESPONSES, items))
+
+  def test_a_fallbacks_warning_from_a_line_called_again_is_shown_once(self) -> None:
+    """Under the default filter, the fallback's warning from one line called three times is shown once.
+
+    The second row falls back to the WLE, whose ranking integral does not converge. Catching the fallback's warnings to
+    issue them again swaps the process's warning filters, which clears Python's record of the warnings shown, so the
+    warning would be shown at every call.
+    """
+    items = np.array([[1.0, 0.0, 0.0, 1.0], [200.0, 0.0, 0.2, 1.0]])
+    responses = np.array([[1.0, 0.0], [_NAN, 0.0]])
+
+    with warnings.catch_warnings(record=True) as caught:
+      warnings.simplefilter("default")
+      for _ in range(3):
+        maximum_likelihood(responses, items, fallback=weighted_likelihood)
+
+    assert [type(warning.message) for warning in caught] == [IntegrationWarning]
+    assert str(caught[0].message).startswith("examinee in row 1: ")
+
+  @pytest.mark.parametrize("rows", [slice(None), slice(2, 4)], ids=["two_replaced", "one_replaced"])
+  def test_a_fallbacks_own_warning_passes_through_unchanged(self, rows: slice) -> None:
+    """A warning the fallback issues itself, outside its estimates, reaches the caller as issued, however many rows.
+
+    Only the warnings of its estimates name the caller's rows. Renaming or prefixing the fallback's own warnings would
+    put a row on a message that may not be about one.
+    """
+
+    def fallback(responses: FloatArray, items: FloatArray) -> AbilityEstimates:
+      warnings.warn("the prior is improper", UserWarning, stacklevel=2)
+      return self._EAP(responses, items)
+
+    with pytest.warns(UserWarning, match="^the prior is improper$"):
+      estimates = maximum_likelihood(_RESPONSES[rows], _ITEMS, fallback=fallback)
+
+    assert all(row_warnings == () for row_warnings in estimates.warnings)
+
+  def test_a_fallback_whose_warnings_miss_a_row_is_rejected(self) -> None:
+    """A fallback whose warnings do not hold one entry per row it was given would scatter them over other rows."""
+
+    def fallback(responses: FloatArray, items: FloatArray) -> AbilityEstimates:
+      return dataclasses.replace(self._EAP(responses, items), warnings=())
+
+    with pytest.raises(ValueError, match="the fallback returned 0 entries of warnings for 2 rows"):
+      maximum_likelihood(_RESPONSES, _ITEMS, fallback=fallback)
 
 
 class TestMaximumAPosteriori:
@@ -1422,7 +1505,27 @@ class TestWeightedLikelihood:
       return weighted_likelihood(responses, items)
 
     with pytest.warns(IntegrationWarning, match=r"examinee in row 1: .*subdivisions") as caught:
-      estimate()
+      estimates = estimate()
 
     call_line = estimate.__code__.co_firstlineno + 1
     assert {(warning.filename, warning.lineno) for warning in caught} == {(__file__, call_line)}
+    assert estimates.warnings[0] == ()
+    assert ["examinee in row 1: " + str(warning) for warning in estimates.warnings[1]] == [
+      str(warning.message) for warning in caught
+    ]
+    assert {type(warning) for warning in estimates.warnings[1]} == {IntegrationWarning}
+
+  def test_the_warning_of_a_matrix_of_one_row_names_no_row(self) -> None:
+    """A matrix of one row, as a package that estimates one examinee per call passes it, warns without naming a row.
+
+    The row is the second of the case above alone. A warning naming row 0 would name a row the caller never wrote; the
+    estimates carry the same warning.
+    """
+    items = np.array([[1.0, 0.0, 0.0, 1.0], [200.0, 0.0, 0.2, 1.0]])
+
+    with pytest.warns(IntegrationWarning) as caught:
+      estimates = weighted_likelihood(_rows([_NAN, 0.0]), items)
+
+    assert caught
+    assert not any(str(warning.message).startswith("examinee in row") for warning in caught)
+    assert [str(warning) for warning in estimates.warnings[0]] == [str(warning.message) for warning in caught]

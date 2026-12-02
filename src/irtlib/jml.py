@@ -9,7 +9,7 @@ import numpy
 
 from ._m_step import _covariances, _free_information, _m_step, _objective, _to_items
 from ._responses import _N_COLUMNS
-from .ability import AbilityEstimates, maximum_likelihood
+from .ability import AbilityEstimates, _no_warnings, _quiet, _warn, maximum_likelihood
 from .bank import IrtModel
 from .calibration import (
   Calibration,
@@ -88,6 +88,8 @@ class _Fit:
   """The joint log-likelihood at the end of each complete cycle."""
   change: float = math.inf
   failure: str | None = None
+  warnings: tuple[tuple[Warning, ...], ...] = ()
+  """The warnings of each group's ability step that gave its ability; empty for starting abilities."""
 
   @property
   def cycles(self) -> int:
@@ -196,7 +198,8 @@ class JMLCalibrator:
         and covariances, and the result's bank leaves it out, with a ``RuntimeWarning`` naming it. The result's
         ``abilities`` are every examinee's, those of the cycle the estimates come from, on the same scale, with standard
         errors one over the square root of the test information at the estimates before any correction, and the
-        evaluations of the ability step that gave them, 0 for starting values. An examinee left out has the ability
+        evaluations and warnings of the ability step that gave them, 0 and none for starting values; those warnings
+        are issued too, each naming its examinee's row when there are several. An examinee left out has the ability
         ``inf`` or ``-inf``, for every item kept right or wrong, standard error ``inf`` and 0 evaluations. Abilities at
         the corrected difficulties are :py:func:`irtlib.ability.maximum_likelihood`'s, called as
         ``maximum_likelihood(responses[:, kept], calibration.estimates[kept])`` for the items with estimates,
@@ -245,6 +248,7 @@ class JMLCalibrator:
       )
     estimates = _to_items(fit.values)
     abilities = _abilities(fit, groups, estimates, matrix[:, items], examinees)
+    _warn(abilities.warnings)
     if self._correct:
       # the difficulties are centred at 0 by the scale's identification
       factor = (kept.shape[1] - 1) / kept.shape[1]
@@ -292,7 +296,7 @@ class JMLCalibrator:
         None if the rule was met, or else why the cycles stopped short of it.
     """
     free = fit.index >= 0
-    values, theta, evaluations, change = fit.values, fit.theta, fit.evaluations, math.inf
+    values, theta, evaluations, change, found = fit.values, fit.theta, fit.evaluations, math.inf, fit.warnings
     log_likelihoods: list[float] = []
     for _ in range(self._max_cycles):
       separated = numpy.array([], dtype=int) if rasch else groups.separated(theta)
@@ -301,7 +305,7 @@ class JMLCalibrator:
           f"the abilities separate the correct and incorrect responses to the items in columns "
           f"{columns[separated].tolist()}, so their slopes have no finite estimate"
         )
-        return _Fit(fit.index, values, theta, evaluations, tuple(log_likelihoods), change, failure)
+        return _Fit(fit.index, values, theta, evaluations, tuple(log_likelihoods), change, failure, found)
       stepped = _m_step(values, fit.index, theta, groups.correct, groups.total, priors=())
       negative = numpy.flatnonzero(stepped[:, 0] <= 0)
       if negative.size:
@@ -310,17 +314,20 @@ class JMLCalibrator:
           f"the item step of the next cycle gave the items in columns {columns[negative].tolist()} a slope that is not "
           f"positive, and the item in column {columns[largest]} the largest slope, {stepped[largest, 0]:.3g}"
         )
-        return _Fit(fit.index, values, theta, evaluations, tuple(log_likelihoods), change, failure)
-      abilities = maximum_likelihood(groups.patterns, _to_items(stepped))
+        return _Fit(fit.index, values, theta, evaluations, tuple(log_likelihoods), change, failure, found)
+      # a warning about a group's ability names the group's row, not an examinee's: the calibration issues those of
+      # the last ability step, by examinee
+      with _quiet():
+        abilities = maximum_likelihood(groups.patterns, _to_items(stepped))
       stepped, theta = _identified(stepped, abilities.theta, groups.sizes, rasch=rasch)
-      evaluations = abilities.evaluations
+      evaluations, found = abilities.evaluations, abilities.warnings
       change = float(numpy.max(numpy.abs(stepped[free] - values[free])))
       values = stepped
       log_likelihoods.append(_objective(values, fit.index, theta, groups.correct, groups.total, priors=()))
       if change <= self._tolerance:
-        return _Fit(fit.index, values, theta, evaluations, tuple(log_likelihoods), change)
+        return _Fit(fit.index, values, theta, evaluations, tuple(log_likelihoods), change, warnings=found)
     failure = f"the last cycle changed an item parameter by {change:.3g}, above the tolerance {self._tolerance:g}"
-    return _Fit(fit.index, values, theta, evaluations, tuple(log_likelihoods), change, failure)
+    return _Fit(fit.index, values, theta, evaluations, tuple(log_likelihoods), change, failure, found)
 
 
 def _start(groups: _Groups, *, rasch: bool) -> _Fit:
@@ -408,7 +415,7 @@ def _abilities(
   Returns
   -------
   irtlib.ability.AbilityEstimates
-      Each examinee's ability, its standard error at ``estimates``, and the evaluations that gave it.
+      Each examinee's ability, its standard error at ``estimates``, and the evaluations and warnings that gave it.
   """
   # an examinee left out answered every item kept right, or every one wrong
   theta = numpy.where(responses[:, 0] == 1, numpy.inf, -numpy.inf)
@@ -417,7 +424,11 @@ def _abilities(
   theta[examinees] = fit.theta[groups.members]
   standard_errors[examinees] = (total_information(fit.theta, estimates) ** -0.5)[groups.members]
   evaluations[examinees] = fit.evaluations[groups.members]
-  return AbilityEstimates(theta, standard_errors, evaluations, numpy.zeros(theta.size, dtype=bool))
+  group_warnings = fit.warnings or _no_warnings(groups.patterns.shape[0])
+  found = list(_no_warnings(theta.size))
+  for row, group in zip(numpy.flatnonzero(examinees).tolist(), groups.members.tolist(), strict=True):
+    found[row] = group_warnings[group]
+  return AbilityEstimates(theta, standard_errors, evaluations, numpy.zeros(theta.size, dtype=bool), tuple(found))
 
 
 def _every_item(kept: FloatArray, items: BoolArray, fill: float | list[float]) -> FloatArray:

@@ -56,7 +56,7 @@ def _calibration(
     change=0.0,
     grid=QuadratureGrid.uniform(5) if likelihood is Likelihood.MARGINAL else None,
     abilities=(
-      AbilityEstimates(np.zeros(1), np.ones(1), np.ones(1, dtype=int), np.zeros(1, dtype=bool))
+      AbilityEstimates(np.zeros(1), np.ones(1), np.ones(1, dtype=int), np.zeros(1, dtype=bool), ((),))
       if likelihood is Likelihood.JOINT
       else None
     ),
