@@ -246,14 +246,14 @@ containers = ["irtlib"]
 exhaustive = true  # every new top-level module must be placed in a layer
 layers = [
   "plot",  # draws every other module's results; nothing in irtlib imports it
-  "comparison | fit",  # "|": siblings that never import each other
+  "comparison | files | fit",  # "|": siblings that never import each other
   "mcmc",  # Markov chain Monte Carlo takes marginal maximum likelihood's priors and marginal log-likelihood
   "cml | jml | mml",
   "_m_step | calibration",
   "ability",
   "_search | quadrature | bank | drawing",
   "irt | classical",
-  "_responses | _text",
+  "_csv | _responses | _text",
   "typing",
 ]
 
@@ -269,6 +269,7 @@ source_modules = [
   "irtlib.cml",
   "irtlib.comparison",
   "irtlib.drawing",
+  "irtlib.files",
   "irtlib.fit",
   "irtlib.irt",
   "irtlib.jml",
@@ -278,6 +279,7 @@ source_modules = [
   "irtlib.typing",
   "irtlib._m_step",
   "irtlib._responses",
+  "irtlib._csv",
   "irtlib._search",
   "irtlib._text",
 ]

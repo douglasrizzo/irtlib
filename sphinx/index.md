@@ -18,7 +18,8 @@ sample of examinees: by {doc}`methods/calibration/mml` for the 1PL to 4PL, which
 responses, by {doc}`methods/calibration/mcmc` for the posterior of the 1PL to 3PL, by
 {doc}`methods/calibration/cml` for the Rasch model, or by {doc}`methods/calibration/jml` for the
 Rasch model and the 2PL. {doc}`methods/fit/index` and
-{doc}`methods/comparison` then check the calibration.
+{doc}`methods/comparison` then check the calibration, and {mod}`irtlib.files` saves the responses,
+the calibration and the ability estimates for later.
 
 ## Score examinees
 

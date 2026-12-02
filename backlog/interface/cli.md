@@ -1,10 +1,10 @@
 ---
 title: Add a command line that calibrates, scores and checks fit from files
 kind: feature
-status: blocked
+status: ready
 priority: 3
 effort: L
-blocked_by: [interface/files]
+blocked_by: []
 raised_by: [maintainer on 2026-12-02]
 ---
 
@@ -25,7 +25,8 @@ need a command for them, and not a script for each step, are:
 - No entry point: `pyproject.toml` has no `[project.scripts]`, and `src/irtlib` has no
   `__main__.py`. catsim has none either.
 - `argparse` is in the standard library, so a command line needs no new dependency (ADR-0002).
-- Every result prints as a summary (ADR-0017). The files are the card this one is blocked by.
+- Every result prints as a summary (ADR-0017), and `irtlib.files` reads and writes the response, abilities and
+  calibration files (ADR-0018).
 
 ## Proposal
 
@@ -42,8 +43,8 @@ need a command for them, and not a script for each step, are:
    contract. It runs as `irtlib`, through `[project.scripts]`, and as `python -m irtlib`.
 3. **Output.**
    - Standard output shows the result's printed form (ADR-0017).
-   - A result that has a file (`interface/files.md`) is written by the option that names the file.
-   - The others are printed only, like the files card's results that are not saved: item fit, model
+   - A result that has a file (ADR-0018) is written by the option that names the file.
+   - The others are printed only, as they have no file: item fit, model
      comparison and the classical statistics.
    - Warnings go to standard error.
 4. **Names.**
@@ -63,7 +64,7 @@ need a command for them, and not a script for each step, are:
 
 ### Commands
 
-The files are those of `interface/files.md`: `RESPONSES.csv`, `BANK.csv` (ADR-0009),
+The files are those of ADR-0018: `RESPONSES.csv`, `BANK.csv` (ADR-0009),
 `CALIBRATION.npz` and `ABILITIES.csv`. Each CSV may also be gzipped (`.csv.gz`).
 
 ```text

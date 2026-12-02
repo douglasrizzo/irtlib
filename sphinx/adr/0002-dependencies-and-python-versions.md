@@ -3,7 +3,7 @@
 ## Status
 
 Accepted 2026-11-26; catsim removed 2026-11-27; plot extra added 2026-11-28; license check added
-2026-11-29
+2026-11-29; files linked 2026-12-02
 
 ## Context
 
@@ -47,8 +47,9 @@ development lock file:
 - The code uses the Python 3.12 type-parameter syntax, and imports `override` from `typing`, with no
   compatibility module.
 - A catsim user on Python 3.11 cannot install irtlib.
-- Data-frame libraries and file formats other than the bank's CSV stay out of irtlib; its results are
-  NumPy arrays that those libraries read.
+- Data-frame libraries stay out of irtlib; its results are NumPy arrays that those libraries read. The
+  files it reads and writes are CSV and NumPy's `.npz`, which the standard library and NumPy read
+  (ADR-0018).
 
 ## Alternatives Considered
 
