@@ -176,6 +176,9 @@ Hard rules:
   request's title and description as its message. The "Protect dev" ruleset allows no other merge
   method, and like "Protect main" it requires a pull request and the CI checks, and blocks deleting
   and force-pushing the branch, for administrators too.
+- A pull request's description follows `.github/pull_request_template.md`, without its comments.
+  The website and `gh pr create --template .github/pull_request_template.md` start from it; a body
+  passed with `--body` or `--body-file` does not, so write that body from the template.
 - Commit once for the whole pull request, or at checkpoints that pass the gate (the pre-commit hook
   runs on every commit), with a message that says what the commit changes. Do not amend, rebase,
   reorder or squash commits to tidy a branch's history: the squash merge discards it.
