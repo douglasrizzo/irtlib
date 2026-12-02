@@ -2,7 +2,8 @@
 
 :API: {py:class}`irtlib.mcmc.MCMCCalibrator`; {py:class}`irtlib.mcmc.MCMCCalibration`;
   {py:class}`irtlib.mcmc.Proposals`; {py:func}`irtlib.mcmc.potential_scale_reduction`
-:Sources: {cite:t}`Patz1999a`; {cite:t}`Patz1999b`; {cite:t}`Gelman1992`; {cite:t}`Kim2007`
+:Sources: {cite:t}`Patz1999a`; {cite:t}`Patz1999b`; {cite:t}`Gelman1992`; {cite:t}`Brooks1998`;
+  {cite:t}`Kim2007`
 
 ## Motivation
 
@@ -84,10 +85,18 @@ $$
 might shrink if the chains ran on, is
 
 $$
-\sqrt{\hat R} = \sqrt{\frac{\hat V}{W} \cdot \frac{df}{df - 2}},
+\sqrt{\hat R} = \sqrt{\frac{\hat V}{W} \cdot \frac{df + 3}{df + 1}},
 $$
 
-which declines to 1 as $n$ grows (p. 461).
+with Brooks and Gelman's correction for the degrees of freedom {cite:p}`Brooks1998{p. 438}`. It
+declines to 1 as $n$ grows {cite:p}`Gelman1992{p. 461}`, and the correction is minor near
+convergence, "because at convergence $d$ tends to be large" {cite:p}`Brooks1998{p. 438}`. Gelman
+and Rubin multiply by $df / (df - 2)$ instead (p. 461), a factor that Brooks and Gelman call
+incorrect: it "can be infinite or even negative in the cases where convergence is so slow that
+$d < 2$" (pp. 437-438). Brooks and Gelman print the degrees of freedom as
+$2\hat V / \widehat{\operatorname{var}}(\hat V)$ (p. 437), which, unlike a number of degrees of
+freedom, changes with the scale of the draws; irtlib keeps Gelman and Rubin's
+$2\hat V^2 / \widehat{\operatorname{var}}(\hat V)$, which does not.
 
 ## Implementation
 
@@ -123,9 +132,10 @@ block of several, as {cite:t}`Patz1999a{p. 159}` describe them, and Patz and Jun
 to these rates in preliminary runs {cite:p}`Patz1999a{p. 163}`; {cite:p}`Patz1999b{p. 353}`. A
 calibration reports how often each step was accepted after the burn-in, so that its steps can be
 tuned. With the defaults, on 20 items and 1,000 examinees of the 2PL, 49% of the steps of the
-abilities and of the items were accepted; on 8 items and 300 examinees, 1,000 iterations left a
-largest potential scale reduction of 1.29, against 1.05 with steps of 0.2 for the slopes and
-intercepts (measured 2026-11-28).
+abilities and of the items were accepted (measured 2026-11-28). On 8 items and 300 examinees of
+the 2PL, 1,000 iterations of five chains left a largest potential scale reduction of 1.10 to 1.32
+over five data sets, against 1.07 to 1.19 with steps of 0.2 for the slopes and intercepts
+(measured 2026-12-02).
 
 **Starting values.** Each chain starts from its own random values, dispersed as the potential scale
 reduction needs {cite:p}`Gelman1992{p. 460}`, as {cite:t}`Culpepper2016{Section 3.1}` starts five:
@@ -143,15 +153,14 @@ the generator the call is given ({doc}`ADR-0005 </adr/0005-random-numbers>`).
 
 **Convergence.** The potential scale reduction is computed for each item's $a$, $b$ and $c$ over
 the draws kept. Gelman and Rubin monitor until it is "near 1" for every quantity of interest, with
-no number {cite:p}`Gelman1992{p. 461}`; a calibration converges when every one is below 1.1, the
-lower of the bounds, 1.1 and 1.2, that {cite:t}`Culpepper2016{Section 3.1}` attributes to Brooks
-and Gelman (1998), and warns otherwise. Brooks and Gelman are not on irtlib's shelf yet
+no number {cite:p}`Gelman1992{p. 461}`; a calibration converges when every one is below 1.1, and
+warns otherwise. Brooks and Gelman call 1.1 "the more stringent standard", against 1.2, "sometimes
+used as a guideline for 'approximate convergence'" {cite:p}`Brooks1998{p. 444}`. The variances and
+covariances of Equation 4 are taken over the $m$ chains with divisor $m - 1$, which neither source
+states
 ([sources wanted](https://github.com/douglasrizzo/irtlib/blob/dev/backlog/discovery/sources-wanted.md)).
-The variances and covariances of Equation 4 are taken over the $m$ chains with divisor $m - 1$,
-which the source does not state (sources wanted, as above). The potential scale reduction is
-infinite where $W = 0$, no chain moving, or where $df \le 2$, at which the $t$ distribution has no
-finite variance; an estimate of $\operatorname{var}(\hat V)$ that is not positive gives no
-correction.
+The potential scale reduction is infinite where $W = 0$, no chain moving; an estimate of
+$\operatorname{var}(\hat V)$ that is not positive gives no correction.
 
 **The estimates.** The estimates are the posterior means of $a$, $b$ and $c$ over the draws kept of
 every chain, and the standard errors their posterior standard deviations
@@ -227,9 +236,7 @@ slowly: its draws had significant autocorrelations up to lag 350, where the 2PL'
 * - `max_scale_reduction`
   - `1.1`
   - The convergence check: every potential scale reduction below it.
-  - Brooks and Gelman (1998), as {cite:t}`Culpepper2016{Section 3.1}` reports them; not yet on the
-    shelf
-    ([sources wanted](https://github.com/douglasrizzo/irtlib/blob/dev/backlog/discovery/sources-wanted.md))
+  - {cite:t}`Brooks1998{p. 444}`
 * - `rng` of `calibrate`
   - None
   - The generator each chain's stream is spawned from; an integer fixes it.

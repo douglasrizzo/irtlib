@@ -21,8 +21,7 @@ chain Monte Carlo keeps its chains' draws after the burn-in, and summarizes them
 covariances; its estimates agree with those of marginal maximum likelihood under the same priors, at
 a far higher cost, as {doc}`its page <mcmc>` shows with sources and measurements. S-X² and
 model comparison take a calibration's result only when its likelihood is marginal, as those of
-these two methods are; the item mean squares take any calibration of the 1PL with the caller's
-abilities.
+these two methods are; the item mean squares take any calibration with the caller's abilities.
 
 ```{toctree}
 :maxdepth: 1

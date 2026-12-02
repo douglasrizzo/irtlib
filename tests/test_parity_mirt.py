@@ -224,10 +224,8 @@ def test_mml_covariances(case: dict[str, Any]) -> None:
 _ITEM_PARAMETERS = {"2pl": 2, "equal_slopes": 2, "fixed_slopes": 1}
 
 
-def _calibration_at_mirts_estimates(case: dict[str, Any]) -> Calibration:
-  """Return a marginal calibration on irtlib's default grid whose estimates are an item-fit case's mirt estimates."""
-  slope, intercept = np.array(case["slope"]), np.array(case["intercept"])
-  estimates = _two_pl_items(slope, intercept)
+def _marginal_calibration(estimates: FloatArray, item_parameters: int) -> Calibration:
+  """Return a marginal calibration on irtlib's default grid with these estimates, and parameters per item."""
   return Calibration(
     estimates=estimates,
     items=ItemBank(estimates),
@@ -236,12 +234,18 @@ def _calibration_at_mirts_estimates(case: dict[str, Any]) -> Calibration:
     log_likelihoods=np.empty(0),
     likelihood=Likelihood.MARGINAL,
     n_parameters=0,
-    item_parameters=np.full(slope.size, _ITEM_PARAMETERS[case["model"]]),
+    item_parameters=np.full(estimates.shape[0], item_parameters),
     converged=True,
     change=0.0,
     grid=default_grid(),
     abilities=None,
   )
+
+
+def _calibration_at_mirts_estimates(case: dict[str, Any]) -> Calibration:
+  """Return a marginal calibration on irtlib's default grid whose estimates are an item-fit case's mirt estimates."""
+  estimates = _two_pl_items(np.array(case["slope"]), np.array(case["intercept"]))
+  return _marginal_calibration(estimates, _ITEM_PARAMETERS[case["model"]])
 
 
 @pytest.mark.parametrize("case", _ITEM_FIT["cases"], ids=operator.itemgetter("id"))
@@ -336,22 +340,7 @@ def test_mean_squares_at_mirts_estimates(case: dict[str, Any]) -> None:
   mirt's Rasch model, slopes 1 and the ability variance estimated, is the 1PL with a common slope equal to the ability
   standard deviation. Fails if the abilities, the residuals, the variances or the standardization differ.
   """
-  estimates = _rasch_items(case)
-  calibration = Calibration(
-    estimates=estimates,
-    items=ItemBank(estimates),
-    covariances=None,
-    log_likelihood=0.0,
-    log_likelihoods=np.empty(0),
-    likelihood=Likelihood.MARGINAL,
-    n_parameters=0,
-    item_parameters=np.full(estimates.shape[0], 1),
-    converged=True,
-    change=0.0,
-    grid=default_grid(),
-    abilities=None,
-  )
-  fit = mean_squares(calibration, responses(_ITEM_FIT["data"][case["data"]]))
+  fit = mean_squares(_marginal_calibration(_rasch_items(case), 1), responses(_ITEM_FIT["data"][case["data"]]))
   for name, mirt_name in _MEAN_SQUARES.items():
     np.testing.assert_allclose(getattr(fit, name), case[mirt_name], rtol=_CLOSED_FORM_RTOL, err_msg=name)
 
@@ -380,6 +369,20 @@ def test_mean_square_guards() -> None:
   case = _ITEM_FIT["mean_square_guards"]
   log_p, log_q = irt.log_response_probabilities(np.array(case["theta"], dtype=float), np.array(case["items"]))
   fit = _mean_squares(np.array(case["responses"], dtype=float), np.exp(log_p), np.exp(log_q))
+  for name, mirt_name in _MEAN_SQUARES.items():
+    np.testing.assert_allclose(getattr(fit, name), case[mirt_name], rtol=_CLOSED_FORM_RTOL, err_msg=name)
+
+
+def test_mean_squares_of_2pl_3pl_and_4pl_items() -> None:
+  """The item mean squares of a 2PL, a 3PL and a 4PL item at abilities passed in match mirt's itemfit at its Theta.
+
+  Every response pattern of the three items, at eight fixed abilities. Fails if the mean squares refuse a model other
+  than the 1PL, or take a probability other than the item's own, without its slope, guessing parameter or upper
+  asymptote.
+  """
+  case = _ITEM_FIT["mean_square_models"]
+  calibration = _marginal_calibration(np.array(case["items"]), 4)
+  fit = mean_squares(calibration, np.array(case["responses"], dtype=float), theta=case["theta"])
   for name, mirt_name in _MEAN_SQUARES.items():
     np.testing.assert_allclose(getattr(fit, name), case[mirt_name], rtol=_CLOSED_FORM_RTOL, err_msg=name)
 
