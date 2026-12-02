@@ -15,8 +15,8 @@ adaptive tests on.
 ## Status
 
 irtlib is in its design phase. Marginal maximum likelihood calibration of the 1PL to 4PL, with
-priors, standard errors, item fit by S-X² and by the Rasch model's mean squares, person fit by the
-mean squares, and model comparison, is implemented and checked against the R package mirt;
+priors, standard errors, item fit by S-X² and by the mean squares, person fit by the mean squares,
+and model comparison, is implemented and checked against the R package mirt;
 conditional maximum likelihood calibration of the Rasch model, and joint maximum likelihood
 calibration of the Rasch model and the 2PL, against published values and closed forms; and Markov
 chain Monte Carlo calibration of the 1PL to 3PL against brute force and marginal maximum likelihood.

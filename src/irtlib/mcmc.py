@@ -38,8 +38,6 @@ _START_SLOPE_HIGH = 3.0
 _CHAIN_AXES = 2
 _MIN_CHAINS = 2
 _MIN_DRAWS = 2
-# a t distribution has a finite variance above 2 degrees of freedom
-_MIN_FREEDOM = 2
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,7 +148,7 @@ class MCMCCalibration(Calibration):
 
 
 def potential_scale_reduction(draws: npt.ArrayLike) -> FloatArray:
-  """Return Gelman and Rubin's potential scale reduction of each quantity drawn by several chains.
+  """Return the potential scale reduction of each quantity drawn by several chains.
 
   It is the factor by which the spread of the draws could still shrink if the chains ran on: near 1 once the chains
   agree, and large while each still covers only part of the distribution. The
@@ -165,8 +163,7 @@ def potential_scale_reduction(draws: npt.ArrayLike) -> FloatArray:
   Returns
   -------
   numpy.ndarray
-      The potential scale reduction of each quantity, of shape ``draws.shape[2:]``; ``inf`` where no chain varies, or
-      where the estimated degrees of freedom of the pooled variance are at most 2.
+      The potential scale reduction of each quantity, of shape ``draws.shape[2:]``; ``inf`` where no chain varies.
 
   Raises
   ------
@@ -181,14 +178,15 @@ def potential_scale_reduction(draws: npt.ArrayLike) -> FloatArray:
   1.0
   >>> draws[3] += 1  # one chain away from the others
   >>> float(potential_scale_reduction(draws).round(2))
-  1.2
+  1.19
   """
   x = numpy.asarray(draws, dtype=float)
   if x.ndim < _CHAIN_AXES or x.shape[0] < _MIN_CHAINS or x.shape[1] < _MIN_DRAWS:
     msg = f"draws must hold at least two chains of at least two draws each, got shape {x.shape}"
     raise ValueError(msg)
   m, n = x.shape[:2]
-  # Gelman and Rubin's (1992, pp. 460-461) steps: each chain's mean and variance, B and W, then V and its variance
+  # Gelman and Rubin's (1992, pp. 460-461) steps: each chain's mean and variance, B and W, then V and its variance;
+  # then Brooks and Gelman's (1998, p. 438) correction for V's degrees of freedom
   means, variances = x.mean(axis=1), x.var(axis=1, ddof=1)
   b = n * means.var(axis=0, ddof=1)
   w = variances.mean(axis=0)
@@ -202,9 +200,9 @@ def potential_scale_reduction(draws: npt.ArrayLike) -> FloatArray:
   with numpy.errstate(divide="ignore", invalid="ignore"):
     # an estimated variance of V that is not positive leaves V's degrees of freedom infinite, and no correction
     df = numpy.where(v_variance > 0, 2 * v**2 / v_variance, numpy.inf)
-    correction = numpy.where(numpy.isinf(df), 1.0, df / (df - 2))
+    correction = numpy.where(numpy.isinf(df), 1.0, (df + 3) / (df + 1))
     reduction = numpy.sqrt(v / w * correction)
-  return numpy.where((w > 0) & (df > _MIN_FREEDOM), reduction, numpy.inf)
+  return numpy.where(w > 0, reduction, numpy.inf)
 
 
 def _covariances(draws: FloatArray, estimated: BoolArray) -> FloatArray:

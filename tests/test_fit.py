@@ -427,20 +427,6 @@ def test_conditional_mean_squares_refuse_a_calibration_other_than_the_1pl(column
     conditional_mean_squares(_rasch_calibration(estimates, Likelihood.CONDITIONAL), np.array([[1.0, 0.0, 0.0]]))
 
 
-@pytest.mark.parametrize(
-  ("column", "value"),
-  [(0, 1.3), (2, 0.1), (3, 0.95)],
-  ids=["own-slope", "guessing", "upper-asymptote"],
-)
-def test_mean_squares_refuse_a_calibration_other_than_the_1pl(column: int, value: float) -> None:
-  """The mean squares refuse a calibration with an item whose slope differs from the others', or c > 0, or d < 1."""
-  calibration = MMLCalibrator("1PL").calibrate(_LSAT7)
-  estimates = calibration.estimates.copy()
-  estimates[2, column] = value
-  with pytest.raises(ValueError, match="Rasch model"):
-    mean_squares(dataclasses.replace(calibration, estimates=estimates), _LSAT7)
-
-
 # Three items whose probabilities of a correct response at ability 0 are .6, .4 and .5: a 3PL, a 4PL and a 4PL item.
 _HAND_WORKED_ITEMS = np.array([[1.0, 0.0, 0.2, 1.0], [1.3, 0.0, 0.0, 0.8], [2.0, 0.0, 0.1, 0.9]])
 

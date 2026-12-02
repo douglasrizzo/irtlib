@@ -8,8 +8,8 @@
 Orlando and Thissen's S-X² tests, item by item, whether a calibrated model predicts the responses
 observed. It groups examinees by their number-correct score, which is observed, rather than by an
 ability estimate, whose groups depend on the model {cite:p}`Orlando2000{p. 52}`, and it applies to
-every model from the 1PL to the 4PL. For the Rasch model, {doc}`mean-squares` compare each response
-with its expectation instead.
+every model from the 1PL to the 4PL. The {doc}`mean-squares` compare each response with its
+expectation at the examinee's ability instead.
 
 ## Definition
 
