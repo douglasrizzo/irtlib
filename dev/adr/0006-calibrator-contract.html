@@ -458,12 +458,12 @@
 <h1>ADR-0006: The Calibrator Contract<a class="headerlink" href="#adr-0006-the-calibrator-contract" title="Link to this heading">#</a></h1>
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
-<p>Accepted 2026-11-27; revised 2026-11-27 and 2026-11-28</p>
+<p>Accepted 2026-11-27; revised 2026-11-27, 2026-11-28 and 2026-12-01</p>
 </section>
 <section id="context">
 <h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
-<p>Every calibration method needs the same answers: how a caller passes responses, what a calibration
-returns, where each part of the code lives, accepted by the maintainer before any method existed.</p>
+<p>Every calibration method needs the same answers: how responses are passed, what a calibration
+returns, where the code lives.</p>
 <p>mirt has one entry point with the model as an argument (mirt 1.48 manual, p. 123). The 2PL, 3PL and
 4PL share their E-step, and priors change only the M-step (Mislevy, 1986, p. 182).
 mirt takes a missing response as <code class="docutils literal notranslate"><span class="pre">NA</span></code> (manual p. 123), which contributes no factor to the marginal
@@ -480,7 +480,7 @@ answered. An examinee who answered no item is accepted: it changes no estimate.<
 <li><p><strong>The result.</strong> An immutable value holding:</p>
 <ul>
 <li><p>the estimates in <span class="math notranslate nohighlight">\((a, b, c, d)\)</span>, and a bank of the items valid for use, with a warning naming
-any other, such as a miskeyed item;</p></li>
+any other;</p></li>
 <li><p>each item’s covariances in the same parameterization, a shared parameter in every item’s, giving
 the standard errors; none, with a flag, if the information cannot be inverted or a variance is
 not positive;</p></li>
@@ -492,11 +492,11 @@ estimates reuse; for a joint one only, its abilities; for Markov chain Monte Car
 (ADR-0012).</p></li>
 </ul>
 </li>
-<li><p><strong>Comparison.</strong> Model comparison and item fit refuse a calibration whose likelihood is not
-marginal.</p></li>
+<li><p><strong>Comparison.</strong> Model comparison and S-X² refuse a calibration whose likelihood is not marginal.
+The item mean squares take one with the caller’s abilities.</p></li>
 <li><p><strong>Non-convergence.</strong> A result short of its stopping rule is flagged, with a warning.</p></li>
-<li><p><strong>Ability estimates and item fit</strong>, but for a joint calibration’s abilities, are functions of the
-responses and the items, not part of the result.</p></li>
+<li><p><strong>Ability estimates and item fit</strong>, but for a joint calibration’s abilities, are functions, not
+part of the result.</p></li>
 <li><p><strong>Missing responses by method.</strong> A method whose sources do not handle missing responses refuses
 them, with an error naming an alternative: conditional and joint maximum likelihood, S-X² and the
 item mean squares. Person fit sums over answered items, the maintainer’s choice pending a source.</p></li>
@@ -519,10 +519,12 @@ result.</p></li>
 <h2>Alternatives Considered<a class="headerlink" href="#alternatives-considered" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p>Plain functions: each call repeats the configuration.</p></li>
-<li><p>One class per model: the models share the E-step and differ only in the M-step’s terms.</p></li>
+<li><p>One class per model: the models differ only in the M-step’s terms.</p></li>
 <li><p>A separate mask for missing responses, or a sentinel value: two arrays to keep in step, or a
 reserved code in the data.</p></li>
-<li><p>Raising an error on non-convergence: it discards estimates a caller may want to inspect.</p></li>
+<li><p>Raising an error on non-convergence: it discards estimates worth inspecting.</p></li>
+<li><p>Item fit refusing every calibration without a grid: the Rasch model’s conditional calibration
+would lack its fit statistics.</p></li>
 <li><p>Abilities and fit inside every result: they need the responses, which the result does not keep.</p></li>
 <li><p>Standard errors alone, too few for a band around an item’s curve; covariances across items,
 unread.</p></li>

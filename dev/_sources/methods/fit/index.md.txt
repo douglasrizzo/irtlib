@@ -3,9 +3,10 @@
 ```{py:module} irtlib.fit
 ```
 
-Item fit compares, item by item, the responses a calibration predicts with those observed. Both
-item statistics take a calibration by {doc}`/methods/calibration/mml`, whose grid and population
-they use, and complete responses ({doc}`ADR-0006 </adr/0006-calibrator-contract>`). Person fit
+Item fit compares, item by item, the responses a calibration predicts with those observed. S-X²
+takes a calibration by {doc}`/methods/calibration/mml`, whose grid and population it uses. The item
+mean squares take a calibration of the 1PL at the caller's abilities, or by default at EAP estimates
+on its grid. Both need complete responses ({doc}`ADR-0006 </adr/0006-calibrator-contract>`). Person fit
 compares, examinee by examinee, the responses with their expectations at the examinee's ability,
 from the responses, the items and the abilities, with missing responses left out.
 

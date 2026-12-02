@@ -451,9 +451,10 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="module-irtlib.fit">
 <span id="item-and-person-fit"></span><h1>Item and Person Fit<a class="headerlink" href="#module-irtlib.fit" title="Link to this heading">#</a></h1>
-<p>Item fit compares, item by item, the responses a calibration predicts with those observed. Both
-item statistics take a calibration by <a class="reference internal" href="../calibration/mml.html"><span class="doc">Marginal Maximum Likelihood</span></a>, whose grid and population
-they use, and complete responses (<a class="reference internal" href="../../adr/0006-calibrator-contract.html"><span class="doc">ADR-0006</span></a>). Person fit
+<p>Item fit compares, item by item, the responses a calibration predicts with those observed. S-X²
+takes a calibration by <a class="reference internal" href="../calibration/mml.html"><span class="doc">Marginal Maximum Likelihood</span></a>, whose grid and population it uses. The item
+mean squares take a calibration of the 1PL at the caller’s abilities, or by default at EAP estimates
+on its grid. Both need complete responses (<a class="reference internal" href="../../adr/0006-calibrator-contract.html"><span class="doc">ADR-0006</span></a>). Person fit
 compares, examinee by examinee, the responses with their expectations at the examinee’s ability,
 from the responses, the items and the abilities, with missing responses left out.</p>
 <div class="pst-scrollable-table-container"><table class="table">
