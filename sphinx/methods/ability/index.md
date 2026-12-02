@@ -34,7 +34,7 @@ estimate may then be NaN or differ between a matrix and a row alone
 | {doc}`ml` | $1/\sqrt{I(\hat\theta)}$ | $\pm\infty$, or the bound they point to | NaN |
 | {doc}`map` | $1/\sqrt{I(\hat\theta) - (\log\pi)''(\hat\theta)}$ | finite, within the bounds | the prior's mode |
 | {doc}`eap` | the posterior standard deviation | finite | the prior's mean |
-| {doc}`wle` | $1/\sqrt{I(\hat\theta)}$ | finite, within the bounds | NaN |
+| {doc}`wle` | $1/\sqrt{I(\hat\theta)}$, or one of two other formulas | finite, within the bounds | NaN |
 | {doc}`number-correct-eap` | the posterior standard deviation given the number correct | finite | the prior's mean |
 
 ```{eval-rst}

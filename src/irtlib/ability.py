@@ -13,9 +13,10 @@ import os
 import re
 import warnings
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from enum import StrEnum
 from pathlib import Path
-from typing import Self
+from typing import Self, assert_never
 
 import numpy
 import numpy.typing as npt
@@ -36,7 +37,7 @@ from ._search import (
   _roots,
   _Rows,
 )
-from .irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED
+from .irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED, _curve
 from .quadrature import (
   GridPrior,
   LogPrior,
@@ -760,12 +761,32 @@ def _supremum(examinee: _Examinee, tol: float) -> tuple[float, int]:
   return theta, evaluations
 
 
+class WleStandardError(StrEnum):
+  """The formula of the standard error of a weighted likelihood estimate, for :py:func:`weighted_likelihood`.
+
+  ``"fisher"`` is the inverse square root of the test information at the estimate. ``"corrected"`` and ``"sandwich"``
+  also take the derivative of Warm's term of the modified score there; ``"corrected"`` gives NaN where the corrected
+  information is negative. Each is ``inf`` where the information is 0. The :doc:`/methods/ability/wle` page gives the
+  formulas and their sources. A member equals its value, so either can be passed where a formula is expected.
+
+  Examples
+  --------
+  >>> WleStandardError("sandwich") is WleStandardError.SANDWICH
+  True
+  """
+
+  FISHER = "fisher"
+  CORRECTED = "corrected"
+  SANDWICH = "sandwich"
+
+
 def weighted_likelihood(
   responses: npt.ArrayLike,
   items: FloatArray,
   *,
   bounds: tuple[float, float] = (THETA_MIN_EXTENDED, THETA_MAX_EXTENDED),
   tol: float = 1e-6,
+  se: WleStandardError | str = WleStandardError.FISHER,
 ) -> AbilityEstimates:
   """Return each examinee's weighted likelihood estimate, Warm's, with its standard error.
 
@@ -788,19 +809,22 @@ def weighted_likelihood(
       The range the estimate is searched in. Default is ``(THETA_MIN_EXTENDED, THETA_MAX_EXTENDED)``, [-6, 6].
   tol : float, optional
       The absolute tolerance of the root search, in the ability scale. Default is 1e-6.
+  se : WleStandardError or str, optional
+      The formula of the standard error, a :py:class:`WleStandardError`. Default is ``"fisher"``.
 
   Returns
   -------
   AbilityEstimates
-      The estimates, their standard errors, ``inf`` where the information is 0, and the evaluation counts.
+      The estimates, their standard errors by the formula ``se``, and the evaluation counts.
 
   Raises
   ------
   TypeError
       If the responses are neither Booleans, integers nor floats.
   ValueError
-      If ``bounds`` is not a finite interval, ``tol`` is not positive, ``items`` is not an ``(n, 4)`` matrix of
-      finite numbers, ``responses`` is not a matrix with one column per item, or a response is not 0, 1 or NaN.
+      If ``bounds`` is not a finite interval, ``tol`` is not positive, ``se`` is not a :py:class:`WleStandardError`,
+      ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per item,
+      or a response is not 0, 1 or NaN.
 
   Examples
   --------
@@ -809,18 +833,97 @@ def weighted_likelihood(
   >>> estimates = weighted_likelihood(numpy.array([[1, 0, numpy.nan], [1, 1, 1]]), items)
   >>> estimates.theta.round(4), estimates.standard_errors.round(4)
   (array([-0.5154,  1.8903]), array([1.4041, 1.9431]))
+  >>> weighted_likelihood(numpy.array([[1, 0, numpy.nan], [1, 1, 1]]), items, se="sandwich").standard_errors.round(4)
+  array([0.9436, 1.8597])
   """
   bounds = _check_bounds(bounds)
   tol = _check_tol(tol)
+  se = WleStandardError(se)
   matrix, items = responses_and_items(responses, items)
-  if matrix.shape[0] > 1:
-    return _weighted_likelihood_roots(matrix, items, bounds, tol)
+  search = _weighted_likelihood_roots if matrix.shape[0] > 1 else _weighted_likelihood_row
+  estimates = search(matrix, items, bounds, tol)
+  if se is WleStandardError.FISHER:
+    return estimates
+  information, modified = _modified_information(matrix, items, estimates.theta)
+  # a modified information of 0 leaves an infinite standard error, and a negative one leaves "corrected" none, NaN
+  with numpy.errstate(divide="ignore", invalid="ignore"):
+    match se:
+      case WleStandardError.CORRECTED:
+        formula = 1.0 / numpy.sqrt(modified)
+      case WleStandardError.SANDWICH:
+        formula = numpy.sqrt(information) / numpy.abs(modified)
+      case _:
+        assert_never(se)
+  return replace(estimates, standard_errors=numpy.where(information > 0.0, formula, math.inf))
+
+
+def _weighted_likelihood_row(matrix: FloatArray, items: FloatArray, bounds: _Bounds, tol: float) -> AbilityEstimates:
+  """Return the estimate, standard error and evaluations of a matrix of one row, warning as it ranks maxima.
+
+  Returns
+  -------
+  AbilityEstimates
+      The row's estimate, standard error and evaluations of the modified score.
+  """
   rows: list[tuple[float, float, int]] = []
   for row, (row_responses, row_items) in enumerate(_answered(matrix, items)):
     theta, se, evaluations, messages = _weighted_likelihood_root(row_responses, row_items, bounds, tol)
     rows.append((theta, se, evaluations))
     _warn_ranking(row, messages)
   return _estimates(rows)
+
+
+def _modified_information(matrix: FloatArray, items: FloatArray, theta: FloatArray) -> tuple[FloatArray, FloatArray]:
+  """Return each row's test information I at its estimate, and I - F, with F the derivative of Warm's J / (2 I).
+
+  Both sum over the items the row answered; a row without a finite estimate, or whose information is 0, gets 0 for
+  both. J / (2 I) is half the mean of each item's P'' / P' weighted by its information, so F is half the weighted mean
+  of their derivatives plus the weighted covariance of each item's P'' / P' with its log-information's derivative: no
+  term grows with 1 / I, which keeps F accurate where I is close to 0.
+
+  Returns
+  -------
+  tuple[numpy.ndarray, numpy.ndarray]
+      Each row's I and I - F.
+  """
+  rows = numpy.flatnonzero(numpy.isfinite(theta))
+  item_information, log_slope, shape, shape_slope = _warm_item_terms(theta[rows], items)
+  item_information = numpy.where(~numpy.isnan(matrix[rows]), item_information, 0.0)
+  total = item_information.sum(axis=-1)
+  with numpy.errstate(divide="ignore", invalid="ignore"):
+    weights = item_information / total[:, numpy.newaxis]
+  log_slope -= (weights * log_slope).sum(axis=-1, keepdims=True)
+  shape -= (weights * shape).sum(axis=-1, keepdims=True)
+  slope = 0.5 * (weights * (shape_slope + log_slope * shape)).sum(axis=-1)
+  information, modified = numpy.zeros(theta.size), numpy.zeros(theta.size)
+  information[rows] = total
+  modified[rows] = numpy.where(total > 0.0, total - slope, 0.0)
+  return information, modified
+
+
+def _warm_item_terms(theta: FloatArray, items: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
+  """Return each item's information, its log-derivative, and P'' / P' with its derivative, every ability by every item.
+
+  The information is that of :py:func:`irtlib.irt.information`, term for term.
+
+  Returns
+  -------
+  tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray]
+      Each item's I_i, I_i' / I_i, P'' / P' and its derivative, of shape ``theta.shape + (n,)``.
+  """
+  a, _, c, d = items.T
+  curve = _curve(theta, items)
+  rising, falling = curve.logistic, curve.complement
+  # with L the logistic, P' = a (d - c) L (1 - L) and P'' = a P' (1 - 2L)
+  shape = a * (falling - rising)
+  # P' / (P Q) from the curve's ratios, which stay finite where P' underflows, and 1 - 2P, with (P Q)' = P' (1 - 2P)
+  ratio = a * curve.floor_ratio * curve.ceiling_ratio / (d - c)
+  return (
+    a**2 * rising * falling * curve.floor_ratio * curve.ceiling_ratio,
+    2.0 * shape - ratio * (curve.q - curve.p),
+    shape,
+    -2.0 * a * a * rising * falling,
+  )
 
 
 def _warn_ranking(row: int, messages: list[str]) -> None:

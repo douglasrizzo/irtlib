@@ -3,7 +3,8 @@
 # Every case names catR's method and settings; the Python test calls the irtlib estimator that
 # matches them. Item indices are 0-based, as in Python; the script adds 1 for catR. "se_slope" is
 # the derivative of catR's standard error in the ability, a central difference of semTheta: the test
-# allows for it when the two estimates differ by their tolerance.
+# allows for it when the two estimates differ by their tolerance. "sem_type" is catR's sem.type where
+# a case sets it; the others take catR's default, "classic".
 
 ESTIMATION_BANK <- rbind(
   c(1.2, -1.5, 0, 1),
@@ -53,7 +54,9 @@ ESTIMATORS <- list(
   list(name = "eap", method = "EAP", grid = c(-4, 4, 33), prior = STANDARD_NORMAL, patterns = c(CONSTANT, MIXED)),
   list(name = "eap_catsim_grid", method = "EAP", grid = c(-6, 6, 121), prior = SHIFTED_NORMAL, patterns = c("one_incorrect", "three_correct", "four_mixed", "eight_mixed")),
   list(name = "eap_uniform_prior", method = "EAP", grid = c(-4, 4, 33), prior = UNIFORM, patterns = c("three_correct", "four_mixed", "eight_mixed")),
-  list(name = "wl", method = "WL", range = c(-4, 4), patterns = c(CONSTANT, MIXED, "three_wl_roots"))
+  list(name = "wl", method = "WL", range = c(-4, 4), patterns = c(CONSTANT, MIXED, "three_wl_roots")),
+  # Magis's (2016) sandwich formula for the standard error, in place of the default 1 / sqrt(I)
+  list(name = "wl_sandwich", method = "WL", range = c(-4, 4), sem_type = "new", patterns = c(CONSTANT, MIXED))
 )
 
 estimate_case <- function(estimator, pattern_name) {
@@ -63,6 +66,7 @@ estimate_case <- function(estimator, pattern_name) {
   prior <- if (is.null(estimator$prior)) STANDARD_NORMAL else estimator$prior
   search_range <- if (is.null(estimator$range)) c(-4, 4) else estimator$range
   grid <- if (is.null(estimator$grid)) c(-4, 4, 33) else estimator$grid
+  sem_type <- if (is.null(estimator$sem_type)) "classic" else estimator$sem_type
   estimate <- function() {
     thetaEst(items, x,
       method = estimator$method, priorDist = prior$distribution, priorPar = prior$parameters,
@@ -72,7 +76,7 @@ estimate_case <- function(estimator, pattern_name) {
   standard_error <- function(theta) {
     semTheta(theta, items, x,
       method = estimator$method, priorDist = prior$distribution, priorPar = prior$parameters,
-      parInt = grid
+      parInt = grid, sem.type = sem_type
     )
   }
   theta <- estimate()
@@ -90,6 +94,7 @@ estimate_case <- function(estimator, pattern_name) {
   )
   if (estimator$method %in% c("ML", "BM", "WL")) case$range <- search_range
   if (estimator$method %in% c("BM", "EAP")) case$prior <- list(distribution = prior$distribution, parameters = prior$parameters)
+  if (!is.null(estimator$sem_type)) case$sem_type <- estimator$sem_type
   if (estimator$method == "EAP") case$grid <- list(low = grid[1], high = grid[2], nodes = as.integer(grid[3]))
   case
 }

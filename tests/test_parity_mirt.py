@@ -68,6 +68,9 @@ _ESTIMATE_ATOL = 1e-5
 # Standard errors, computed at estimates that agree within _ESTIMATE_ATOL, by the same identity and difference step:
 # a relative 1e-4.
 _STANDARD_ERROR_RTOL = 1e-4
+# The WLE's standard errors against nlm's numerical Hessian of mirt's weighted log-likelihood, whose second derivative
+# of log I / 2 is a finite difference too: a relative 2e-4; they differed by 1.7e-4 at most (measured 2026-12-02).
+_WEIGHTED_HESSIAN_RTOL = 2e-4
 # S-X² and its p-value at estimates that agree within _ESTIMATE_ATOL: a relative 1e-4.
 _S_X2_RTOL = 1e-4
 # The mean squares at estimates that agree within _ESTIMATE_ATOL: a relative 1e-4, as S-X²; they moved by 1.4e-6 at
@@ -727,8 +730,8 @@ _WEIGHTED = (
   "answered item has c = 0 and d = 1 (Warm, 1989, p. 431); irtlib solves Warm's modified score equation"
 )
 _WEIGHTED_STANDARD_ERROR = (
-  "mirt 1.48's WLE standard error comes from nlm's numerical Hessian of its weighted log-likelihood; irtlib's is "
-  "1 / sqrt(I), catR's default"
+  "mirt 1.48's WLE standard error comes from nlm's numerical Hessian of its weighted log-likelihood; irtlib's default "
+  "is 1 / sqrt(I), catR's default"
 )
 
 
@@ -824,6 +827,19 @@ def test_ability_standard_errors(case: dict[str, Any]) -> None:
   estimates = _ability_estimates(case)
   rtol = _CLOSED_FORM_RTOL if case["method"] == "EAP" else _STANDARD_ERROR_RTOL
   np.testing.assert_allclose(estimates.standard_errors, _floats(case["se"]), rtol=rtol)
+
+
+def test_corrected_wle_standard_errors_are_mirts_on_2pl_items() -> None:
+  """The "corrected" standard error of the WLE is mirt's on 2PL items, the inverse root of the weighted curvature.
+
+  mirt 1.48 maximizes log L + log I / 2 and inverts nlm's numerical Hessian of it (R/fscores.internal.R:705-738,
+  1103-1119). With c = 0 and d = 1, -(log L)'' = I and J = I' (Warm, 1989, p. 449), so the curvature is I - F, F the
+  derivative of J / (2I): Magis and Raiche's (2012, p. 6, Equation 14) corrected information. A formula without F, or
+  with Magis's (2016) sandwich, is up to 18% away on some patterns (measured 2026-12-02).
+  """
+  case = next(case for case in _ABILITY["cases"] if case["id"] == "wle/2pl")
+  estimates = weighted_likelihood(responses(case), np.array(_ABILITY["banks"][case["bank"]]), se="corrected")
+  np.testing.assert_allclose(estimates.standard_errors, _floats(case["se"]), rtol=_WEIGHTED_HESSIAN_RTOL)
 
 
 @pytest.mark.parametrize("case", _ABILITY["number_correct"], ids=operator.itemgetter("id"))

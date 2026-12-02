@@ -99,6 +99,17 @@ def _warm_modified_score(theta: float, items: FloatArray, responses: FloatArray)
   return float(np.sum((responses - p) * first / pq) + np.sum(first * second / pq) / (2.0 * information))
 
 
+def _warm_term(theta: float, items: FloatArray) -> float:
+  """Return Warm's (1989, p. 431, Equation 10) term J / (2I) of the modified score, written out."""
+  a, b, c, d = items.T
+  logistic = 1.0 / (1.0 + np.exp(-a * (theta - b)))
+  p = c + (d - c) * logistic
+  first = a * (d - c) * logistic * (1.0 - logistic)
+  second = a * first * (1.0 - 2.0 * logistic)
+  pq = p * (1.0 - p)
+  return float(np.sum(first * second / pq) / (2.0 * np.sum(first**2 / pq)))
+
+
 def _rows(responses: npt.ArrayLike) -> FloatArray:
   """Return a one-row response matrix."""
   return np.asarray(responses, dtype=float)[np.newaxis]
@@ -1192,6 +1203,102 @@ class TestWeightedLikelihood:
     assert estimates.standard_errors[0] == pytest.approx(
       1.0 / math.sqrt(_information(estimates.theta[0], items)), rel=1e-12
     )
+
+  @pytest.mark.parametrize(
+    ("se", "factor"),
+    [
+      pytest.param("fisher", 4.0 / math.sqrt(3.0), id="fisher"),
+      pytest.param("corrected", math.sqrt(8.0 / 3.0), id="corrected"),
+      pytest.param("sandwich", 2.0 / math.sqrt(3.0), id="sandwich"),
+    ],
+  )
+  def test_standard_errors_of_one_rasch_item_worked_by_hand(self, se: str, factor: float) -> None:
+    """Each formula's standard error of one 1PL item answered correctly is its closed form, a multiple of 1 / a.
+
+    The estimate is where P = 3/4. There, with a = 1.3, I = 3a^2/16, I' = -3a^3/32 and I'' = -3a^4/128, and J = I'
+    when c = 0 and d = 1 (Warm, 1989, p. 449), so the derivative of J / (2I) is F = (I''I - I'^2) / (2 I^2) = -3a^2/16
+    and I - F = 3a^2/8. Fisher's is 1 / sqrt(I) (p. 431), Magis and Raiche's 1 / sqrt(I - F) (2012, p. 6, Equation
+    14) and Magis's sqrt(I) / |I - F| (2016, Section 3.1, Equations 19 and 20). A formula that took F with the wrong
+    sign, or dropped it, fails.
+    """
+    a = 1.3
+
+    estimates = weighted_likelihood(_rows([1.0]), np.array([[a, 0.2, 0.0, 1.0]]), se=se)
+
+    assert estimates.theta[0] == pytest.approx(0.2 + math.log(3.0) / a, abs=1e-6)
+    assert estimates.standard_errors[0] == pytest.approx(factor / a, rel=1e-9)
+
+  def test_corrected_and_sandwich_standard_errors_with_guessing_match_a_central_difference(self) -> None:
+    """With guessing, F is the central difference of J / (2I), both written out, and a negative I - F leaves no SE.
+
+    Of the two patterns, two incorrect answers on the 3PL items, with the third item missing, have I - F < 0 at the
+    estimate: Magis and Raiche's 1 / sqrt(I - F) (2012, p. 6, Equation 14) is NaN there, and Magis's
+    sqrt(I) / |I - F| (2016, Section 3.1, Equations 19 and 20) is finite; the missing item is left out of every sum.
+    The other pattern answers every item. Where c > 0, J is not I', so a derivative of J or of I written for the 1PL
+    alone fails.
+    """
+    items = np.array([[0.8, -0.5, 0.23, 1.0], [2.3, -0.1, 0.28, 1.0], [1.4, 0.6, 0.1, 0.92]])
+    responses = np.array([[0.0, 0.0, _NAN], [1.0, 0.0, 1.0]])
+    step = 1e-5
+
+    corrected = weighted_likelihood(responses, items, se="corrected")
+    sandwich = weighted_likelihood(responses, items, se="sandwich").standard_errors
+
+    for row, theta in enumerate(corrected.theta):
+      answered = items[~np.isnan(responses[row])]
+      information = _information(theta, answered)
+      slope = (_warm_term(theta + step, answered) - _warm_term(theta - step, answered)) / (2.0 * step)
+      assert sandwich[row] == pytest.approx(math.sqrt(information) / abs(information - slope), rel=1e-7), row
+      if row == 0:
+        assert information - slope < 0.0
+        assert np.isnan(corrected.standard_errors[row])
+      else:
+        assert corrected.standard_errors[row] == pytest.approx(1.0 / math.sqrt(information - slope), rel=1e-7)
+
+  @pytest.mark.parametrize("guessing", [0.0, 0.2])
+  @pytest.mark.parametrize("b", [18.0, 40.0])
+  def test_far_from_the_only_item_the_standard_errors_keep_their_closed_forms(self, guessing: float, b: float) -> None:
+    """With the estimate at a bound far below its one item, where I is below 1e-30, F still has every digit.
+
+    For one item J / (2I) is P'' / (2P') = a (1 - 2L) / 2, L the logistic, so F = -a^2 L (1 - L) exactly, and I is
+    P'^2 / (P Q), written out with P and Q each from its own side of the logistic. F computed as (J'I - JI') / (2 I^2)
+    subtracts two numbers of order a^2 I^2 that agree in every digit there: it gave 2.4e-7 for a standard error of
+    2.3e21, and NaN once I^2 underflows.
+    """
+    a = 3.0
+    items = np.array([[a, b, guessing, 1.0]])
+    logistic, complement = expit(a * (6.0 - b)), expit(-a * (6.0 - b))
+    p, q = guessing + (1.0 - guessing) * logistic, (1.0 - guessing) * complement
+    information = (a * (1.0 - guessing) * logistic * complement) ** 2 / (p * q)
+    modified = information + a**2 * logistic * complement
+
+    corrected = weighted_likelihood(_rows([0.0]), items, se="corrected")
+    sandwich = weighted_likelihood(_rows([0.0]), items, se="sandwich").standard_errors[0]
+
+    assert corrected.theta[0] == 6.0
+    assert corrected.standard_errors[0] == pytest.approx(1.0 / math.sqrt(modified), rel=1e-9)
+    assert sandwich == pytest.approx(math.sqrt(information) / modified, rel=1e-9)
+
+  @pytest.mark.parametrize("se", ["corrected", "sandwich"])
+  def test_an_examinee_who_answered_no_item_has_an_infinite_standard_error(self, se: str) -> None:
+    """An examinee who answered no item has no estimate and an infinite standard error, by every formula, silently.
+
+    The other examinee keeps the standard error it has alone. Fails if the empty row's 0 / 0 leaves NaN or warns.
+    """
+    items = np.array([[1.2, -0.5, 0.2, 1.0], [0.9, 0.4, 0.0, 0.95]])
+    responses = np.array([[_NAN, _NAN], [1.0, 0.0]])
+
+    estimates = weighted_likelihood(responses, items, se=se)
+
+    assert np.isnan(estimates.theta[0])
+    assert estimates.standard_errors[0] == math.inf
+    alone = weighted_likelihood(responses[1:], items, se=se).standard_errors[0]
+    assert estimates.standard_errors[1] == pytest.approx(alone, rel=1e-12)
+
+  def test_an_unknown_standard_error_is_refused(self) -> None:
+    """A formula that is not a WleStandardError raises a ValueError naming it."""
+    with pytest.raises(ValueError, match="'observed' is not a valid WleStandardError"):
+      weighted_likelihood(_rows([1.0]), np.array([[1.0, 0.0, 0.0, 1.0]]), se="observed")
 
   @pytest.mark.parametrize(
     ("b", "correct", "expected"),
