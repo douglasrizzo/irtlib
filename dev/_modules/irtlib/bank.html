@@ -440,7 +440,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Self</span><span class="p">,</span> <span class="n">assert_never</span><span class="p">,</span> <span class="n">override</span>
@@ -450,6 +450,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">irt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">_N_COLUMNS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Column</span><span class="p">,</span> <span class="n">counted</span><span class="p">,</span> <span class="n">listed</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">IntArray</span>
 
 <span class="n">_CSV_PARAMETERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">)</span>
@@ -458,14 +459,14 @@
 <span class="n">_CSV_DEFAULTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>
 <span class="sd">"""The value of each parameter a bank's CSV file may leave out; b is required."""</span>
 
+<span class="n">_PRINTED_DEFAULTS</span> <span class="o">=</span> <span class="p">{</span><span class="mi">2</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>
+<span class="sd">"""The columns of the item matrix that a printed table leaves out when every item has this value: c = 0 and d = 1."""</span>
+
 <span class="n">_CSV_NUMBER</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"</span><span class="p">)</span>
 <span class="sd">"""A number in a bank's CSV file: ASCII digits, a dot as the decimal mark and an optional exponent."""</span>
 
 <span class="n">_CSV_NAME_HEADERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
 <span class="sd">"""The headers of the name column of a bank's CSV file; R's write.csv heads its row names with ""."""</span>
-
-<span class="n">_NAMED_IN_ERRORS</span> <span class="o">=</span> <span class="mi">5</span>
-<span class="sd">"""The most items a parameter error names; it counts the others."""</span>
 
 <span class="n">_BARRADA_D</span> <span class="o">=</span> <span class="mf">1.7</span>
 <span class="sd">"""The scaling constant of the model whose discriminations :py:meth:`ItemBank.generate` draws (Barrada et al., 2010,</span>
@@ -505,7 +506,8 @@
 <span class="sd">  row. A bank checks every parameter and name when it is built, and caches the values that depend</span>
 <span class="sd">  only on the parameters, such as each item's ability of maximum information; its arrays are</span>
 <span class="sd">  read-only, so those values cannot go stale. Two banks are equal when their parameters and names</span>
-<span class="sd">  are. Read a bank with :py:meth:`from_csv`, or draw one with :py:meth:`generate`.</span>
+<span class="sd">  are. Read a bank with :py:meth:`from_csv`, or draw one with :py:meth:`generate`. Printed, a bank</span>
+<span class="sd">  shows its model and a table of its items' parameters, by row and name.</span>
 
 <span class="sd">  Parameters</span>
 <span class="sd">  ----------</span>
@@ -1049,8 +1051,24 @@
 
   <span class="nd">@override</span>
   <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Get string representation of the ItemBank."""</span>
+<span class="w">    </span><span class="sd">"""Return the bank's class, number of items and model, on one line."""</span>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"ItemBank(n_items=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_items</span><span class="si">}</span><span class="s2">, model=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">)"</span>
+
+  <span class="nd">@override</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the bank's model and a table of its items' names and parameters, without a parameter at its default."""</span>
+    <span class="n">kept</span><span class="p">,</span> <span class="n">note</span> <span class="o">=</span> <span class="n">_printed_parameters</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">)</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+      <span class="n">Column</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_names</span><span class="p">),</span>
+      <span class="o">*</span><span class="p">(</span><span class="n">Column</span><span class="p">(</span><span class="n">_CSV_PARAMETERS</span><span class="p">[</span><span class="n">column</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">_items</span><span class="p">[:,</span> <span class="n">column</span><span class="p">])</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">kept</span><span class="p">),</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">summary</span><span class="p">(</span>
+      <span class="sa">f</span><span class="s2">"ItemBank of </span><span class="si">{</span><span class="n">counted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_items</span><span class="p">,</span><span class="w"> </span><span class="s1">'item'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+      <span class="p">[(</span><span class="s2">"model"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">))],</span>
+      <span class="n">caption</span><span class="o">=</span><span class="sa">f</span><span class="s2">"names and items</span><span class="si">{</span><span class="n">note</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+      <span class="n">rows</span><span class="o">=</span><span class="n">table</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_items</span><span class="p">),</span>
+      <span class="n">not_shown</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">"max_info_thetas (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_items</span><span class="si">}</span><span class="s2">,)"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"max_info_values (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_items</span><span class="si">}</span><span class="s2">,)"</span><span class="p">],</span>
+    <span class="p">)</span>
 
   <span class="nd">@override</span>
   <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -1346,9 +1364,37 @@
   <span class="k">if</span> <span class="n">items</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
     <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Item matrix has no items"</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-  <span class="n">errors</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"There are items with </span><span class="si">{</span><span class="n">rule</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">_listed</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span><span class="w"> </span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">rule</span><span class="p">,</span> <span class="n">rows</span> <span class="ow">in</span> <span class="n">_violations</span><span class="p">(</span><span class="n">items</span><span class="p">)]</span>
+  <span class="n">errors</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"There are items with </span><span class="si">{</span><span class="n">rule</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">listed</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span><span class="w"> </span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">rule</span><span class="p">,</span> <span class="n">rows</span> <span class="ow">in</span> <span class="n">_violations</span><span class="p">(</span><span class="n">items</span><span class="p">)]</span>
   <span class="k">if</span> <span class="n">errors</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">errors</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_printed_parameters</span><span class="p">(</span><span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return the columns of an item matrix that a printed table shows, and a note naming those it leaves out.</span>
+
+<span class="sd">  A guessing parameter of 0 and an upper asymptote of 1 for every item, NaN aside, are left out; a column of NaN</span>
+<span class="sd">  alone is shown.</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  items : numpy.ndarray</span>
+<span class="sd">      The item matrix, one row ``[a, b, c, d]`` per item.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  tuple[list[int], str]</span>
+<span class="sd">      The indices of the columns shown, and a note such as `` (c = 0 and d = 1 for every item)``, or ``""``.</span>
+<span class="sd">  """</span>
+  <span class="n">left</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">column</span>
+    <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">default</span> <span class="ow">in</span> <span class="n">_PRINTED_DEFAULTS</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">numpy</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">items</span><span class="p">[:,</span> <span class="n">column</span><span class="p">]</span> <span class="o">==</span> <span class="n">default</span><span class="p">)</span>
+    <span class="ow">and</span> <span class="n">numpy</span><span class="o">.</span><span class="n">all</span><span class="p">((</span><span class="n">items</span><span class="p">[:,</span> <span class="n">column</span><span class="p">]</span> <span class="o">==</span> <span class="n">default</span><span class="p">)</span> <span class="o">|</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">items</span><span class="p">[:,</span> <span class="n">column</span><span class="p">]))</span>
+  <span class="p">]</span>
+  <span class="n">defaults</span> <span class="o">=</span> <span class="s2">" and "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CSV_PARAMETERS</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">_PRINTED_DEFAULTS</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">left</span><span class="p">)</span>
+  <span class="k">return</span> <span class="p">[</span><span class="n">column</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_N_COLUMNS</span><span class="p">)</span> <span class="k">if</span> <span class="n">column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">left</span><span class="p">],</span> <span class="p">(</span>
+    <span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">defaults</span><span class="si">}</span><span class="s2"> for every item)"</span> <span class="k">if</span> <span class="n">left</span> <span class="k">else</span> <span class="s2">""</span>
+  <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_violations</span><span class="p">(</span><span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">IntArray</span><span class="p">]]:</span>
@@ -1377,17 +1423,6 @@
     <span class="p">(</span><span class="n">c</span> <span class="o">&gt;=</span> <span class="n">d</span><span class="p">,</span> <span class="s2">"pseudo-guessing &gt;= upper asymptote"</span><span class="p">),</span>
   <span class="p">)</span>
   <span class="k">return</span> <span class="p">[(</span><span class="n">rule</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">violated</span><span class="p">))</span> <span class="k">for</span> <span class="n">violated</span><span class="p">,</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">rules</span> <span class="k">if</span> <span class="n">violated</span><span class="o">.</span><span class="n">any</span><span class="p">()]</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_named</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">  </span><span class="sd">"""Return an item's index followed by its quoted name, such as ``4 ('item_04')``, for a message."""</span>
-  <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">item</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">names</span><span class="p">[</span><span class="n">item</span><span class="p">]</span><span class="si">!r}</span><span class="s2">)"</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_listed</span><span class="p">(</span><span class="n">items</span><span class="p">:</span> <span class="n">IntArray</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">  </span><span class="sd">"""Return the first items of a list by index and name, such as ``3 ('q7'), 8 ('q2') and 4 more``."""</span>
-  <span class="n">shown</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_named</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">item</span><span class="p">),</span> <span class="n">names</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">[:</span><span class="n">_NAMED_IN_ERRORS</span><span class="p">])</span>
-  <span class="k">return</span> <span class="n">shown</span> <span class="k">if</span> <span class="n">items</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;=</span> <span class="n">_NAMED_IN_ERRORS</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">shown</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">items</span><span class="o">.</span><span class="n">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">_NAMED_IN_ERRORS</span><span class="si">}</span><span class="s2"> more"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_detect_model</span><span class="p">(</span><span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IrtModel</span><span class="p">:</span>

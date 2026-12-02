@@ -425,6 +425,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">override</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
@@ -432,6 +433,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._m_step</span><span class="w"> </span><span class="kn">import</span> <span class="n">_GUESSING</span><span class="p">,</span> <span class="n">_INTERCEPT</span><span class="p">,</span> <span class="n">_SLOPE</span><span class="p">,</span> <span class="n">_UPPER</span><span class="p">,</span> <span class="n">_log_prior_densities</span><span class="p">,</span> <span class="n">_PriorTerm</span><span class="p">,</span> <span class="n">_to_items</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">_N_COLUMNS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._text</span><span class="w"> </span><span class="kn">import</span> <span class="n">scalar</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">IrtModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.calibration</span><span class="w"> </span><span class="kn">import</span> <span class="n">Calibration</span><span class="p">,</span> <span class="n">ConvergenceWarning</span><span class="p">,</span> <span class="n">Likelihood</span><span class="p">,</span> <span class="n">_valid_items</span><span class="p">,</span> <span class="n">default_grid</span><span class="p">,</span> <span class="n">validate_responses</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.irt</span><span class="w"> </span><span class="kn">import</span> <span class="n">log_response_probabilities</span>
@@ -507,14 +509,15 @@
 
 
 
+<span class="c1"># repr=False: the decorator would generate a repr of every array, over Calibration's one line</span>
 <div class="viewcode-block" id="MCMCCalibration">
 <a class="viewcode-back" href="../../methods/calibration/mcmc.html#irtlib.mcmc.MCMCCalibration">[docs]</a>
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MCMCCalibration</span><span class="p">(</span><span class="n">Calibration</span><span class="p">):</span>
 <span class="w">  </span><span class="sd">"""The result of a calibration by Markov chain Monte Carlo: its summaries, and every chain's draws.</span>
 
 <span class="sd">  It is a :py:class:`~irtlib.calibration.Calibration`, whose fields summarize the draws kept, so item fit and model</span>
-<span class="sd">  comparison take it.</span>
+<span class="sd">  comparison take it, and it prints as one does, with its burn-in.</span>
 
 <span class="sd">  Parameters</span>
 <span class="sd">  ----------</span>
@@ -555,7 +558,16 @@
   <span class="n">potential_scale_reduction</span><span class="p">:</span> <span class="n">FloatArray</span>
   <span class="n">ability_acceptance</span><span class="p">:</span> <span class="n">FloatArray</span>
   <span class="n">item_acceptance</span><span class="p">:</span> <span class="n">FloatArray</span>
-  <span class="n">slope_acceptance</span><span class="p">:</span> <span class="n">FloatArray</span> <span class="o">|</span> <span class="kc">None</span></div>
+  <span class="n">slope_acceptance</span><span class="p">:</span> <span class="n">FloatArray</span> <span class="o">|</span> <span class="kc">None</span>
+
+  <span class="nd">@override</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">_attributes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Return the calibration's attributes, with the burn-in and, when it is None, the slope's acceptance."""</span>
+    <span class="c1"># zero-argument super() fails in a dataclass with slots on Python 3.13, whose decorator builds a new class</span>
+    <span class="n">attributes</span> <span class="o">=</span> <span class="n">Calibration</span><span class="o">.</span><span class="n">_attributes</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>  <span class="c1"># noqa: SLF001 - the method this one extends</span>
+    <span class="n">after_cycles</span> <span class="o">=</span> <span class="p">[</span><span class="n">label</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">attributes</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"cycles"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">attributes</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">after_cycles</span><span class="p">,</span> <span class="p">(</span><span class="s2">"burn_in"</span><span class="p">,</span> <span class="n">scalar</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">burn_in</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">attributes</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">slope_acceptance</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="o">*</span><span class="n">attributes</span><span class="p">,</span> <span class="p">(</span><span class="s2">"slope_acceptance"</span><span class="p">,</span> <span class="s2">"None"</span><span class="p">)]</span></div>
 
 
 

@@ -419,12 +419,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">override</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">chi2</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">responses_and_items</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Column</span><span class="p">,</span> <span class="n">counted</span><span class="p">,</span> <span class="n">left_out</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.ability</span><span class="w"> </span><span class="kn">import</span> <span class="n">expected_a_posteriori</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.calibration</span><span class="w"> </span><span class="kn">import</span> <span class="n">Calibration</span><span class="p">,</span> <span class="n">_check_marginal</span><span class="p">,</span> <span class="n">_complete_responses</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.irt</span><span class="w"> </span><span class="kn">import</span> <span class="n">icc</span><span class="p">,</span> <span class="n">log_response_probabilities</span><span class="p">,</span> <span class="n">number_correct_probabilities</span>
@@ -447,7 +449,8 @@
 
 <span class="sd">  Each item has its statistic, degrees of freedom and p-value. The table groups the examinees by their number correct,</span>
 <span class="sd">  from 1 to M - 1 for M items, before any score group is collapsed: column ``k - 1`` of ``observed`` and ``expected``</span>
-<span class="sd">  is the score group of number correct ``k``.</span>
+<span class="sd">  is the score group of number correct ``k``. Printed, it shows a table of each item's statistic, degrees of freedom</span>
+<span class="sd">  and p-value.</span>
 
 <span class="sd">  Parameters</span>
 <span class="sd">  ----------</span>
@@ -472,7 +475,22 @@
   <span class="n">p_value</span><span class="p">:</span> <span class="n">FloatArray</span>
   <span class="n">group_sizes</span><span class="p">:</span> <span class="n">IntArray</span>
   <span class="n">observed</span><span class="p">:</span> <span class="n">FloatArray</span>
-  <span class="n">expected</span><span class="p">:</span> <span class="n">FloatArray</span></div>
+  <span class="n">expected</span><span class="p">:</span> <span class="n">FloatArray</span>
+
+  <span class="nd">@override</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the class and the number of items, on one line."""</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"ItemFit(n_items=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">statistic</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2">)"</span>
+
+  <span class="nd">@override</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return a table of each item's statistic, degrees of freedom and p-value, and the shapes of the score table."""</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="n">Column</span><span class="p">(</span><span class="s2">"statistic"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">statistic</span><span class="p">),</span> <span class="n">Column</span><span class="p">(</span><span class="s2">"df"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">df</span><span class="p">),</span> <span class="n">Column</span><span class="p">(</span><span class="s2">"p_value"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">p_value</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">summary</span><span class="p">(</span>
+      <span class="sa">f</span><span class="s2">"ItemFit of </span><span class="si">{</span><span class="n">counted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">statistic</span><span class="o">.</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="s1">'item'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+      <span class="n">rows</span><span class="o">=</span><span class="n">table</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">statistic</span><span class="o">.</span><span class="n">size</span><span class="p">),</span>
+      <span class="n">not_shown</span><span class="o">=</span><span class="n">left_out</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="p">{</span><span class="n">column</span><span class="o">.</span><span class="n">label</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">}),</span>
+    <span class="p">)</span></div>
 
 
 
@@ -614,7 +632,7 @@
 <span class="sd">  An item's mean squares sum over every examinee with a finite ability, and an examinee's over the items the examinee</span>
 <span class="sd">  answered. Both mean</span>
 <span class="sd">  squares have expectation 1 when the responses fit the model at the abilities they are evaluated at, and less when</span>
-<span class="sd">  the abilities are estimated from the same responses.</span>
+<span class="sd">  the abilities are estimated from the same responses. Printed, it shows a table of each item's or examinee's values.</span>
 
 <span class="sd">  Parameters</span>
 <span class="sd">  ----------</span>
@@ -635,7 +653,19 @@
   <span class="n">outfit</span><span class="p">:</span> <span class="n">FloatArray</span>
   <span class="n">outfit_t</span><span class="p">:</span> <span class="n">FloatArray</span>
   <span class="n">infit</span><span class="p">:</span> <span class="n">FloatArray</span>
-  <span class="n">infit_t</span><span class="p">:</span> <span class="n">FloatArray</span></div>
+  <span class="n">infit_t</span><span class="p">:</span> <span class="n">FloatArray</span>
+
+  <span class="nd">@override</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the class and the number of items or examinees, on one line."""</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"MeanSquares(size=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">outfit</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2">)"</span>
+
+  <span class="nd">@override</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return a table of each item's or examinee's mean squares and their standardized values."""</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="n">Column</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"outfit"</span><span class="p">,</span> <span class="s2">"outfit_t"</span><span class="p">,</span> <span class="s2">"infit"</span><span class="p">,</span> <span class="s2">"infit_t"</span><span class="p">)]</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"MeanSquares of </span><span class="si">{</span><span class="n">counted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">outfit</span><span class="o">.</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="s1">'item or examinee'</span><span class="p">,</span><span class="w"> </span><span class="s1">'items or examinees'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="n">summary</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="n">table</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">outfit</span><span class="o">.</span><span class="n">size</span><span class="p">))</span></div>
 
 
 

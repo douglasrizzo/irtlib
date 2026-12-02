@@ -436,7 +436,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Self</span><span class="p">,</span> <span class="n">assert_never</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Self</span><span class="p">,</span> <span class="n">assert_never</span><span class="p">,</span> <span class="n">override</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
@@ -457,6 +457,7 @@
   <span class="n">_roots</span><span class="p">,</span>
   <span class="n">_Rows</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Column</span><span class="p">,</span> <span class="n">counted</span><span class="p">,</span> <span class="n">listed</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.irt</span><span class="w"> </span><span class="kn">import</span> <span class="n">THETA_MAX_EXTENDED</span><span class="p">,</span> <span class="n">THETA_MIN_EXTENDED</span><span class="p">,</span> <span class="n">_curve</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.quadrature</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
   <span class="n">GridPrior</span><span class="p">,</span>
@@ -508,6 +509,9 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">AbilityEstimates</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""Each examinee's ability estimate, its standard error, and the evaluations of the estimator's objective it took.</span>
 
+<span class="sd">  Printed, it names the examinees estimated by the fallback or with warnings, and shows a table of each examinee's</span>
+<span class="sd">  values.</span>
+
 <span class="sd">  Parameters</span>
 <span class="sd">  ----------</span>
 <span class="sd">  theta : numpy.ndarray</span>
@@ -529,8 +533,37 @@
   <span class="n">standard_errors</span><span class="p">:</span> <span class="n">FloatArray</span>
   <span class="n">evaluations</span><span class="p">:</span> <span class="n">IntArray</span>
   <span class="n">from_fallback</span><span class="p">:</span> <span class="n">BoolArray</span>
-  <span class="n">warnings</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span></div>
+  <span class="n">warnings</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
 
+  <span class="nd">@override</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the class and the number of examinees, on one line."""</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"AbilityEstimates(n_examinees=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2">)"</span>
+
+  <span class="nd">@override</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the examinees estimated by the fallback or with warnings, and a table of every examinee's values."""</span>
+    <span class="n">warned</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">bool</span><span class="p">(</span><span class="n">found</span><span class="p">)</span> <span class="k">for</span> <span class="n">found</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+      <span class="n">Column</span><span class="p">(</span><span class="s2">"theta"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta</span><span class="p">),</span>
+      <span class="n">Column</span><span class="p">(</span><span class="s2">"standard_errors"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">standard_errors</span><span class="p">),</span>
+      <span class="n">Column</span><span class="p">(</span><span class="s2">"evaluations"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">evaluations</span><span class="p">),</span>
+      <span class="n">Column</span><span class="p">(</span><span class="s2">"from_fallback"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">from_fallback</span><span class="p">),</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">summary</span><span class="p">(</span>
+      <span class="sa">f</span><span class="s2">"AbilityEstimates of </span><span class="si">{</span><span class="n">counted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="s1">'examinee'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+      <span class="p">[(</span><span class="s2">"from_fallback"</span><span class="p">,</span> <span class="n">_examinees</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">from_fallback</span><span class="p">)),</span> <span class="p">(</span><span class="s2">"warnings"</span><span class="p">,</span> <span class="n">_examinees</span><span class="p">(</span><span class="n">warned</span><span class="p">))],</span>
+      <span class="n">rows</span><span class="o">=</span><span class="n">table</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">),</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_examinees</span><span class="p">(</span><span class="n">chosen</span><span class="p">:</span> <span class="n">BoolArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return how many examinees a mask chooses and the first of their rows, such as ``2 examinees: 4, 17``."""</span>
+  <span class="n">rows</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">chosen</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+    <span class="k">return</span> <span class="s2">"none"</span>
+  <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">counted</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="s1">'examinee'</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">listed</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_check_tol</span><span class="p">(</span><span class="n">tol</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
@@ -700,7 +733,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">NumberCorrectEstimates</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""The EAP estimate of each number correct on a set of items, its standard error, and the number's probability.</span>
 
-<span class="sd">  Entry ``k`` of each array is that of the number correct ``k``, from 0 to the number of items.</span>
+<span class="sd">  Entry ``k`` of each array is that of the number correct ``k``, from 0 to the number of items. Printed, it shows a</span>
+<span class="sd">  table of each number correct's values.</span>
 
 <span class="sd">  Parameters</span>
 <span class="sd">  ----------</span>
@@ -714,7 +748,23 @@
 
   <span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span>
   <span class="n">standard_errors</span><span class="p">:</span> <span class="n">FloatArray</span>
-  <span class="n">probability</span><span class="p">:</span> <span class="n">FloatArray</span></div>
+  <span class="n">probability</span><span class="p">:</span> <span class="n">FloatArray</span>
+
+  <span class="nd">@override</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the class and the number of items, on one line."""</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"NumberCorrectEstimates(n_items=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">)"</span>
+
+  <span class="nd">@override</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return a table of each number correct's estimate, standard error and probability."""</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+      <span class="n">Column</span><span class="p">(</span><span class="s2">"theta"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta</span><span class="p">),</span>
+      <span class="n">Column</span><span class="p">(</span><span class="s2">"standard_errors"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">standard_errors</span><span class="p">),</span>
+      <span class="n">Column</span><span class="p">(</span><span class="s2">"probability"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">probability</span><span class="p">),</span>
+    <span class="p">]</span>
+    <span class="n">n_scores</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span>
+    <span class="k">return</span> <span class="n">summary</span><span class="p">(</span><span class="sa">f</span><span class="s2">"NumberCorrectEstimates of the numbers correct 0 to </span><span class="si">{</span><span class="n">n_scores</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="n">table</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">n_scores</span><span class="p">))</span></div>
 
 
 
