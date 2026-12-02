@@ -9,9 +9,10 @@ per examinee and one column per item, holding 1, 0 or NaN where the examinee did
 and the items, one row `[a, b, c, d]` per column, with its settings as keyword arguments
 ({doc}`ADR-0010 </adr/0010-ability-estimation-contract>`). It returns an
 {class}`~irtlib.ability.AbilityEstimates`: for each examinee an estimate, its standard error, the
-number of evaluations of the estimator's objective or of its derivatives, and the warnings the
-estimator issued about it. A warning about one examinee comes from the caller's line and names the
-examinee's row when the matrix has more than one. The
+number of evaluations of the estimator's objective or of its derivatives, and its warnings. A
+warning about one examinee comes from the caller's line and names the examinee's row when the matrix
+has more than one; the result keeps it without the row
+({doc}`ADR-0016 </adr/0016-estimator-warnings>`). The
 {doc}`number-correct-eap` takes the items alone and returns one estimate per number correct, which
 every examinee who answered every item reads by its number correct.
 

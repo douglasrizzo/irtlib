@@ -5,17 +5,18 @@ examinee did not answer the item, and the items, one row ``[a, b, c, d]`` per co
 :py:class:`AbilityEstimates`. :py:func:`number_correct_eap`, whose estimate depends on the number correct alone, takes
 the items only and returns a :py:class:`NumberCorrectEstimates`, one entry per number correct.
 
-A warning about one examinee's estimate comes from the line that called the estimator, names the examinee's row when
-the matrix has more than one, and is kept in the result's ``warnings`` too.
+A warning about one examinee's estimate comes from the line that called the estimator and names the examinee's row
+when the matrix has more than one; the result's ``warnings`` keep it, without the row.
 """
 
+import contextlib
 import functools
 import math
 import operator
 import os
-import re
 import warnings
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Generator, Iterable
+from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
@@ -65,7 +66,10 @@ _MAX_EXTENSIONS = 64
 _PACKAGE = str(Path(__file__).parent) + os.sep
 # How a warning about one examinee begins: the examinee's row in the response matrix.
 _ROW = "examinee in row {}: "
-_ROW_PATTERN = re.compile(r"^examinee in row (\d+): ")
+# Set while code in irtlib that calls an estimator issues the estimator's warnings itself, with the rows of its own
+# matrix: the estimator keeps them in its result without issuing them. A context variable, unlike the warning filters,
+# is the calling thread's alone.
+_QUIET: ContextVar[bool] = ContextVar("_QUIET", default=False)
 # Log-likelihoods closer than this, relative to their size, count as equal: the rounding of a sum over the items.
 _RELATIVE_SLACK = 1e-12
 
@@ -96,8 +100,8 @@ class AbilityEstimates:
       For each examinee, the number of evaluations of the estimator's objective, the likelihood, the posterior or
       Warm's modified score, or of the objective's derivatives, each ability of a grid counted once.
   from_fallback : numpy.ndarray
-      For each examinee, whether its estimate, standard error and evaluations are those of the fallback estimator of
-      :py:func:`maximum_likelihood`; False everywhere for the other estimators.
+      For each examinee, whether its estimate, standard error, evaluations and warnings are those of the fallback
+      estimator of :py:func:`maximum_likelihood`; False everywhere for the other estimators.
   warnings : tuple[tuple[Warning, ...], ...]
       For each examinee, the warnings the estimator issued about its estimate, each a :py:class:`Warning` of the
       category issued, whose message leaves out the examinee's row; empty where there are none.
@@ -168,6 +172,16 @@ def _estimates(rows: Iterable[tuple[float, float, int, tuple[Warning, ...]]]) ->
   )
 
 
+@contextlib.contextmanager
+def _quiet() -> Generator[None]:
+  """Keep the estimators called within from issuing their warnings, which their results still hold."""
+  token = _QUIET.set(True)
+  try:
+    yield
+  finally:
+    _QUIET.reset(token)
+
+
 def _no_warnings(n_examinees: int) -> tuple[tuple[Warning, ...], ...]:
   """Return the warnings of examinees whose estimates gave none."""
   return ((),) * n_examinees
@@ -175,6 +189,8 @@ def _no_warnings(n_examinees: int) -> tuple[tuple[Warning, ...], ...]:
 
 def _warn(found: tuple[tuple[Warning, ...], ...]) -> None:
   """Issue each examinee's warnings from the line that called irtlib, naming its row when there are several rows."""
+  if _QUIET.get():
+    return
   for row, row_warnings in enumerate(found):
     prefix = _ROW.format(row) if len(found) > 1 else ""
     for warning in row_warnings:
@@ -528,8 +544,9 @@ def maximum_likelihood(
   fallback : Callable or None, optional
       An estimator called as ``fallback(responses, items)``, once, on the rows whose estimate is not finite, such as
       ``functools.partial(expected_a_posteriori, log_prior=normal_log_prior(0.0, 1.0))``; its estimates, standard
-      errors, evaluation counts and warnings replace theirs, and ``from_fallback`` marks them. Default is None, which
-      keeps them.
+      errors, evaluation counts and warnings replace theirs, and ``from_fallback`` marks them. The warnings of its
+      estimates are issued with the rows of ``responses``; a warning it issues itself passes through unchanged. Default
+      is None, which keeps them.
   tol : float, optional
       The absolute tolerance of the search, in the ability scale. Default is 1e-6.
 
@@ -577,14 +594,36 @@ def maximum_likelihood(
       for row_responses, row_items in _answered(matrix, items)
     )
   )
-  _warn(estimates.warnings)
   replaced = ~numpy.isfinite(estimates.theta)
-  if fallback is None or not replaced.any():
-    return estimates
-  substitute = _fallback_estimates(fallback, matrix, items, replaced)
+  if fallback is not None and replaced.any():
+    # the fallback's warnings are issued below with the rows of the whole matrix, from its estimates' warnings, so the
+    # estimators it calls keep them without issuing them with the rows of the matrix it is given
+    with _quiet():
+      substitute = fallback(matrix[replaced], items)
+    estimates = _with_fallback(estimates, substitute, replaced)
+  _warn(estimates.warnings)
+  return estimates
+
+
+def _with_fallback(estimates: AbilityEstimates, substitute: AbilityEstimates, replaced: BoolArray) -> AbilityEstimates:
+  """Return the estimates with the fallback's estimates, standard errors, evaluations and warnings in its rows.
+
+  Returns
+  -------
+  AbilityEstimates
+      The merged estimates, ``from_fallback`` marking the rows replaced.
+
+  Raises
+  ------
+  ValueError
+      If the fallback does not return one estimate and one entry of warnings per row it was given.
+  """
   n_replaced = int(replaced.sum())
-  if substitute.theta.shape != (n_replaced,) or len(substitute.warnings) != n_replaced:
+  if substitute.theta.shape != (n_replaced,):
     msg = f"the fallback returned {substitute.theta.shape} estimates for {n_replaced} rows"
+    raise ValueError(msg)
+  if len(substitute.warnings) != n_replaced:
+    msg = f"the fallback returned {len(substitute.warnings)} entries of warnings for {n_replaced} rows"
     raise ValueError(msg)
   theta, standard_errors = estimates.theta.copy(), estimates.standard_errors.copy()
   evaluations, found = estimates.evaluations.copy(), list(estimates.warnings)
@@ -593,33 +632,6 @@ def maximum_likelihood(
   for row, row_warnings in zip(numpy.flatnonzero(replaced).tolist(), substitute.warnings, strict=True):
     found[row] = row_warnings
   return AbilityEstimates(theta, standard_errors, evaluations, replaced, tuple(found))
-
-
-def _fallback_estimates(
-  fallback: Callable[[FloatArray, FloatArray], AbilityEstimates], matrix: FloatArray, items: FloatArray, rows: BoolArray
-) -> AbilityEstimates:
-  """Return the fallback's estimates of the given rows, its warnings re-issued with the rows of the whole matrix.
-
-  A fallback given several rows names each in its warnings, which are renamed by their row in the whole matrix; given
-  one, it names none, and each of its warnings is about that row, which a matrix of several rows names.
-
-  Returns
-  -------
-  AbilityEstimates
-      The fallback's estimates of the given rows.
-  """
-  positions = numpy.flatnonzero(rows)
-  with warnings.catch_warnings(record=True) as caught:
-    warnings.simplefilter("always")
-    substitute = fallback(matrix[rows], items)
-  for warning in caught:
-    message = str(warning.message)
-    if positions.size > 1:
-      message = _ROW_PATTERN.sub(lambda match: _ROW.format(positions[int(match.group(1))]), message)
-    elif matrix.shape[0] > 1:
-      message = _ROW.format(positions[0]) + message
-    warnings.warn(message, warning.category, skip_file_prefixes=(_PACKAGE,))
-  return substitute
 
 
 def _likelihood_maximum(
@@ -671,7 +683,8 @@ def _likelihood_maxima(matrix: FloatArray, items: FloatArray, bounds: _Bounds | 
     found, value, used = _maxima(_BatchObjective(batch), mixed, search, tol)
     theta[mixed], evaluations[mixed] = found, used
     if bounds is None:
-      _settle_ends(batch, mixed, value, theta, evaluations, found=unsettled, tol=tol)
+      for row, row_warnings in _settle_ends(batch, mixed, value, theta, evaluations, tol=tol).items():
+        unsettled[row] = row_warnings
   return AbilityEstimates(
     theta, _inverse_root_information(batch, theta), evaluations, numpy.zeros(theta.size, dtype=bool), tuple(unsettled)
   )
@@ -689,21 +702,19 @@ def _inverse_root_information(batch: _Rows, theta: FloatArray) -> FloatArray:
   return standard_errors
 
 
-def _settle_ends(  # noqa: PLR0913 - the rows, their maxima on [-6, 6], and the three arrays the search fills
-  batch: _Rows,
-  rows: IntArray,
-  value: FloatArray,
-  theta: FloatArray,
-  evaluations: IntArray,
-  *,
-  found: list[tuple[Warning, ...]],
-  tol: float,
-) -> None:
+def _settle_ends(
+  batch: _Rows, rows: IntArray, value: FloatArray, theta: FloatArray, evaluations: IntArray, *, tol: float
+) -> dict[int, tuple[Warning, ...]]:
   """Settle each row's maximum over the extended real line, as :py:func:`_supremum` does, in ``theta``.
 
   ``value`` is each row's log-likelihood at its maximum on [-6, 6]. A row whose range ends leave no room for a larger
   log-likelihood beyond them is settled at once, at an infinity or at that maximum; the others search on as
-  :py:func:`_supremum` does, one row at a time, which also sets their ``evaluations`` and their ``found`` warnings.
+  :py:func:`_supremum` does, one row at a time, which also sets their ``evaluations``.
+
+  Returns
+  -------
+  dict[int, tuple[Warning, ...]]
+      The warnings of each row whose search warned, by row.
   """
   lower_ceiling, lower_limit, upper_ceiling, upper_limit = _end_sums(batch, rows)
   # max takes the lower of two equal limits, as _supremum's does
@@ -715,10 +726,14 @@ def _settle_ends(  # noqa: PLR0913 - the rows, their maxima on [-6, 6], and the 
   infinite = ~unresolved & (largest >= value - slack)
   theta[rows[infinite]] = numpy.where(upper[infinite], math.inf, -math.inf)
   # few rows need a wider range, mostly those of a near-flat likelihood, so they are searched on one at a time
+  unsettled = {}
   for row in rows[unresolved].tolist():
     kept = batch.answered[row]
     responses = numpy.where(batch.correct[row, kept], 1.0, 0.0)
-    theta[row], evaluations[row], found[row] = _supremum(_Examinee.of(responses, batch.items[kept]), tol)
+    theta[row], evaluations[row], found = _supremum(_Examinee.of(responses, batch.items[kept]), tol)
+    if found:
+      unsettled[row] = found
+  return unsettled
 
 
 def _end_sums(batch: _Rows, rows: IntArray) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:

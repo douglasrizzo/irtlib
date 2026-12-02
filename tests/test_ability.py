@@ -12,6 +12,7 @@ import dataclasses
 import functools
 import math
 import tracemalloc
+import warnings
 from itertools import product
 from typing import TYPE_CHECKING
 
@@ -794,7 +795,7 @@ class TestFallback:
     """The fallback's warnings for several rows name each row as the caller's matrix numbers it.
 
     The fallback sees the second and fourth rows, its rows 0 and 1, and its ranking integral does not converge for its
-    row 1, the caller's row 3, which alone carries the warning. A warning passed through named row 1.
+    row 1, the caller's row 3, which alone carries the warning. A warning passed through unchanged would name row 1.
     """
     items = np.array([[1.0, 0.0, 0.0, 1.0], [200.0, 0.0, 0.2, 1.0]])
     responses = np.array([[1.0, 0.0], [1.0, _NAN], [1.0, 0.0], [_NAN, 0.0]])
@@ -816,13 +817,48 @@ class TestFallback:
     with pytest.raises(ValueError, match="estimates for 2 rows"):
       maximum_likelihood(_RESPONSES, _ITEMS, fallback=lambda _, items: self._EAP(_RESPONSES, items))
 
+  def test_a_fallbacks_warning_from_a_line_called_again_is_shown_once(self) -> None:
+    """Under the default filter, the fallback's warning from one line called three times is shown once.
+
+    The second row falls back to the WLE, whose ranking integral does not converge. Catching the fallback's warnings to
+    issue them again swaps the process's warning filters, which clears Python's record of the warnings shown, so the
+    warning was shown at every call.
+    """
+    items = np.array([[1.0, 0.0, 0.0, 1.0], [200.0, 0.0, 0.2, 1.0]])
+    responses = np.array([[1.0, 0.0], [_NAN, 0.0]])
+
+    with warnings.catch_warnings(record=True) as caught:
+      warnings.simplefilter("default")
+      for _ in range(3):
+        maximum_likelihood(responses, items, fallback=weighted_likelihood)
+
+    assert [type(warning.message) for warning in caught] == [IntegrationWarning]
+    assert str(caught[0].message).startswith("examinee in row 1: ")
+
+  @pytest.mark.parametrize("rows", [slice(None), slice(2, 4)], ids=["two_replaced", "one_replaced"])
+  def test_a_fallbacks_own_warning_passes_through_unchanged(self, rows: slice) -> None:
+    """A warning the fallback issues itself, outside its estimates, reaches the caller as issued, however many rows.
+
+    Only the warnings of its estimates name the caller's rows. Renaming or prefixing the fallback's own warnings would
+    put a row on a message that may not be about one, as for one row replaced it did and for two it did not.
+    """
+
+    def fallback(responses: FloatArray, items: FloatArray) -> AbilityEstimates:
+      warnings.warn("the prior is improper", UserWarning, stacklevel=2)
+      return self._EAP(responses, items)
+
+    with pytest.warns(UserWarning, match="^the prior is improper$"):
+      estimates = maximum_likelihood(_RESPONSES[rows], _ITEMS, fallback=fallback)
+
+    assert all(row_warnings == () for row_warnings in estimates.warnings)
+
   def test_a_fallback_whose_warnings_miss_a_row_is_rejected(self) -> None:
     """A fallback whose warnings do not hold one entry per row it was given would scatter them over other rows."""
 
     def fallback(responses: FloatArray, items: FloatArray) -> AbilityEstimates:
       return dataclasses.replace(self._EAP(responses, items), warnings=())
 
-    with pytest.raises(ValueError, match="estimates for 2 rows"):
+    with pytest.raises(ValueError, match="the fallback returned 0 entries of warnings for 2 rows"):
       maximum_likelihood(_RESPONSES, _ITEMS, fallback=fallback)
 
 
@@ -1480,9 +1516,9 @@ class TestWeightedLikelihood:
     assert {type(warning) for warning in estimates.warnings[1]} == {IntegrationWarning}
 
   def test_the_warning_of_a_matrix_of_one_row_names_no_row(self) -> None:
-    """A matrix of one row warns without naming a row, as a package that estimates one examinee per call passes.
+    """A matrix of one row, as a package that estimates one examinee per call passes it, warns without naming a row.
 
-    The row is the second of the case above alone. Its warning named row 0, a row the caller never wrote, and the
+    The row is the second of the case above alone. A warning naming row 0 would name a row the caller never wrote; the
     estimates carry the same warning.
     """
     items = np.array([[1.0, 0.0, 0.0, 1.0], [200.0, 0.0, 0.2, 1.0]])
