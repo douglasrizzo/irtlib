@@ -385,6 +385,7 @@
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Item and Person Fit</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="s-x2.html">S-X²</a></li>
 <li class="toctree-l2"><a class="reference internal" href="mean-squares.html">Mean Squares</a></li>
+<li class="toctree-l2"><a class="reference internal" href="conditional-mean-squares.html">Conditional Mean Squares</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../comparison.html">Model Comparison</a></li>
@@ -481,13 +482,22 @@ from the responses, the items and the abilities, with missing responses left out
 <td><p>not grouped: each response against its expectation</p></td>
 <td><p><a class="reference internal" href="mean-squares.html#irtlib.fit.MeanSquares" title="irtlib.fit.MeanSquares"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeanSquares</span></code></a>, for each examinee</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="conditional-mean-squares.html"><span class="doc">Conditional Mean Squares</span></a> of the items</p></td>
+<td><p>1PL</p></td>
+<td><p>number-correct score</p></td>
+<td><p><a class="reference internal" href="mean-squares.html#irtlib.fit.MeanSquares" title="irtlib.fit.MeanSquares"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeanSquares</span></code></a>: the conditional infit and outfit, and their standardized values</p></td>
+</tr>
 </tbody>
 </table>
 </div>
+<p>The conditional mean squares compare each response with its expectation given the examinee’s number
+correct, which under the 1PL needs no ability; they take a calibration of the 1PL of any likelihood,
+and complete responses.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="s-x2.html">S-X²</a></li>
 <li class="toctree-l1"><a class="reference internal" href="mean-squares.html">Mean Squares</a></li>
+<li class="toctree-l1"><a class="reference internal" href="conditional-mean-squares.html">Conditional Mean Squares</a></li>
 </ul>
 </div>
 </section>

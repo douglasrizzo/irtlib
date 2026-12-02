@@ -92,7 +92,8 @@ estimates. An examinee whose ability is infinite or NaN, as the maximum likeliho
 or perfect score is, is left out of every item's sums, as Wright and Stone edit the zero and perfect
 scores out of the data before calibrating, since they "tell us in which direction to look for an
 estimate" of ability but not how far {cite:p}`Wright1979{p. 32}`. The examinees' mean squares take the abilities from the caller,
-estimated by any of the {doc}`/methods/ability/index`.
+estimated by any of the {doc}`/methods/ability/index`. Under the 1PL, the
+{doc}`conditional-mean-squares` need no abilities, and their expectation is not lowered by them.
 
 **The models.** The mean squares of the items and of the examinees take items of any model, 1PL
 to 4PL, at each item's probabilities. Wright and Masters write $W_{ij}$ and $C_{ij}$ in terms of the

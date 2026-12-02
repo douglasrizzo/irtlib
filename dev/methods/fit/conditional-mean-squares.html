@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Conditional Mean Squares &#8212; irtlib 0.1.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/irtlib.css?v=7e338c6b" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'methods/fit/conditional-mean-squares';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Model Comparison" href="../comparison.html" />
+    <link rel="prev" title="Mean Squares" href="mean-squares.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/horizontal-light.svg" class="logo__image only-light" alt="irtlib 0.1.0 documentation - Home"/>
+    <img src="../../_static/horizontal-dark.svg" class="logo__image only-dark pst-js-only" alt="irtlib 0.1.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../models/index.html">Models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../calibration/index.html">Calibration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../ability/index.html">Ability Estimation</a></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Item and Person Fit</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="s-x2.html">S-X²</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mean-squares.html">Mean Squares</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Conditional Mean Squares</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../comparison.html">Model Comparison</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../classical.html">Classical Item Statistics</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">Methods</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Item and Person Fit</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Conditional Mean Squares</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="conditional-mean-squares">
+<h1>Conditional Mean Squares<a class="headerlink" href="#conditional-mean-squares" title="Link to this heading">#</a></h1>
+<dl class="myst field-list simple">
+<dt class="field-odd">API<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#irtlib.fit.conditional_mean_squares" title="irtlib.fit.conditional_mean_squares"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.fit.conditional_mean_squares()</span></code></a></p>
+</dd>
+<dt class="field-even">Sources<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="bibtex-citation" id="id1">Christensen and Kreiner [<a class="reference internal" href="#id40" title="K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, Rasch Models in Health, pages 83–104. ISTE and Wiley, 2013. doi:10.1002/9781118574454.ch5.">2013</a>]</span>; <span class="bibtex-citation" id="id2">Müller [<a class="reference internal" href="#id65" title="Marianne Müller. Item fit statistics for Rasch analysis: can we trust them? Journal of Statistical Distributions and Applications, 7:5, 2020. Open access. doi:10.1186/s40488-020-00108-7.">2020</a>]</span>; <span class="bibtex-citation" id="id3">Wright and Masters [<a class="reference internal" href="#id90" title="Benjamin D. Wright and Geoffrey N. Masters. Rating Scale Analysis. MESA Press, Chicago, 1982. Open copy: https://www.rasch.org/BTD_RSA/pdf/Rating%20Scale%20Analysis.pdf.">1982</a>]</span></p>
+</dd>
+</dl>
+<section id="motivation">
+<h2>Motivation<a class="headerlink" href="#motivation" title="Link to this heading">#</a></h2>
+<p>The <a class="reference internal" href="mean-squares.html"><span class="doc">Mean Squares</span></a> compare each response with its probability at an ability estimated from the
+same responses, which lowers their expectation below 1. On data drawn from the Rasch model with 10,
+15 and 20 items, Müller finds the mean outfit 0.91, 0.94 or 0.95, and 0.96, and the mean infit 0.94,
+0.96 and 0.97, at weighted likelihood abilities, whatever the number of examinees
+<span class="bibtex-citation" id="id4">[<a class="reference internal" href="#id65" title="Marianne Müller. Item fit statistics for Rasch analysis: can we trust them? Journal of Statistical Distributions and Applications, 7:5, 2020. Open access. doi:10.1186/s40488-020-00108-7.">Müller, 2020</a>, p. 8, Table 3]</span>; Christensen and Kreiner know of “no published results” on how
+the choice of the ability estimate changes this <span class="bibtex-citation" id="id5">[<a class="reference internal" href="#id40" title="K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, Rasch Models in Health, pages 83–104. ISTE and Wiley, 2013. doi:10.1002/9781118574454.ch5.">Christensen and Kreiner, 2013</a>, p. 88]</span>.</p>
+<p>Under the Rasch model the number correct is sufficient for the ability, and the probability of a
+correct response given the number correct depends on the items alone, so that “we do not have to be
+concerned about how person parameters are estimated” <span class="bibtex-citation" id="id6">[<a class="reference internal" href="#id40" title="K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, Rasch Models in Health, pages 83–104. ISTE and Wiley, 2013. doi:10.1002/9781118574454.ch5.">Christensen and Kreiner, 2013</a>, p. 89]</span>. The
+conditional mean squares compare each response with that probability. Their mean is 1.00 on data
+that fit the model, at every test length and sample size Müller simulated, and he concludes that
+“conditional residuals should be used” <span class="bibtex-citation" id="id7">[<a class="reference internal" href="#id65" title="Marianne Müller. Item fit statistics for Rasch analysis: can we trust them? Journal of Statistical Distributions and Applications, 7:5, 2020. Open access. doi:10.1186/s40488-020-00108-7.">Müller, 2020</a>, pp. 1, 8]</span>. They need a calibration of
+the 1PL, such as one by <a class="reference internal" href="../calibration/cml.html"><span class="doc">Conditional Maximum Likelihood</span></a>, and no abilities; for the 2PL to 4PL,
+<a class="reference internal" href="s-x2.html"><span class="doc">S-X²</span></a> groups the examinees by their number correct instead.</p>
+</section>
+<section id="definition">
+<h2>Definition<a class="headerlink" href="#definition" title="Link to this heading">#</a></h2>
+<p>An examinee with <span class="math notranslate nohighlight">\(r\)</span> correct responses answers item <span class="math notranslate nohighlight">\(i\)</span> correctly with the probability <span class="math notranslate nohighlight">\(\pi_{ri}\)</span> of
+the <a class="reference internal" href="../calibration/cml.html"><span class="doc">Conditional Maximum Likelihood</span></a> page, which depends on the items’ difficulties alone
+<span class="bibtex-citation" id="id8">[<a class="reference internal" href="#id40" title="K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, Rasch Models in Health, pages 83–104. ISTE and Wiley, 2013. doi:10.1002/9781118574454.ch5.">Christensen and Kreiner, 2013</a>, p. 89, Equation 5.13]</span>; <span class="bibtex-citation" id="id9">[<a class="reference internal" href="#id65" title="Marianne Müller. Item fit statistics for Rasch analysis: can we trust them? Journal of Statistical Distributions and Applications, 7:5, 2020. Open access. doi:10.1186/s40488-020-00108-7.">Müller, 2020</a>, p. 4, Equation 7]</span>. For
+examinee <span class="math notranslate nohighlight">\(j\)</span>, with <span class="math notranslate nohighlight">\(r\)</span> correct, the residual of a response, its variance and its standardized value
+are</p>
+<div class="math notranslate nohighlight">
+\[y_{ij} = u_{ij} - \pi_{ri}, \quad W_{ri} = \pi_{ri}(1 - \pi_{ri}), \quad z_{ij} = y_{ij} / W_{ri}^{1/2}\]</div>
+<p><span class="bibtex-citation" id="id10">[<a class="reference internal" href="#id40" title="K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, Rasch Models in Health, pages 83–104. ISTE and Wiley, 2013. doi:10.1002/9781118574454.ch5.">Christensen and Kreiner, 2013</a>, p. 86, Equations 5.6-5.7]</span>. Over the examinees whose number correct is
+neither 0 nor <span class="math notranslate nohighlight">\(M\)</span>, which tell nothing of the items’ fit (p. 85), <span class="math notranslate nohighlight">\(n_r\)</span> of them with <span class="math notranslate nohighlight">\(r\)</span> correct, the
+outfit and the infit of item <span class="math notranslate nohighlight">\(i\)</span> are</p>
+<div class="math notranslate nohighlight">
+\[U_i = \frac{\sum_j z_{ij}^2}{\sum_r n_r}, \quad V_i = \frac{\sum_j y_{ij}^2}{\sum_r n_r W_{ri}}\]</div>
+<p>(p. 86, Equations 5.8-5.9), both with expectation 1 under the model (p. 86). The outfit is the mean,
+weighted by <span class="math notranslate nohighlight">\(n_r / \sum_r n_r\)</span>, of the means of the identically distributed <span class="math notranslate nohighlight">\(z_{ij}^2\)</span> of the
+examinees with <span class="math notranslate nohighlight">\(r\)</span> correct, and so is asymptotically normal, with the variance of that weighted mean
+(pp. 89-90, Equations 5.14-5.15). A squared standardized residual has variance
+<span class="math notranslate nohighlight">\(\operatorname{VAR}(z^2 \mid r) = C_{ri}/W_{ri}^2 - 1\)</span> <span class="bibtex-citation" id="id11">[<a class="reference internal" href="#id90" title="Benjamin D. Wright and Geoffrey N. Masters. Rating Scale Analysis. MESA Press, Chicago, 1982. Open copy: https://www.rasch.org/BTD_RSA/pdf/Rating%20Scale%20Analysis.pdf.">Wright and Masters, 1982</a>, p. 100, Table 5.4a]</span>,
+where <span class="math notranslate nohighlight">\(C_{ri} = W_{ri}\,(\pi_{ri}^3 + (1 - \pi_{ri})^3)\)</span> is the kurtosis of a response (p. 98,
+Equation 5.4.4), so that</p>
+<div class="math notranslate nohighlight">
+\[\operatorname{VAR}(U_i) = \frac{\sum_r n_r \operatorname{VAR}(z^2 \mid r)}{\left(\sum_r n_r\right)^2}.\]</div>
+<p>At <span class="math notranslate nohighlight">\(\pi_{ri} = .1\)</span>, <span class="math notranslate nohighlight">\(z^2\)</span> is 0.1111 or 9, with variance 7.1 <span class="bibtex-citation" id="id12">[<a class="reference internal" href="#id40" title="K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, Rasch Models in Health, pages 83–104. ISTE and Wiley, 2013. doi:10.1002/9781118574454.ch5.">Christensen and Kreiner, 2013</a>, p. 87]</span>.</p>
+<p>The infit’s distribution “can be derived in the same way” <span class="bibtex-citation" id="id13">[<a class="reference internal" href="#id40" title="K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, Rasch Models in Health, pages 83–104. ISTE and Wiley, 2013. doi:10.1002/9781118574454.ch5.">Christensen and Kreiner, 2013</a>, p. 90]</span>, with no
+formula printed. irtlib derives it so: given the numbers correct, the infit’s denominator is fixed,
+and the <span class="math notranslate nohighlight">\(y_{ij}^2\)</span> of the examinees with <span class="math notranslate nohighlight">\(r\)</span> correct are identically distributed with mean <span class="math notranslate nohighlight">\(W_{ri}\)</span>
+and variance <span class="math notranslate nohighlight">\(C_{ri} - W_{ri}^2\)</span>, so that</p>
+<div class="math notranslate nohighlight">
+\[\operatorname{VAR}(V_i) = \frac{\sum_r n_r (C_{ri} - W_{ri}^2)}{\left(\sum_r n_r W_{ri}\right)^2},\]</div>
+<p>the variance <span class="math notranslate nohighlight">\(q_i^2\)</span> of the weighted mean square <span class="bibtex-citation" id="id14">[<a class="reference internal" href="#id90" title="Benjamin D. Wright and Geoffrey N. Masters. Rating Scale Analysis. MESA Press, Chicago, 1982. Open copy: https://www.rasch.org/BTD_RSA/pdf/Rating%20Scale%20Analysis.pdf.">Wright and Masters, 1982</a>, p. 101, Equation 5.4.8]</span> at the
+conditional probabilities. Each mean square is standardized as
+<span class="math notranslate nohighlight">\((U_i - 1)/\operatorname{VAR}(U_i)^{1/2}\)</span> and <span class="math notranslate nohighlight">\((V_i - 1)/\operatorname{VAR}(V_i)^{1/2}\)</span>, with no cube
+root, which brought the conditional statistics “no apparent improvement” in Müller’s simulations
+<span class="bibtex-citation" id="id15">[<a class="reference internal" href="#id65" title="Marianne Müller. Item fit statistics for Rasch analysis: can we trust them? Journal of Statistical Distributions and Applications, 7:5, 2020. Open access. doi:10.1186/s40488-020-00108-7.">Müller, 2020</a>, p. 6]</span>; Christensen and Kreiner’s two-sided normal <span class="math notranslate nohighlight">\(p\)</span>-values follow from these,
+an outfit of 1.237 with a standard deviation of 0.107 having <span class="math notranslate nohighlight">\(p = .027\)</span>
+<span class="bibtex-citation" id="id16">[<a class="reference internal" href="#id40" title="K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, Rasch Models in Health, pages 83–104. ISTE and Wiley, 2013. doi:10.1002/9781118574454.ch5.">Christensen and Kreiner, 2013</a>, p. 90, Table 5.1]</span>.</p>
+</section>
+<section id="implementation">
+<h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading">#</a></h2>
+<p><strong>The model.</strong> The number correct is sufficient for the ability under the Rasch model
+<span class="bibtex-citation" id="id17">[<a class="reference internal" href="#id40" title="K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, Rasch Models in Health, pages 83–104. ISTE and Wiley, 2013. doi:10.1002/9781118574454.ch5.">Christensen and Kreiner, 2013</a>, p. 89]</span>, so the conditional mean squares take a calibration of the 1PL:
+every item with the same slope <span class="math notranslate nohighlight">\(a\)</span>, <span class="math notranslate nohighlight">\(c = 0\)</span> and <span class="math notranslate nohighlight">\(d = 1\)</span>, whose Rasch item parameters are <span class="math notranslate nohighlight">\(a b_i\)</span>
+<span class="bibtex-citation" id="id18">[<a class="reference internal" href="#id90" title="Benjamin D. Wright and Geoffrey N. Masters. Rating Scale Analysis. MESA Press, Chicago, 1982. Open copy: https://www.rasch.org/BTD_RSA/pdf/Rating%20Scale%20Analysis.pdf.">Wright and Masters, 1982</a>, p. 38, Equation 3.1.1]</span>, so that <span class="math notranslate nohighlight">\(\varepsilon_i = e^{-a b_i}\)</span>. Its likelihood
+does not matter: no ability and no grid is used.</p>
+<p><strong>Items and examinees left out.</strong> An item the calibration left without an estimate, as
+<a class="reference internal" href="../calibration/cml.html"><span class="doc">Conditional Maximum Likelihood</span></a> leaves an item answered correctly by every examinee or by none, has
+no probabilities, and its values are NaN; the numbers correct count the other items. The examinees
+with none or all of those correct are left out of every item’s sums
+<span class="bibtex-citation" id="id19">[<a class="reference internal" href="#id40" title="K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, Rasch Models in Health, pages 83–104. ISTE and Wiley, 2013. doi:10.1002/9781118574454.ch5.">Christensen and Kreiner, 2013</a>, p. 85]</span>; after a calibration by conditional maximum likelihood, they are the
+examinees it left out. The sources sum over complete responses, and a missing response is refused,
+as for the <a class="reference internal" href="mean-squares.html"><span class="doc">Mean Squares</span></a> (<a class="reference internal" href="../../adr/0006-calibrator-contract.html"><span class="doc">ADR-0006</span></a>).</p>
+<p><strong>The probabilities</strong> come from the logarithms of the elementary symmetric functions, by the
+summation algorithm of <a class="reference internal" href="../calibration/cml.html"><span class="doc">Conditional Maximum Likelihood</span></a>, which keeps long tests from overflowing.</p>
+<p><strong>The standard deviations are asymptotic.</strong> Müller finds them too large, because the squared
+residuals of an item are negatively correlated, so that the standardized values come out too small
+and a fitting item is rejected less often than the nominal level; he recommends a parametric
+bootstrap for the outfit’s <span class="math notranslate nohighlight">\(p\)</span>-values <span class="bibtex-citation" id="id20">[<a class="reference internal" href="#id65" title="Marianne Müller. Item fit statistics for Rasch analysis: can we trust them? Journal of Statistical Distributions and Applications, 7:5, 2020. Open access. doi:10.1186/s40488-020-00108-7.">Müller, 2020</a>, pp. 1, 8, 10]</span>. irtlib reports the
+asymptotic values. On Müller’s design, 20 data sets of 2,000 examinees with items from
+<a class="reference internal" href="../calibration/cml.html"><span class="doc">Conditional Maximum Likelihood</span></a>, the outfit and infit averaged 0.998 and 1.000 with 10 items, and
+1.000 with 20; 2.5% to 3.5% of the fitting items had a standardized outfit beyond ±1.96, and 1% a
+standardized infit (measured 2026-12-02).</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#irtlib.fit.conditional_mean_squares" title="irtlib.fit.conditional_mean_squares"><code class="xref py py-func docutils literal notranslate"><span class="pre">conditional_mean_squares()</span></code></a> takes the calibration and the responses it was
+calibrated on, and has no settings.</p>
+</section>
+<section id="guarantees">
+<h2>Guarantees<a class="headerlink" href="#guarantees" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Each item gets its conditional outfit and infit and their standardized values, from a
+calibration of the 1PL of any likelihood, without abilities.</p></li>
+<li><p>An item the calibration left without an estimate gets NaN. The examinees with none or all of
+the other items correct are left out of every item’s sums, without a warning; when no examinee is
+left, every value is NaN.</p></li>
+<li><p>A calibration of a model other than the 1PL, or a missing response, raises an error.</p></li>
+</ol>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<div class="docutils container" id="id21">
+<div role="list" class="citation-list">
+<div class="citation" id="id40" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>CK13<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id5">2</a>,<a role="doc-backlink" href="#id6">3</a>,<a role="doc-backlink" href="#id8">4</a>,<a role="doc-backlink" href="#id10">5</a>,<a role="doc-backlink" href="#id12">6</a>,<a role="doc-backlink" href="#id13">7</a>,<a role="doc-backlink" href="#id16">8</a>,<a role="doc-backlink" href="#id17">9</a>,<a role="doc-backlink" href="#id19">10</a>)</span>
+<p>K. B. Christensen and S. Kreiner. Item fit statistics. In K. B. Christensen, S. Kreiner, and M. Mesbah, editors, <em>Rasch Models in Health</em>, pages 83–104. ISTE and Wiley, 2013. <a class="reference external" href="https://doi.org/10.1002/9781118574454.ch5">doi:10.1002/9781118574454.ch5</a>.</p>
+</div>
+<div class="citation" id="id65" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>Muller20<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id4">2</a>,<a role="doc-backlink" href="#id7">3</a>,<a role="doc-backlink" href="#id9">4</a>,<a role="doc-backlink" href="#id15">5</a>,<a role="doc-backlink" href="#id20">6</a>)</span>
+<p>Marianne Müller. Item fit statistics for Rasch analysis: can we trust them? <em>Journal of Statistical Distributions and Applications</em>, 7:5, 2020. Open access. <a class="reference external" href="https://doi.org/10.1186/s40488-020-00108-7">doi:10.1186/s40488-020-00108-7</a>.</p>
+</div>
+<div class="citation" id="id90" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>WM82<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id11">2</a>,<a role="doc-backlink" href="#id14">3</a>,<a role="doc-backlink" href="#id18">4</a>)</span>
+<p>Benjamin D. Wright and Geoffrey N. Masters. <em>Rating Scale Analysis</em>. MESA Press, Chicago, 1982. Open copy: <a class="reference external" href="https://www.rasch.org/BTD_RSA/pdf/Rating%20Scale%20Analysis.pdf">https://www.rasch.org/BTD_RSA/pdf/Rating%20Scale%20Analysis.pdf</a>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="api-reference">
+<h2>API Reference<a class="headerlink" href="#api-reference" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="irtlib.fit.conditional_mean_squares">
+<span class="sig-prename descclassname"><span class="pre">irtlib.fit.</span></span><span class="sig-name descname"><span class="pre">conditional_mean_squares</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">calibration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../api/calibration.html#irtlib.calibration.Calibration" title="irtlib.calibration.Calibration"><span class="pre">Calibration</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">responses</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.floating" title="(in NumPy v2.5)"><span class="pre">floating</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="mean-squares.html#irtlib.fit.MeanSquares" title="irtlib.fit.MeanSquares"><span class="pre">MeanSquares</span></a></span></span><a class="reference internal" href="../../_modules/irtlib/fit.html#conditional_mean_squares"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#irtlib.fit.conditional_mean_squares" title="Link to this definition">#</a></dt>
+<dd><p>Return the conditional outfit and infit mean squares of every item of a 1PL calibration, from its responses.</p>
+<p>Each response is compared with its probability given the examinee’s number correct, which under the 1PL depends on
+the items alone, so that no ability is estimated. An item the calibration left without an estimate, with a NaN
+difficulty, gets NaN, and the numbers correct count the other items; the examinees with none or all of those
+correct are left out of every item’s sums, without a warning. Each mean square is standardized as its difference
+from 1 over its standard deviation under the model.</p>
+<p>The <a class="reference internal" href="#"><span class="doc">Conditional Mean Squares</span></a> page gives the method and its sources.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>calibration</strong><span class="classifier">Calibration</span></dt><dd><p>A calibration of the 1PL, of any likelihood, whose items all have the same slope, <code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">=</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">=</span> <span class="pre">1</span></code>.</p>
+</dd>
+<dt><strong>responses</strong><span class="classifier">numpy.ndarray</span></dt><dd><p>The complete response matrix the calibration estimated its items from: one row per examinee, one column per
+item, 1 or 0.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>MeanSquares</dt><dd><p>Each item’s conditional outfit and infit, and their standardized values; NaN throughout when every examinee
+has none or all of the estimated items correct.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>TypeError</dt><dd><p>If the responses are neither Booleans, integers nor floats.</p>
+</dd>
+<dt>ValueError</dt><dd><p>If the calibration’s items are not those of a 1PL; or the responses fail
+<a class="reference internal" href="../../api/calibration.html#irtlib.calibration.validate_responses" title="irtlib.calibration.validate_responses"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.calibration.validate_responses()</span></code></a>, have a missing response, or do not have one column per item of
+the calibration.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">irtlib.cml</span><span class="w"> </span><span class="kn">import</span> <span class="n">CMLCalibrator</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">irtlib.drawing</span><span class="w"> </span><span class="kn">import</span> <span class="n">draw_responses</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">items</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">numpy</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="p">[</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">numpy</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">4</span><span class="p">)])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">responses</span> <span class="o">=</span> <span class="n">draw_responses</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">500</span><span class="p">),</span> <span class="n">items</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span> <span class="o">=</span> <span class="n">conditional_mean_squares</span><span class="p">(</span><span class="n">CMLCalibrator</span><span class="p">()</span><span class="o">.</span><span class="n">calibrate</span><span class="p">(</span><span class="n">responses</span><span class="p">),</span> <span class="n">responses</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fit</span><span class="o">.</span><span class="n">outfit</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">fit</span><span class="o">.</span><span class="n">infit</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="go">(array([1.004, 1.093, 0.968, 0.907]), array([1.003, 1.072, 0.984, 0.952]))</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="mean-squares.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Mean Squares</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../comparison.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Model Comparison</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#motivation">Motivation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#definition">Definition</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation">Implementation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#parameters">Parameters</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#guarantees">Guarantees</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#api-reference">API Reference</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#irtlib.fit.conditional_mean_squares"><code class="docutils literal notranslate"><span class="pre">conditional_mean_squares()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../../_sources/methods/fit/conditional-mean-squares.md.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, Douglas De Rizzo Meneghetti.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
