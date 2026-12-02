@@ -3,12 +3,14 @@
 import functools
 import math
 from dataclasses import dataclass
+from typing import override
 
 import numpy
 import numpy.typing as npt
 from scipy.stats import chi2
 
 from ._responses import responses_and_items
+from ._text import Column, counted, left_out, summary, table
 from .ability import expected_a_posteriori
 from .calibration import Calibration, _check_marginal, _complete_responses
 from .irt import icc, log_response_probabilities, number_correct_probabilities
@@ -29,7 +31,8 @@ class ItemFit:
 
   Each item has its statistic, degrees of freedom and p-value. The table groups the examinees by their number correct,
   from 1 to M - 1 for M items, before any score group is collapsed: column ``k - 1`` of ``observed`` and ``expected``
-  is the score group of number correct ``k``.
+  is the score group of number correct ``k``. Printed, it shows a table of each item's statistic, degrees of freedom
+  and p-value.
 
   Parameters
   ----------
@@ -55,6 +58,21 @@ class ItemFit:
   group_sizes: IntArray
   observed: FloatArray
   expected: FloatArray
+
+  @override
+  def __repr__(self) -> str:
+    """Return the class and the number of items, on one line."""
+    return f"ItemFit(n_items={self.statistic.size})"
+
+  @override
+  def __str__(self) -> str:
+    """Return a table of each item's statistic, degrees of freedom and p-value, and the shapes of the score table."""
+    columns = [Column("statistic", self.statistic), Column("df", self.df), Column("p_value", self.p_value)]
+    return summary(
+      f"ItemFit of {counted(self.statistic.size, 'item')}",
+      rows=table(columns, self.statistic.size),
+      not_shown=left_out(self, {column.label for column in columns}),
+    )
 
 
 def s_x2(calibration: Calibration, responses: FloatArray, *, min_expected: float = 1.0) -> ItemFit:
@@ -190,7 +208,7 @@ class MeanSquares:
   An item's mean squares sum over every examinee with a finite ability, and an examinee's over the items the examinee
   answered. Both mean
   squares have expectation 1 when the responses fit the model at the abilities they are evaluated at, and less when
-  the abilities are estimated from the same responses.
+  the abilities are estimated from the same responses. Printed, it shows a table of each item's or examinee's values.
 
   Parameters
   ----------
@@ -212,6 +230,18 @@ class MeanSquares:
   outfit_t: FloatArray
   infit: FloatArray
   infit_t: FloatArray
+
+  @override
+  def __repr__(self) -> str:
+    """Return the class and the number of items or examinees, on one line."""
+    return f"MeanSquares(size={self.outfit.size})"
+
+  @override
+  def __str__(self) -> str:
+    """Return a table of each item's or examinee's mean squares and their standardized values."""
+    columns = [Column(name, getattr(self, name)) for name in ("outfit", "outfit_t", "infit", "infit_t")]
+    title = f"MeanSquares of {counted(self.outfit.size, 'item or examinee', 'items or examinees')}"
+    return summary(title, rows=table(columns, self.outfit.size))
 
 
 def mean_squares(calibration: Calibration, responses: FloatArray, *, theta: npt.ArrayLike | None = None) -> MeanSquares:

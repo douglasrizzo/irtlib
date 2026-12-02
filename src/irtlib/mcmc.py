@@ -9,6 +9,7 @@ compares them. The draws are kept in the parameters of an item bank, ``[a, b, c,
 import math
 import warnings
 from dataclasses import dataclass
+from typing import override
 
 import numpy
 import numpy.typing as npt
@@ -16,6 +17,7 @@ from scipy.special import logit
 
 from ._m_step import _GUESSING, _INTERCEPT, _SLOPE, _UPPER, _log_prior_densities, _PriorTerm, _to_items
 from ._responses import _N_COLUMNS
+from ._text import scalar
 from .bank import IrtModel
 from .calibration import Calibration, ConvergenceWarning, Likelihood, _valid_items, default_grid, validate_responses
 from .irt import log_response_probabilities
@@ -88,12 +90,13 @@ class Proposals:
         raise ValueError(msg)
 
 
-@dataclass(frozen=True, slots=True)
+# repr=False: the decorator would generate a repr of every array, over Calibration's one line
+@dataclass(frozen=True, slots=True, repr=False)
 class MCMCCalibration(Calibration):
   """The result of a calibration by Markov chain Monte Carlo: its summaries, and every chain's draws.
 
   It is a :py:class:`~irtlib.calibration.Calibration`, whose fields summarize the draws kept, so item fit and model
-  comparison take it.
+  comparison take it, and it prints as one does, with its burn-in.
 
   Parameters
   ----------
@@ -135,6 +138,15 @@ class MCMCCalibration(Calibration):
   ability_acceptance: FloatArray
   item_acceptance: FloatArray
   slope_acceptance: FloatArray | None
+
+  @override
+  def _attributes(self, names: list[str]) -> list[tuple[str, str]]:
+    """Return the calibration's attributes, with the burn-in and, when it is None, the slope's acceptance."""
+    # zero-argument super() fails in a dataclass with slots on Python 3.13, whose decorator builds a new class
+    attributes = Calibration._attributes(self, names)  # noqa: SLF001 - the method this one extends
+    after_cycles = [label for label, _ in attributes].index("cycles") + 1
+    attributes.insert(after_cycles, ("burn_in", scalar(self.burn_in)))
+    return attributes if self.slope_acceptance is not None else [*attributes, ("slope_acceptance", "None")]
 
 
 def potential_scale_reduction(draws: npt.ArrayLike) -> FloatArray:
