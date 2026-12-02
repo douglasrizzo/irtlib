@@ -14,6 +14,8 @@ import numpy as np
 import pytest
 from scipy.special import expit
 
+from irtlib.bank import ItemBank
+from irtlib.calibration import Calibration, Likelihood, default_grid
 from irtlib.cml import CMLCalibrator
 from irtlib.drawing import draw_responses
 from irtlib.fit import (
@@ -29,7 +31,6 @@ from tests.mirt_fixtures import load, responses
 if TYPE_CHECKING:
   from collections.abc import Callable
 
-  from irtlib.calibration import Calibration
   from irtlib.typing import FloatArray
 
 _LSAT7 = responses(load("mml_em")["data"]["lsat7"])
@@ -98,17 +99,74 @@ def test_negative_min_expected_is_refused() -> None:
     s_x2(MMLCalibrator().calibrate(_LSAT7), _LSAT7, min_expected=-1.0)
 
 
-@pytest.mark.parametrize(("statistic", "name"), [(s_x2, "S-X²"), (mean_squares, "the mean squares")])
-def test_a_conditional_calibration_is_refused(
-  statistic: Callable[[Calibration, FloatArray], object], name: str
-) -> None:
-  """S-X² and the mean squares refuse a calibration by conditional maximum likelihood, which has no grid of abilities.
+def test_a_conditional_calibration_is_refused() -> None:
+  """S-X² refuses a calibration by conditional maximum likelihood, which has no grid of abilities.
 
-  Its items are a 1PL's, so the mean squares' check of the model passes them; without the grid's check, S-X² would
-  fail on the missing grid, and the mean squares would estimate abilities on a default grid the calibration never used.
+  Without the grid's check, S-X² would fail on the missing grid.
   """
-  with pytest.raises(ValueError, match=rf"^for {name}, a calibration must be of the marginal likelihood.*conditional$"):
-    statistic(CMLCalibrator().calibrate(_LSAT7), _LSAT7)
+  with pytest.raises(ValueError, match=r"^for S-X², a calibration must be of the marginal likelihood.*conditional$"):
+    s_x2(CMLCalibrator().calibrate(_LSAT7), _LSAT7)
+
+
+def test_mean_squares_of_a_calibration_without_a_grid_need_abilities() -> None:
+  """The mean squares of a conditional calibration, a 1PL's with no grid, are refused without abilities, naming theta.
+
+  Fails if they estimate abilities on a default grid the calibration never used.
+  """
+  with pytest.raises(ValueError, match=r"^the mean squares of a calibration without a grid.*conditional.*pass theta"):
+    mean_squares(CMLCalibrator().calibrate(_LSAT7), _LSAT7)
+
+
+def _rasch_calibration(items: FloatArray, likelihood: Likelihood) -> Calibration:
+  """Return a calibration of the given 1PL items, with the grid of a marginal likelihood or none for another."""
+  return Calibration(
+    estimates=items,
+    items=ItemBank(items),
+    covariances=None,
+    log_likelihood=0.0,
+    log_likelihoods=np.empty(0),
+    likelihood=likelihood,
+    n_parameters=items.shape[0],
+    item_parameters=np.ones(items.shape[0], dtype=int),
+    converged=True,
+    change=0.0,
+    grid=default_grid() if likelihood is Likelihood.MARGINAL else None,
+    abilities=None,
+  )
+
+
+# Two Rasch items of difficulty 0 and ln 3.
+_LN3_ITEMS = np.array([[1.0, 0.0, 0.0, 1.0], [1.0, np.log(3.0), 0.0, 1.0]])
+
+
+@pytest.mark.parametrize("likelihood", [Likelihood.CONDITIONAL, Likelihood.MARGINAL])
+@pytest.mark.parametrize("left_out", [np.inf, -np.inf, np.nan])
+def test_mean_squares_at_abilities_passed_in(likelihood: Likelihood, left_out: float) -> None:
+  """The item mean squares at the caller's abilities match a case worked by hand, with or without a grid.
+
+  Two Rasch items of difficulty 0 and ln 3, and abilities ln 3, 0 and one infinite or NaN: the probabilities are .75
+  and .5 for the first examinee, .5 and .25 for the second. The third, all correct, is left out, as Wright and Stone
+  edit the zero and perfect scores, whose abilities have no finite estimate, out of the data (1979, p. 32). Fails if
+  the abilities passed in are ignored, for the EAP estimates on a calibration's grid, or the third examinee adds its
+  residuals and its count to the sums.
+  """
+  responses = np.array([[1, 0], [0, 1], [1, 1]], dtype=float)
+  fit = mean_squares(_rasch_calibration(_LN3_ITEMS, likelihood), responses, theta=[np.log(3.0), 0.0, left_out])
+  # squared residuals .0625 and .25 over variances .1875 and .25 for the first item, .25 and .5625 over .25 and .1875
+  # for the second
+  np.testing.assert_allclose(fit.outfit, [(1 / 3 + 1) / 2, (1 + 3) / 2], rtol=1e-14)
+  np.testing.assert_allclose(fit.infit, [0.3125 / 0.4375, 0.8125 / 0.4375], rtol=1e-14)
+
+
+def test_item_mean_squares_are_nan_without_a_finite_ability() -> None:
+  """Items whose examinees all have an infinite or NaN ability get NaN for all four values, silently.
+
+  Fails if a warning about dividing 0 by 0 escapes, or the left-out examinees give the items mean squares.
+  """
+  responses = np.array([[1, 1], [0, 0], [1, 0]], dtype=float)
+  fit = mean_squares(_rasch_calibration(_LN3_ITEMS, Likelihood.CONDITIONAL), responses, theta=[np.inf, -np.inf, np.nan])
+  for name in ("outfit", "outfit_t", "infit", "infit_t"):
+    assert np.isnan(getattr(fit, name)).all(), name
 
 
 def test_an_item_the_bank_leaves_out_is_evaluated() -> None:
@@ -318,13 +376,25 @@ def test_person_mean_squares_are_nan_without_an_answer_or_a_finite_ability(theta
     np.testing.assert_array_equal(values[:1], getattr(alone, name), err_msg=name)
 
 
-def test_person_mean_squares_need_one_number_per_examinee() -> None:
-  """Abilities of another length than the examinees', or that are not numbers, are refused, naming what they got."""
-  matrix = np.array([[1, 0, 1], [0, 1, 1]])
+@pytest.mark.parametrize("item_fit", [False, True], ids=["person", "item"])
+def test_mean_squares_need_one_number_per_examinee(*, item_fit: bool) -> None:
+  """Abilities of another length than the examinees', or that are not numbers, are refused, naming what they got.
+
+  Both the examinees' and the items' mean squares refuse them.
+  """
+  matrix = np.array([[1, 0, 1], [0, 1, 1]], dtype=float)
+  items = np.column_stack([np.ones(3), np.zeros(3), np.zeros(3), np.ones(3)])
+  calibration = _rasch_calibration(items, Likelihood.CONDITIONAL)
+
+  def fit(theta: list[float] | list[str]) -> object:
+    if item_fit:
+      return mean_squares(calibration, matrix, theta=theta)
+    return person_mean_squares(matrix, items, theta)
+
   with pytest.raises(ValueError, match=r"one ability per row of responses, 2, got shape \(3,\)"):
-    person_mean_squares(matrix, _HAND_WORKED_ITEMS, [0.0, 0.5, 1.0])
+    fit([0.0, 0.5, 1.0])
   with pytest.raises(TypeError, match="theta holds <U3 values; theta must hold numbers"):
-    person_mean_squares(matrix, _HAND_WORKED_ITEMS, ["0.0", "0.5"])
+    fit(["0.0", "0.5"])
 
 
 def test_person_mean_squares_average_one_at_the_generating_abilities() -> None:

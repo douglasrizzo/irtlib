@@ -77,10 +77,15 @@ standardize it by a logarithm; irtlib follows Wright and Masters.
 
 ## Implementation
 
-**The abilities.** The item mean squares take EAP estimates of
+**The abilities.** The item mean squares take the abilities the caller passes, estimated at the
+calibration's items by any of the {doc}`/methods/ability/index`, or by default EAP estimates of
 {func}`irtlib.ability.expected_a_posteriori` on the calibration's grid, abilities normal with mean 0
-and variance 1 ({doc}`ADR-0006 </adr/0006-calibrator-contract>`), so they take a calibration of the
-1PL by {doc}`/methods/calibration/mml`. The examinees' mean squares take the abilities from the caller,
+and variance 1 ({doc}`ADR-0006 </adr/0006-calibrator-contract>`). A calibration with no grid, such as
+one by {doc}`/methods/calibration/cml`, needs the caller's abilities, such as maximum likelihood
+estimates. An examinee whose ability is infinite or NaN, as the maximum likelihood estimate of a zero
+or perfect score is, is left out of every item's sums, as Wright and Stone edit the zero and perfect
+scores out of the data before calibrating, since they "tell us in which direction to look for an
+estimate" of ability but not how far {cite:p}`Wright1979{p. 32}`. The examinees' mean squares take the abilities from the caller,
 estimated by any of the {doc}`/methods/ability/index`.
 
 **The models.** The item mean squares take the 1PL, the model of Wright and Masters' book. The
@@ -108,7 +113,8 @@ list these three, the examinees' mean squares of the 2PL to 4PL, and their sums 
 :::{dropdown} Comparison with mirt
 
 - mirt 1.48 calls $U$ and $V$ outfit and infit too (`R/itemfit.R:584, 588`), and takes EAP
-  estimates by default (`R/itemfit.R:268, 535-538`), on the grid of its `fscores`.
+  estimates by default (`R/itemfit.R:268, 535-538`), on the grid of its `fscores`, or the abilities
+  of its `Theta` argument (`R/itemfit.R:84-87, 536`).
 - irtlib's three choices above are mirt's: the standardized outfit (`R/itemfit.R:585, 587`), the
   floor on $W_{ij}$ (`R/personfit.R:189-200`) and the cap on the standard deviation
   (`R/itemfit.R:586, 591`; `R/personfit.R:205, 209`).
@@ -116,12 +122,13 @@ list these three, the examinees' mean squares of the 2PL to 4PL, and their sums 
   with missing responses sums over the examinees who answered each item, with $N$ their number
   (`R/itemfit.R:577-584`), and over the items each examinee answered, with $M_j$ their number
   (`R/personfit.R:195, 202-210`).
-- Three departures, in the examinees' mean squares only. With missing responses, mirt divides the
-  first term of the outfit's variance by the square of the number of all items, $M^2$, where irtlib
-  divides it by $M_j^2$ (`R/personfit.R:204`). Where the floor on $W_{ij}$ leaves that variance
-  negative, mirt takes its absolute value (`R/personfit.R:204`), and irtlib gives NaN. mirt replaces
-  an infinite ability by the largest finite one plus 0.1, or the smallest less 0.1
-  (`R/personfit.R:146-151`), and irtlib gives that examinee NaN.
+- Three departures. mirt replaces an infinite ability by the largest finite one plus 0.1, or the
+  smallest less 0.1, in the item mean squares (`R/itemfit.R:542-549`) and in the examinees'
+  (`R/personfit.R:146-151`); irtlib leaves that examinee out of the items' sums, and gives the
+  examinee NaN. In the examinees' mean squares with missing responses, mirt divides the first term
+  of the outfit's variance by the square of the number of all items, $M^2$, where irtlib divides it
+  by $M_j^2$ (`R/personfit.R:204`). Where the floor on $W_{ij}$ leaves that variance negative, mirt
+  takes its absolute value (`R/personfit.R:204`), and irtlib gives NaN.
 - At mirt's estimates and abilities the parity tests find the item mean squares and their
   standardized values within a relative $10^{-10}$; on irtlib's own calibration, the mean squares
   within a relative $10^{-4}$ and the standardized values within $10^{-3}$
@@ -134,16 +141,19 @@ list these three, the examinees' mean squares of the 2PL to 4PL, and their sums 
 ## Parameters
 
 {func}`~irtlib.fit.mean_squares` takes the calibration and the responses it was calibrated on, and
-{func}`~irtlib.fit.person_mean_squares` the responses, the items and each examinee's ability. Neither
-has settings.
+optionally each examinee's ability, `theta`, by default the EAP estimates on the calibration's grid.
+{func}`~irtlib.fit.person_mean_squares` takes the responses, the items and each examinee's ability.
+Neither has other settings.
 
 ## Guarantees
 
 1. Each item, or each examinee, gets its outfit and infit, and their standardized values; a
    standardized value is NaN where its mean square's variance is not positive.
-2. For the item mean squares, a missing response, a calibration whose likelihood is not marginal, or a
-   calibration of a model other than the 1PL raises an error.
-3. The mean squares of an examinee leave out the examinee's missing responses, and are NaN when
+2. For the item mean squares, a missing response, a calibration of a model other than the 1PL, or,
+   without abilities passed in, a calibration whose likelihood is not marginal raises an error.
+3. The item mean squares leave out an examinee whose ability is infinite or NaN, without a warning;
+   an item with no examinee left has NaN for all four values.
+4. The mean squares of an examinee leave out the examinee's missing responses, and are NaN when
    the examinee answered no item or the ability is infinite or NaN, without a warning.
 
 ## References

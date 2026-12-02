@@ -187,7 +187,8 @@ def _collapse(observed: FloatArray, expected: FloatArray, min_expected: float) -
 class MeanSquares:
   """The outfit and infit mean squares of each item, or of each examinee, each with its standardized value.
 
-  An item's mean squares sum over every examinee, and an examinee's over the items the examinee answered. Both mean
+  An item's mean squares sum over every examinee with a finite ability, and an examinee's over the items the examinee
+  answered. Both mean
   squares have expectation 1 when the responses fit the model at the abilities they are evaluated at, and less when
   the abilities are estimated from the same responses.
 
@@ -213,36 +214,44 @@ class MeanSquares:
   infit_t: FloatArray
 
 
-def mean_squares(calibration: Calibration, responses: FloatArray) -> MeanSquares:
+def mean_squares(calibration: Calibration, responses: FloatArray, *, theta: npt.ArrayLike | None = None) -> MeanSquares:
   """Return the outfit and infit mean squares of every item of a 1PL calibration, from its responses.
 
-  Each response is compared with its probability at the examinee's EAP ability estimate on the calibration's grid, with
-  abilities normal with mean 0 and variance 1.
+  Each response is compared with its probability at the examinee's ability: the ability passed as ``theta``, or else
+  the EAP estimate on the calibration's grid, with abilities normal with mean 0 and variance 1. An examinee whose
+  ability is infinite or NaN, such as the maximum likelihood estimate of responses all correct or all incorrect, is
+  left out of every item's sums, without a warning.
 
   The :doc:`/methods/fit/mean-squares` page gives the method, its sources and the origin of each default.
 
   Parameters
   ----------
   calibration : Calibration
-      A calibration of the 1PL, whose items all have the same slope, ``c = 0`` and ``d = 1``, of the marginal
-      likelihood, on whose grid the abilities are estimated.
+      A calibration of the 1PL, whose items all have the same slope, ``c = 0`` and ``d = 1``. Without ``theta``, it
+      must be of the marginal likelihood, on whose grid the abilities are estimated.
   responses : numpy.ndarray
       The complete response matrix the calibration estimated its items from: one row per examinee, one column per
       item, 1 or 0.
+  theta : array_like or None, optional
+      Each examinee's ability, one per row of ``responses``, such as the ``theta`` of an
+      :py:class:`~irtlib.ability.AbilityEstimates` at the calibration's estimates. Default is None, the EAP estimates
+      on the calibration's grid.
 
   Returns
   -------
   MeanSquares
-      Each item's outfit and infit, and their standardized values.
+      Each item's outfit and infit, and their standardized values; NaN for an item whose examinees all lack a finite
+      ability.
 
   Raises
   ------
   TypeError
-      If the responses are neither Booleans, integers nor floats.
+      If the responses are neither Booleans, integers nor floats, or ``theta`` holds values other than numbers.
   ValueError
-      If the calibration's items are not those of a 1PL, or its likelihood is not marginal, so that it has no grid;
-      or the responses fail :py:func:`irtlib.calibration.validate_responses`, have a missing response, or do not have
-      one column per item of the calibration.
+      If the calibration's items are not those of a 1PL, or, without ``theta``, its likelihood is not marginal, so
+      that it has no grid; the responses fail :py:func:`irtlib.calibration.validate_responses`, have a missing
+      response, or do not have one column per item of the calibration; or ``theta`` does not hold one ability per row
+      of ``responses``.
 
   Examples
   --------
@@ -254,6 +263,17 @@ def mean_squares(calibration: Calibration, responses: FloatArray) -> MeanSquares
   >>> fit = mean_squares(MMLCalibrator("1PL").calibrate(responses), responses)
   >>> fit.outfit.round(3), fit.infit.round(3)
   (array([0.751, 0.772, 0.741, 0.723]), array([0.821, 0.807, 0.777, 0.791]))
+
+  A conditional calibration has no grid, so its mean squares take abilities, here the maximum likelihood estimates at
+  its items:
+
+  >>> from irtlib.ability import maximum_likelihood
+  >>> from irtlib.cml import CMLCalibrator
+  >>> calibration = CMLCalibrator().calibrate(responses)
+  >>> theta = maximum_likelihood(responses, calibration.estimates).theta
+  >>> fit = mean_squares(calibration, responses, theta=theta)
+  >>> fit.outfit.round(3), fit.infit.round(3)
+  (array([0.903, 1.012, 0.907, 0.825]), array([0.933, 1.009, 0.929, 0.881]))
   """
   items = calibration.estimates
   slope, _, guessing, upper = items.T
@@ -264,10 +284,17 @@ def mean_squares(calibration: Calibration, responses: FloatArray) -> MeanSquares
     )
     raise ValueError(msg)
   matrix = _complete_responses(calibration, responses, "the mean squares", _REMOVE_MISSING)
-  grid = _check_marginal(calibration, "the mean squares")
-  theta = expected_a_posteriori(matrix, items, grid=grid).theta
-  log_p, log_q = log_response_probabilities(theta, items)
-  return _mean_squares(matrix, numpy.exp(log_p), numpy.exp(log_q))
+  if theta is not None:
+    abilities = _check_abilities(theta, matrix.shape[0])
+  elif calibration.grid is None:
+    msg = (
+      f"the mean squares of a calibration without a grid, whose likelihood is {calibration.likelihood}, need the "
+      "abilities: pass theta, such as the maximum likelihood estimates at the calibration's items"
+    )
+    raise ValueError(msg)
+  else:
+    abilities = expected_a_posteriori(matrix, items, grid=calibration.grid).theta
+  return _mean_squares(*_at_abilities(matrix, items, abilities))
 
 
 def person_mean_squares(responses: npt.ArrayLike, items: npt.ArrayLike, theta: npt.ArrayLike) -> MeanSquares:
@@ -312,20 +339,45 @@ def person_mean_squares(responses: npt.ArrayLike, items: npt.ArrayLike, theta: n
   (array([0.378, 1.99 , 0.435]), array([0.402, 1.904, 0.465]))
   """
   matrix, items = responses_and_items(responses, items)
+  matrix, p, q = _at_abilities(matrix, items, _check_abilities(theta, matrix.shape[0]))
+  return _mean_squares(matrix.T, p.T, q.T)
+
+
+def _check_abilities(theta: npt.ArrayLike, n_examinees: int) -> FloatArray:
+  """Return the abilities as floats, after checking that they are numbers, one per examinee.
+
+  Returns
+  -------
+  numpy.ndarray
+      A float copy of the abilities.
+
+  Raises
+  ------
+  TypeError
+      If ``theta`` holds values other than numbers.
+  ValueError
+      If ``theta`` does not hold one ability per examinee.
+  """
   theta = numpy.asarray(theta)
   if theta.dtype.kind not in "iuf":
     msg = f"theta holds {theta.dtype} values; theta must hold numbers, one ability per row of responses"
     raise TypeError(msg)
-  theta = theta.astype(float)
-  if theta.shape != (matrix.shape[0],):
-    msg = f"theta must hold one ability per row of responses, {matrix.shape[0]}, got shape {theta.shape}"
+  if theta.shape != (n_examinees,):
+    msg = f"theta must hold one ability per row of responses, {n_examinees}, got shape {theta.shape}"
     raise ValueError(msg)
+  return theta.astype(float)
+
+
+def _at_abilities(
+  matrix: FloatArray, items: FloatArray, theta: FloatArray
+) -> tuple[FloatArray, FloatArray, FloatArray]:
+  """Return the responses, with NaN in every row of an ability that is not finite, and P and Q at the abilities."""
   # an examinee without a finite ability is left with no response; its theta is set to 0 only so that its
   # probabilities are finite, and its NaN responses keep them out of every sum
   finite = numpy.isfinite(theta)
   matrix[~finite] = numpy.nan
   log_p, log_q = log_response_probabilities(numpy.where(finite, theta, 0.0), items)
-  return _mean_squares(matrix.T, numpy.exp(log_p).T, numpy.exp(log_q).T)
+  return matrix, numpy.exp(log_p), numpy.exp(log_q)
 
 
 def _mean_squares(responses: FloatArray, p: FloatArray, q: FloatArray) -> MeanSquares:
@@ -342,7 +394,7 @@ def _mean_squares(responses: FloatArray, p: FloatArray, q: FloatArray) -> MeanSq
   # each column's sum over its responses
   total = functools.partial(numpy.sum, axis=0, where=answered)
   # a column without responses divides 0 by 0, which leaves its mean squares and their variances NaN: an examinee who
-  # answered no item; never an item, whose responses the item mean squares require complete and non-empty
+  # answered no item, or an item whose examinees all lack a finite ability
   with numpy.errstate(divide="ignore", invalid="ignore"):
     outfit = total(squared_residual / variance) / n_responses
     outfit_variance = total(kurtosis / variance**2) / n_responses**2 - 1 / n_responses
