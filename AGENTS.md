@@ -15,7 +15,7 @@ classical item statistics that screen responses, and the item bank format (ADR-0
 sense for adaptive testing belongs to catsim, which builds on irtlib (ADR-0004).
 
 MML-EM for the 1PL to 4PL with priors and standard errors (`irtlib.mml`), item fit by S-X² and the
-Rasch mean squares, person fit by the mean squares (`irtlib.fit`), model comparison
+mean squares, person fit by the mean squares (`irtlib.fit`), model comparison
 (`irtlib.comparison`) and the classical item statistics (`irtlib.classical`) are implemented and
 checked against mirt (`tests/parity/mirt/`), and conditional and joint maximum likelihood
 (`irtlib.cml`, `irtlib.jml`) against published values and closed forms. The item response code that

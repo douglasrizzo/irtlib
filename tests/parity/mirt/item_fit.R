@@ -24,14 +24,17 @@
 # The mean-square guard case runs itemfit(fit_stats = "infit") on every response pattern of three
 # Rasch items of fixed parameters, with abilities passed in, five responses 7 or more logits from
 # their item: mirt raises their variance (R/personfit.R:200), and caps the standard deviation of each
-# unweighted mean square of the eight examinees (R/itemfit.R:586). fixed_items_model() comes from
-# response_functions.R.
+# unweighted mean square of the eight examinees (R/itemfit.R:586). The mean-square model case runs it
+# the same way on a 2PL, a 3PL and a 4PL item, no response close enough to its item for the floor.
+# fixed_items_model() comes from response_functions.R.
 
 ITEM_FIT_SEED <- 20261128L
 COLLAPSE_SEED <- 20261129L
 # a, b, c, d
 MEAN_SQUARE_GUARD_ITEMS <- rbind(c(1, -1, 0, 1), c(1, 0, 0, 1), c(1, 1.5, 0, 1))
 MEAN_SQUARE_GUARD_THETA <- c(-8, -3, -1, 0, 0.5, 2, 4, 7)
+MEAN_SQUARE_MODEL_ITEMS <- rbind(c(1.4, -0.5, 0, 1), c(0.9, 0.3, 0.2, 1), c(1.8, 0.8, 0.15, 0.9))
+MEAN_SQUARE_MODEL_THETA <- c(-2, -1.2, -0.5, 0, 0.4, 1, 1.7, 2.5)
 
 item_fit_case <- function(name, x, model) {
   fitted <- fit(x, model, "Oakes")
@@ -67,17 +70,18 @@ item_fit_cases <- function() {
   mean_squares <- lapply(c("lsat6", "lsat7"), function(name) mean_square_case(name, data[[name]], matrices[[name]]))
   list(
     settings = MML_EM_SETTINGS, data = data, cases = cases, collapse = collapse_cases(), mean_squares = mean_squares,
-    mean_square_guards = mean_square_guard_case()
+    mean_square_guards = fixed_mean_square_case(MEAN_SQUARE_GUARD_ITEMS, MEAN_SQUARE_GUARD_THETA),
+    mean_square_models = fixed_mean_square_case(MEAN_SQUARE_MODEL_ITEMS, MEAN_SQUARE_MODEL_THETA)
   )
 }
 
-mean_square_guard_case <- function() {
-  model <- fixed_items_model(MEAN_SQUARE_GUARD_ITEMS)
-  statistics <- itemfit(model, fit_stats = "infit", Theta = matrix(MEAN_SQUARE_GUARD_THETA))
+fixed_mean_square_case <- function(items, theta) {
+  model <- fixed_items_model(items)
+  statistics <- itemfit(model, fit_stats = "infit", Theta = matrix(theta))
   list(
-    items = MEAN_SQUARE_GUARD_ITEMS,
+    items = items,
     responses = unname(extract.mirt(model, "data")),
-    theta = as_array(MEAN_SQUARE_GUARD_THETA),
+    theta = as_array(theta),
     outfit = as_array(statistics$outfit),
     z_outfit = as_array(statistics$z.outfit),
     infit = as_array(statistics$infit),

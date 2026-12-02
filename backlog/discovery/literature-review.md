@@ -170,7 +170,7 @@ sampling for maximum likelihood, with a cost that grows linearly in the number o
 
 ## Item fit
 
-**Implemented:** S-X² and the Rasch mean squares in `irtlib.fit`, whose method pages (`sphinx/methods/fit/`) hold
+**Implemented:** S-X² and the mean squares in `irtlib.fit`, whose method pages (`sphinx/methods/fit/`) hold
 the design.
 
 Orlando and Thissen's (2000) S-X² groups examinees by their number-correct score and computes the
