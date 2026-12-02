@@ -9,7 +9,7 @@ import numpy
 
 from ._m_step import _covariances, _free_information, _m_step, _objective, _to_items
 from ._responses import _N_COLUMNS
-from .ability import AbilityEstimates, maximum_likelihood
+from .ability import AbilityEstimates, _no_warnings, maximum_likelihood
 from .bank import IrtModel
 from .calibration import (
   Calibration,
@@ -417,7 +417,9 @@ def _abilities(
   theta[examinees] = fit.theta[groups.members]
   standard_errors[examinees] = (total_information(fit.theta, estimates) ** -0.5)[groups.members]
   evaluations[examinees] = fit.evaluations[groups.members]
-  return AbilityEstimates(theta, standard_errors, evaluations, numpy.zeros(theta.size, dtype=bool))
+  return AbilityEstimates(
+    theta, standard_errors, evaluations, numpy.zeros(theta.size, dtype=bool), _no_warnings(theta.size)
+  )
 
 
 def _every_item(kept: FloatArray, items: BoolArray, fill: float | list[float]) -> FloatArray:
