@@ -66,8 +66,10 @@ test cannot tell misfit from this lowering.
 
 ## What irtlib and catsim have now
 
-- `irtlib.fit.mean_squares` takes EAP abilities on the calibration's grid. Its docstring says that
-  estimating the abilities from the same responses lowers the expectation, and gives no number.
+- `irtlib.fit.mean_squares` takes EAP abilities on the calibration's grid by default, or the
+  abilities the caller passes as `theta`, such as maximum likelihood or weighted likelihood
+  estimates. `irtlib.fit.MeanSquares` says that estimating the abilities from the same responses
+  lowers the expectation, and gives no number.
 - catsim has no mean squares.
 
 ## Proposal
