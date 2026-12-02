@@ -11,6 +11,7 @@ import builtins
 import math
 import os
 import re
+import zipfile
 from dataclasses import fields
 from importlib.metadata import version
 from pathlib import Path
@@ -312,15 +313,21 @@ def read_calibration(path: str | os.PathLike[str]) -> Calibration:
   Raises
   ------
   ValueError
-      If the file is not a calibration file, holds an object array, is of a format number this version of irtlib
-      does not read, or lacks an attribute of its class.
+      If the file is not a calibration file, truncated ones included, holds an object array, is of a format number
+      this version of irtlib does not read, or lacks an attribute of its class.
   """
-  loaded = numpy.load(Path(path), allow_pickle=False)
-  if not isinstance(loaded, NpzFile):
-    msg = f"{path} is not a calibration file: it holds a single array, not the arrays of an .npz file"
-    raise ValueError(msg)  # noqa: TRY004 - the file's content is wrong, not the argument's type
-  with loaded:
-    stored = {key: loaded[key] for key in loaded.files}
+  # opened here, so that it closes when NumPy cannot read it
+  with Path(path).open("rb") as file:
+    try:
+      loaded = numpy.load(file, allow_pickle=False)
+    except zipfile.BadZipFile as error:
+      msg = f"{path} is not a calibration file: {error}"
+      raise ValueError(msg) from error
+    if not isinstance(loaded, NpzFile):
+      msg = f"{path} is not a calibration file: it holds a single array, not the arrays of an .npz file"
+      raise ValueError(msg)  # noqa: TRY004 - the file's content is wrong, not the argument's type
+    with loaded:
+      stored = {key: loaded[key] for key in loaded.files}
   if "format" not in stored or "class" not in stored:
     msg = f"{path} is not a calibration file: it records no format number or class"
     raise ValueError(msg)

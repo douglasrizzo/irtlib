@@ -6,6 +6,7 @@ Expected values are hand-written files and matrices, the response file R's write
 
 from __future__ import annotations
 
+import gc
 import gzip
 import math
 import warnings
@@ -180,6 +181,21 @@ def test_a_file_that_is_not_a_set_of_arrays_or_lacks_one_is_refused(tmp_path: Pa
   )
   with pytest.raises(ValueError, match=r"lacks the array 'abilities\.evaluations'"):
     read_calibration(tmp_path / "partial.npz")
+
+
+def test_a_truncated_calibration_file_is_refused_and_closed(tmp_path: Path) -> None:
+  """A truncated calibration file is refused as not a calibration file, and the file is closed.
+
+  NumPy raises its zip reader's own error for it, and leaves open a file it was given by path.
+  """
+  path = _written_calibration(tmp_path)
+  path.write_bytes(path.read_bytes()[:100])
+  with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always", ResourceWarning)
+    with pytest.raises(ValueError, match="is not a calibration file: File is not a zip file"):
+      read_calibration(path)
+    gc.collect()
+  assert [warning for warning in caught if warning.category is ResourceWarning] == []
 
 
 def _written_calibration(tmp_path: Path) -> Path:
