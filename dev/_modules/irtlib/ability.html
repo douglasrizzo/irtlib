@@ -429,9 +429,10 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Self</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Self</span><span class="p">,</span> <span class="n">assert_never</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
@@ -452,7 +453,7 @@
   <span class="n">_roots</span><span class="p">,</span>
   <span class="n">_Rows</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.irt</span><span class="w"> </span><span class="kn">import</span> <span class="n">THETA_MAX_EXTENDED</span><span class="p">,</span> <span class="n">THETA_MIN_EXTENDED</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.irt</span><span class="w"> </span><span class="kn">import</span> <span class="n">THETA_MAX_EXTENDED</span><span class="p">,</span> <span class="n">THETA_MIN_EXTENDED</span><span class="p">,</span> <span class="n">_curve</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.quadrature</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
   <span class="n">GridPrior</span><span class="p">,</span>
   <span class="n">LogPrior</span><span class="p">,</span>
@@ -1194,6 +1195,28 @@
   <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">evaluations</span>
 
 
+<div class="viewcode-block" id="WleStandardError">
+<a class="viewcode-back" href="../../methods/ability/wle.html#irtlib.ability.WleStandardError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">WleStandardError</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""The formula of the standard error of a weighted likelihood estimate, for :py:func:`weighted_likelihood`.</span>
+
+<span class="sd">  ``"fisher"`` is the inverse square root of the test information at the estimate. ``"corrected"`` and ``"sandwich"``</span>
+<span class="sd">  also take the derivative of Warm's term of the modified score there; ``"corrected"`` gives NaN where the corrected</span>
+<span class="sd">  information is negative. Each is ``inf`` where the information is 0. The :doc:`/methods/ability/wle` page gives the</span>
+<span class="sd">  formulas and their sources. A member equals its value, so either can be passed where a formula is expected.</span>
+
+<span class="sd">  Examples</span>
+<span class="sd">  --------</span>
+<span class="sd">  &gt;&gt;&gt; WleStandardError("sandwich") is WleStandardError.SANDWICH</span>
+<span class="sd">  True</span>
+<span class="sd">  """</span>
+
+  <span class="n">FISHER</span> <span class="o">=</span> <span class="s2">"fisher"</span>
+  <span class="n">CORRECTED</span> <span class="o">=</span> <span class="s2">"corrected"</span>
+  <span class="n">SANDWICH</span> <span class="o">=</span> <span class="s2">"sandwich"</span></div>
+
+
+
 <div class="viewcode-block" id="weighted_likelihood">
 <a class="viewcode-back" href="../../methods/ability/wle.html#irtlib.ability.weighted_likelihood">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">weighted_likelihood</span><span class="p">(</span>
@@ -1202,6 +1225,7 @@
   <span class="o">*</span><span class="p">,</span>
   <span class="n">bounds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">THETA_MIN_EXTENDED</span><span class="p">,</span> <span class="n">THETA_MAX_EXTENDED</span><span class="p">),</span>
   <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-6</span><span class="p">,</span>
+  <span class="n">se</span><span class="p">:</span> <span class="n">WleStandardError</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">WleStandardError</span><span class="o">.</span><span class="n">FISHER</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""Return each examinee's weighted likelihood estimate, Warm's, with its standard error.</span>
 
@@ -1224,19 +1248,22 @@
 <span class="sd">      The range the estimate is searched in. Default is ``(THETA_MIN_EXTENDED, THETA_MAX_EXTENDED)``, [-6, 6].</span>
 <span class="sd">  tol : float, optional</span>
 <span class="sd">      The absolute tolerance of the root search, in the ability scale. Default is 1e-6.</span>
+<span class="sd">  se : WleStandardError or str, optional</span>
+<span class="sd">      The formula of the standard error, a :py:class:`WleStandardError`. Default is ``"fisher"``.</span>
 
 <span class="sd">  Returns</span>
 <span class="sd">  -------</span>
 <span class="sd">  AbilityEstimates</span>
-<span class="sd">      The estimates, their standard errors, ``inf`` where the information is 0, and the evaluation counts.</span>
+<span class="sd">      The estimates, their standard errors by the formula ``se``, and the evaluation counts.</span>
 
 <span class="sd">  Raises</span>
 <span class="sd">  ------</span>
 <span class="sd">  TypeError</span>
 <span class="sd">      If the responses are neither Booleans, integers nor floats.</span>
 <span class="sd">  ValueError</span>
-<span class="sd">      If ``bounds`` is not a finite interval, ``tol`` is not positive, ``items`` is not an ``(n, 4)`` matrix of</span>
-<span class="sd">      finite numbers, ``responses`` is not a matrix with one column per item, or a response is not 0, 1 or NaN.</span>
+<span class="sd">      If ``bounds`` is not a finite interval, ``tol`` is not positive, ``se`` is not a :py:class:`WleStandardError`,</span>
+<span class="sd">      ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per item,</span>
+<span class="sd">      or a response is not 0, 1 or NaN.</span>
 
 <span class="sd">  Examples</span>
 <span class="sd">  --------</span>
@@ -1245,19 +1272,98 @@
 <span class="sd">  &gt;&gt;&gt; estimates = weighted_likelihood(numpy.array([[1, 0, numpy.nan], [1, 1, 1]]), items)</span>
 <span class="sd">  &gt;&gt;&gt; estimates.theta.round(4), estimates.standard_errors.round(4)</span>
 <span class="sd">  (array([-0.5154,  1.8903]), array([1.4041, 1.9431]))</span>
+<span class="sd">  &gt;&gt;&gt; weighted_likelihood(numpy.array([[1, 0, numpy.nan], [1, 1, 1]]), items, se="sandwich").standard_errors.round(4)</span>
+<span class="sd">  array([0.9436, 1.8597])</span>
 <span class="sd">  """</span>
   <span class="n">bounds</span> <span class="o">=</span> <span class="n">_check_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">)</span>
   <span class="n">tol</span> <span class="o">=</span> <span class="n">_check_tol</span><span class="p">(</span><span class="n">tol</span><span class="p">)</span>
+  <span class="n">se</span> <span class="o">=</span> <span class="n">WleStandardError</span><span class="p">(</span><span class="n">se</span><span class="p">)</span>
   <span class="n">matrix</span><span class="p">,</span> <span class="n">items</span> <span class="o">=</span> <span class="n">responses_and_items</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
-  <span class="k">if</span> <span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">_weighted_likelihood_roots</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
+  <span class="n">search</span> <span class="o">=</span> <span class="n">_weighted_likelihood_roots</span> <span class="k">if</span> <span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">_weighted_likelihood_row</span>
+  <span class="n">estimates</span> <span class="o">=</span> <span class="n">search</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">se</span> <span class="ow">is</span> <span class="n">WleStandardError</span><span class="o">.</span><span class="n">FISHER</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">estimates</span>
+  <span class="n">information</span><span class="p">,</span> <span class="n">modified</span> <span class="o">=</span> <span class="n">_modified_information</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">,</span> <span class="n">estimates</span><span class="o">.</span><span class="n">theta</span><span class="p">)</span>
+  <span class="c1"># a modified information of 0 leaves an infinite standard error, and a negative one leaves "corrected" none, NaN</span>
+  <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+    <span class="k">match</span> <span class="n">se</span><span class="p">:</span>
+      <span class="k">case</span> <span class="n">WleStandardError</span><span class="o">.</span><span class="n">CORRECTED</span><span class="p">:</span>
+        <span class="n">formula</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">modified</span><span class="p">)</span>
+      <span class="k">case</span> <span class="n">WleStandardError</span><span class="o">.</span><span class="n">SANDWICH</span><span class="p">:</span>
+        <span class="n">formula</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">information</span><span class="p">)</span> <span class="o">/</span> <span class="n">numpy</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">modified</span><span class="p">)</span>
+      <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+        <span class="n">assert_never</span><span class="p">(</span><span class="n">se</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="n">estimates</span><span class="p">,</span> <span class="n">standard_errors</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">information</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">formula</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">))</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_weighted_likelihood_row</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">bounds</span><span class="p">:</span> <span class="n">_Bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the estimate, standard error and evaluations of a matrix of one row, warning as it ranks maxima.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  AbilityEstimates</span>
+<span class="sd">      The row's estimate, standard error and evaluations of the modified score.</span>
+<span class="sd">  """</span>
   <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
   <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="p">(</span><span class="n">row_responses</span><span class="p">,</span> <span class="n">row_items</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">_answered</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">)):</span>
     <span class="n">theta</span><span class="p">,</span> <span class="n">se</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">_weighted_likelihood_root</span><span class="p">(</span><span class="n">row_responses</span><span class="p">,</span> <span class="n">row_items</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">theta</span><span class="p">,</span> <span class="n">se</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">))</span>
     <span class="n">_warn_ranking</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">messages</span><span class="p">)</span>
-  <span class="k">return</span> <span class="n">_estimates</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></div>
+  <span class="k">return</span> <span class="n">_estimates</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_modified_information</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return each row's test information I at its estimate, and I - F, with F the derivative of Warm's J / (2 I).</span>
+
+<span class="sd">  Both sum over the items the row answered; a row without a finite estimate, or whose information is 0, gets 0 for</span>
+<span class="sd">  both. J / (2 I) is half the mean of each item's P'' / P' weighted by its information, so F is half the weighted mean</span>
+<span class="sd">  of their derivatives plus the weighted covariance of each item's P'' / P' with its log-information's derivative: no</span>
+<span class="sd">  term grows with 1 / I, which keeps F accurate where I is close to 0.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  tuple[numpy.ndarray, numpy.ndarray]</span>
+<span class="sd">      Each row's I and I - F.</span>
+<span class="sd">  """</span>
+  <span class="n">rows</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">theta</span><span class="p">))</span>
+  <span class="n">item_information</span><span class="p">,</span> <span class="n">log_slope</span><span class="p">,</span> <span class="n">shape</span><span class="p">,</span> <span class="n">shape_slope</span> <span class="o">=</span> <span class="n">_warm_item_terms</span><span class="p">(</span><span class="n">theta</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">items</span><span class="p">)</span>
+  <span class="n">item_information</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="o">~</span><span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">matrix</span><span class="p">[</span><span class="n">rows</span><span class="p">]),</span> <span class="n">item_information</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+  <span class="n">total</span> <span class="o">=</span> <span class="n">item_information</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+  <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="n">item_information</span> <span class="o">/</span> <span class="n">total</span><span class="p">[:,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
+  <span class="n">log_slope</span> <span class="o">-=</span> <span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="n">log_slope</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="n">shape</span> <span class="o">-=</span> <span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="n">shape</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="n">slope</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="p">(</span><span class="n">shape_slope</span> <span class="o">+</span> <span class="n">log_slope</span> <span class="o">*</span> <span class="n">shape</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+  <span class="n">information</span><span class="p">,</span> <span class="n">modified</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">),</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+  <span class="n">information</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">=</span> <span class="n">total</span>
+  <span class="n">modified</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">total</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">total</span> <span class="o">-</span> <span class="n">slope</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">information</span><span class="p">,</span> <span class="n">modified</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warm_item_terms</span><span class="p">(</span><span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return each item's information, its log-derivative, and P'' / P' with its derivative, every ability by every item.</span>
+
+<span class="sd">  The information is that of :py:func:`irtlib.irt.information`, term for term.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray, numpy.ndarray]</span>
+<span class="sd">      Each item's I_i, I_i' / I_i, P'' / P' and its derivative, of shape ``theta.shape + (n,)``.</span>
+<span class="sd">  """</span>
+  <span class="n">a</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">items</span><span class="o">.</span><span class="n">T</span>
+  <span class="n">curve</span> <span class="o">=</span> <span class="n">_curve</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
+  <span class="n">rising</span><span class="p">,</span> <span class="n">falling</span> <span class="o">=</span> <span class="n">curve</span><span class="o">.</span><span class="n">logistic</span><span class="p">,</span> <span class="n">curve</span><span class="o">.</span><span class="n">complement</span>
+  <span class="c1"># with L the logistic, P' = a (d - c) L (1 - L) and P'' = a P' (1 - 2L)</span>
+  <span class="n">shape</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="n">falling</span> <span class="o">-</span> <span class="n">rising</span><span class="p">)</span>
+  <span class="c1"># P' / (P Q) from the curve's ratios, which stay finite where P' underflows, and 1 - 2P, with (P Q)' = P' (1 - 2P)</span>
+  <span class="n">ratio</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">curve</span><span class="o">.</span><span class="n">floor_ratio</span> <span class="o">*</span> <span class="n">curve</span><span class="o">.</span><span class="n">ceiling_ratio</span> <span class="o">/</span> <span class="p">(</span><span class="n">d</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span>
+  <span class="k">return</span> <span class="p">(</span>
+    <span class="n">a</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">rising</span> <span class="o">*</span> <span class="n">falling</span> <span class="o">*</span> <span class="n">curve</span><span class="o">.</span><span class="n">floor_ratio</span> <span class="o">*</span> <span class="n">curve</span><span class="o">.</span><span class="n">ceiling_ratio</span><span class="p">,</span>
+    <span class="mf">2.0</span> <span class="o">*</span> <span class="n">shape</span> <span class="o">-</span> <span class="n">ratio</span> <span class="o">*</span> <span class="p">(</span><span class="n">curve</span><span class="o">.</span><span class="n">q</span> <span class="o">-</span> <span class="n">curve</span><span class="o">.</span><span class="n">p</span><span class="p">),</span>
+    <span class="n">shape</span><span class="p">,</span>
+    <span class="o">-</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">a</span> <span class="o">*</span> <span class="n">a</span> <span class="o">*</span> <span class="n">rising</span> <span class="o">*</span> <span class="n">falling</span><span class="p">,</span>
+  <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_warn_ranking</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
