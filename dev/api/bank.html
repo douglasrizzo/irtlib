@@ -381,6 +381,8 @@
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Item Bank – <code class="xref py py-class docutils literal notranslate"><span class="pre">irtlib.ItemBank</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="calibration.html">Calibration Results – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.calibration</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="files.html">Files – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.files</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.cli</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="drawing.html">Drawing Responses – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.drawing</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="plot.html">Plots – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.plot</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="typing.html">Array Types – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.typing</span></code></a></li>
@@ -588,8 +590,9 @@ missing <code class="docutils literal notranslate"><span class="pre">c</span></c
 <li><p>An optional name column, headed <code class="docutils literal notranslate"><span class="pre">name</span></code> or left empty, as R’s <code class="docutils literal notranslate"><span class="pre">write.csv</span></code> heads row names.
 Without it, the items get generated names.</p></li>
 </ul>
-<p>Each following row is one item, and only blank lines at the end of the file are skipped. The bank
-checks what it reads as it checks a matrix, and its errors start with the file’s path.</p>
+<p>Each following row is one item, and only blank lines at the end of the file are skipped. A path
+ending in <code class="docutils literal notranslate"><span class="pre">.gz</span></code> is read as a gzip-compressed file. The bank checks what it reads as it checks a
+matrix, and its errors start with the file’s path.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
@@ -879,8 +882,8 @@ else <code class="docutils literal notranslate"><span class="pre">PL2</span></co
 <p>The header is <code class="docutils literal notranslate"><span class="pre">name,a,b,c,d</span></code>, followed by one row per item. Each parameter is written with the
 fewest digits that read back as the same float, so the file reads back as an equal bank. Written
 and read back with another <code class="docutils literal notranslate"><span class="pre">D</span></code> than 1, the discriminations come back within two
-units in the last place. A name is quoted where it holds a comma, a quote or a line break. An existing
-file is overwritten.</p>
+units in the last place. A name is quoted where it holds a comma, a quote or a line break. A path
+ending in <code class="docutils literal notranslate"><span class="pre">.gz</span></code> is written gzip-compressed. An existing file is overwritten.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">

@@ -18,7 +18,8 @@ sample of examinees: by {doc}`methods/calibration/mml` for the 1PL to 4PL, which
 responses, by {doc}`methods/calibration/mcmc` for the posterior of the 1PL to 3PL, by
 {doc}`methods/calibration/cml` for the Rasch model, or by {doc}`methods/calibration/jml` for the
 Rasch model and the 2PL. {doc}`methods/fit/index` and
-{doc}`methods/comparison` then check the calibration.
+{doc}`methods/comparison` then check the calibration, and {mod}`irtlib.files` saves the responses,
+the calibration and the ability estimates for later.
 
 ## Score examinees
 
@@ -39,7 +40,7 @@ tests, is built on them.
 - New to item response theory? The {doc}`introduction` explains the models and how calibration
   works, and {doc}`terms-and-notation` lists the terms and symbols.
 - {doc}`methods/index`: each method, with its formulas, its sources and the origin of each default.
-- The {doc}`api/index` and the {doc}`architecture_decisions`.
+- The {doc}`api/index`, the `irtlib` command ({doc}`api/cli`) and the {doc}`architecture_decisions`.
 - The [backlog](https://github.com/douglasrizzo/irtlib/blob/dev/backlog/README.md): the methods
   planned next, and every other piece of planned work.
 

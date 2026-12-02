@@ -394,6 +394,8 @@
 <li class="toctree-l1"><a class="reference internal" href="0015-scaling-constant.html">ADR-0015: The Scaling Constant at the Item Bank’s Boundary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="0016-estimator-warnings.html">ADR-0016: Ability Estimators Issue Their Warnings and Keep Them in the Result</a></li>
 <li class="toctree-l1"><a class="reference internal" href="0017-printed-forms.html">ADR-0017: Results Have a One-Line Repr and Print as a Summary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="0018-files.html">ADR-0018: Each Object a Later Step Reads Is Saved in One Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="0019-command-line.html">ADR-0019: The Command Line Mirrors the API</a></li>
 </ul>
 </div>
 </nav></div>
@@ -459,7 +461,7 @@
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
 <p>Accepted 2026-11-26; catsim removed 2026-11-27; plot extra added 2026-11-28; license check added
-2026-11-29</p>
+2026-11-29; files linked 2026-12-02</p>
 </section>
 <section id="context">
 <h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
@@ -506,8 +508,9 @@ own.</p></li>
 <li><p>The code uses the Python 3.12 type-parameter syntax, and imports <code class="docutils literal notranslate"><span class="pre">override</span></code> from <code class="docutils literal notranslate"><span class="pre">typing</span></code>, with no
 compatibility module.</p></li>
 <li><p>A catsim user on Python 3.11 cannot install irtlib.</p></li>
-<li><p>Data-frame libraries and file formats other than the bank’s CSV stay out of irtlib; its results are
-NumPy arrays that those libraries read.</p></li>
+<li><p>Data-frame libraries stay out of irtlib; its results are NumPy arrays that those libraries read. The
+files it reads and writes are CSV and NumPy’s <code class="docutils literal notranslate"><span class="pre">.npz</span></code>, which the standard library and NumPy read
+(ADR-0018).</p></li>
 </ul>
 </section>
 <section id="alternatives-considered">

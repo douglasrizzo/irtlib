@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>irtlib.cli &#8212; irtlib 0.1.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/irtlib.css?v=7e338c6b" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/irtlib/cli';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/horizontal-light.svg" class="logo__image only-light" alt="irtlib 0.1.0 documentation - Home"/>
+    <img src="../../_static/horizontal-dark.svg" class="logo__image only-dark pst-js-only" alt="irtlib 0.1.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../methods/index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../methods/index.html">
+    Methods
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../architecture_decisions.html">
+    Architecture decisions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../references.html">
+    Bibliography
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/douglasrizzo/irtlib" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">irtlib.cli</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for irtlib.cli</h1><div class="highlight"><pre>
+<span></span><span class="sa">r</span><span class="sd">"""The ``irtlib`` command: calibrate, score and check fit on files, from a shell (ADR-0019).</span>
+
+<span class="sd">Each command of a calibrator, estimator or fit statistic calls it, and its options other than its files are the</span>
+<span class="sd">call's keyword arguments, with hyphens for underscores and the API's own default when left out:</span>
+<span class="sd">``irtlib calibrate mml --max-cycles 100`` calls :py:class:`~irtlib.mml.MMLCalibrator` with ``max_cycles=100``. A</span>
+<span class="sd">settings object takes one option per field, such as ``--slope-prior MEAN SD`` for :py:class:`~irtlib.mml.Priors`'</span>
+<span class="sd">``slope``; ``--seed`` is ``rng``, and ``--prior`` a normal or uniform ability prior. Arguments that take Python</span>
+<span class="sd">objects, the grids and :py:func:`~irtlib.ability.maximum_likelihood`'s ``fallback``, have no option.</span>
+<span class="sd">``irtlib &lt;command&gt; --help`` lists a command's options.</span>
+
+<span class="sd">The files are those of :py:mod:`irtlib.files` and :py:meth:`ItemBank.to_csv &lt;irtlib.ItemBank.to_csv&gt;`, and ``-D``</span>
+<span class="sd">gives a bank file's scaling constant. A command prints its result as ``print()`` shows it, or, for ``compare``,</span>
+<span class="sd">``classical`` and ``draw``, a table or a line of its own; writes a file only for an option that names one; and prints</span>
+<span class="sd">each warning as one line on standard error. It exits with status 0 when it ran, a calibration that did not converge</span>
+<span class="sd">included; 1 for an error, printed without a traceback; and 2 for a mistake in the command line.</span>
+
+<span class="sd">.. code-block:: text</span>
+
+<span class="sd">   irtlib calibrate {mml,cml,jml,mcmc} RESPONSES [options] [--out CALIBRATION] [--bank-out BANK]</span>
+<span class="sd">   irtlib score {eap,map,ml,wle} RESPONSES --bank BANK [options] [--out ABILITIES]</span>
+<span class="sd">   irtlib score number-correct --bank BANK [--prior KIND A B] [-D D]</span>
+<span class="sd">   irtlib fit {s-x2,mean-squares} RESPONSES --calibration CALIBRATION [options]</span>
+<span class="sd">   irtlib fit persons RESPONSES --bank BANK --abilities ABILITIES [-D D]</span>
+<span class="sd">   irtlib compare CALIBRATION [CALIBRATION ...] --responses RESPONSES [--g2]</span>
+<span class="sd">   irtlib classical RESPONSES</span>
+<span class="sd">   irtlib generate N_ITEMS --out BANK [--model MODEL] [--corr CORR] [--seed SEED] [-D D]</span>
+<span class="sd">   irtlib draw --bank BANK (--examinees N | --abilities ABILITIES) --out RESPONSES [--seed SEED] [-D D]</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">version</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Column</span><span class="p">,</span> <span class="n">counted</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">table</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.ability</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+  <span class="n">AbilityEstimates</span><span class="p">,</span>
+  <span class="n">expected_a_posteriori</span><span class="p">,</span>
+  <span class="n">maximum_a_posteriori</span><span class="p">,</span>
+  <span class="n">maximum_likelihood</span><span class="p">,</span>
+  <span class="n">number_correct_eap</span><span class="p">,</span>
+  <span class="n">weighted_likelihood</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.bank</span><span class="w"> </span><span class="kn">import</span> <span class="n">ItemBank</span><span class="p">,</span> <span class="n">_generated_names</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.calibration</span><span class="w"> </span><span class="kn">import</span> <span class="n">Calibration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.classical</span><span class="w"> </span><span class="kn">import</span> <span class="n">item_rest_correlation</span><span class="p">,</span> <span class="n">proportion_correct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.cml</span><span class="w"> </span><span class="kn">import</span> <span class="n">CMLCalibrator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.comparison</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChiSquareTest</span><span class="p">,</span> <span class="n">aic</span><span class="p">,</span> <span class="n">bic</span><span class="p">,</span> <span class="n">g2</span><span class="p">,</span> <span class="n">likelihood_ratio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.drawing</span><span class="w"> </span><span class="kn">import</span> <span class="n">draw_responses</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.files</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+  <span class="n">read_abilities</span><span class="p">,</span>
+  <span class="n">read_calibration</span><span class="p">,</span>
+  <span class="n">read_responses</span><span class="p">,</span>
+  <span class="n">write_abilities</span><span class="p">,</span>
+  <span class="n">write_calibration</span><span class="p">,</span>
+  <span class="n">write_responses</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.fit</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean_squares</span><span class="p">,</span> <span class="n">person_mean_squares</span><span class="p">,</span> <span class="n">s_x2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.jml</span><span class="w"> </span><span class="kn">import</span> <span class="n">JMLCalibrator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.mcmc</span><span class="w"> </span><span class="kn">import</span> <span class="n">MCMCCalibrator</span><span class="p">,</span> <span class="n">Proposals</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.mml</span><span class="w"> </span><span class="kn">import</span> <span class="n">MMLCalibrator</span><span class="p">,</span> <span class="n">Priors</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.quadrature</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogPrior</span><span class="p">,</span> <span class="n">normal_log_prior</span><span class="p">,</span> <span class="n">uniform_log_prior</span>
+
+<span class="n">_MODELS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"1PL"</span><span class="p">,</span> <span class="s2">"2PL"</span><span class="p">,</span> <span class="s2">"3PL"</span><span class="p">,</span> <span class="s2">"4PL"</span><span class="p">)</span>
+<span class="n">_PRIORS</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="s2">"slope"</span><span class="p">:</span> <span class="s2">"the log of each slope"</span><span class="p">,</span>
+  <span class="s2">"intercept"</span><span class="p">:</span> <span class="s2">"each intercept, -a * b"</span><span class="p">,</span>
+  <span class="s2">"guessing"</span><span class="p">:</span> <span class="s2">"the logit of each guessing parameter"</span><span class="p">,</span>
+  <span class="s2">"upper"</span><span class="p">:</span> <span class="s2">"the logit of each upper asymptote"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="sd">"""The fields of the priors, and the scale each puts its normal prior on."""</span>
+<span class="n">_PROPOSALS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"ability"</span><span class="p">,</span> <span class="s2">"slope"</span><span class="p">,</span> <span class="s2">"intercept"</span><span class="p">,</span> <span class="s2">"guessing"</span><span class="p">)</span>
+
+<span class="c1"># an option left out is absent from the namespace, so the API's default applies</span>
+<span class="n">_SUPPRESS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"argument_default"</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">SUPPRESS</span><span class="p">}</span>
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../api/cli.html#irtlib.cli.main">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Run the ``irtlib`` command and return its exit status.</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  argv : sequence of str, optional</span>
+<span class="sd">      The command line's arguments, after the program's name. Default is None, which reads the process's.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  int</span>
+<span class="sd">      0 when the command ran, and 1 when it failed with an error, which it prints on standard error. A mistake in</span>
+<span class="sd">      the command line exits with status 2 before the command runs.</span>
+<span class="sd">  """</span>
+  <span class="n">arguments</span> <span class="o">=</span> <span class="n">_parser</span><span class="p">()</span><span class="o">.</span><span class="n">parse_args</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+  <span class="n">failure</span> <span class="o">=</span> <span class="s2">""</span>
+  <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">caught</span><span class="p">:</span>
+    <span class="c1"># a command shows each warning once, whatever the filters of the process that runs it</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"default"</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">arguments</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">arguments</span><span class="p">)</span>
+    <span class="c1"># what bad input raises: irtlib's checks, and a file missing, unreadable, truncated or not of its format</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">EOFError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="n">csv</span><span class="o">.</span><span class="n">Error</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+      <span class="n">failure</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"irtlib: error: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">finally</span><span class="p">:</span>
+      <span class="k">for</span> <span class="n">warning</span> <span class="ow">in</span> <span class="n">caught</span><span class="p">:</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">warning</span><span class="o">.</span><span class="n">message</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"irtlib: warning: </span><span class="si">{</span><span class="n">warning</span><span class="o">.</span><span class="n">category</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">failure</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">failure</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">1</span>
+  <span class="k">return</span> <span class="mi">0</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_parser</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the parser of the command line, each command's function its ``run`` default."""</span>
+  <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span>
+    <span class="n">prog</span><span class="o">=</span><span class="s2">"irtlib"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Item response theory on files: calibrate, score and check fit (irtlib.cli)."</span>
+  <span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--version"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"version"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="sa">f</span><span class="s2">"irtlib </span><span class="si">{</span><span class="n">version</span><span class="p">(</span><span class="s1">'irtlib'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+  <span class="n">commands</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"commands"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"COMMAND"</span><span class="p">)</span>
+  <span class="n">_add_calibrate</span><span class="p">(</span><span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="s2">"calibrate"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"calibrate items from a response file"</span><span class="p">))</span>
+  <span class="n">_add_score</span><span class="p">(</span><span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="s2">"score"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"estimate each examinee's ability on a bank"</span><span class="p">))</span>
+  <span class="n">_add_fit</span><span class="p">(</span><span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="s2">"fit"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"check the fit of items or examinees"</span><span class="p">))</span>
+  <span class="n">_add_compare</span><span class="p">(</span>
+    <span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
+      <span class="s2">"compare"</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s2">"compare calibrations of the same responses"</span><span class="p">,</span>
+      <span class="n">description</span><span class="o">=</span><span class="s2">"AIC and BIC of each calibration, and the likelihood-ratio test of each against the next."</span><span class="p">,</span>
+      <span class="o">**</span><span class="n">_SUPPRESS</span><span class="p">,</span>
+    <span class="p">)</span>
+  <span class="p">)</span>
+  <span class="n">_add_classical</span><span class="p">(</span><span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="s2">"classical"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the classical item statistics of a response file"</span><span class="p">))</span>
+  <span class="n">_add_generate</span><span class="p">(</span><span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="s2">"generate"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"draw a random bank (ItemBank.generate)"</span><span class="p">,</span> <span class="o">**</span><span class="n">_SUPPRESS</span><span class="p">))</span>
+  <span class="n">_add_draw</span><span class="p">(</span><span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="s2">"draw"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"draw responses to a bank (irtlib.drawing.draw_responses)"</span><span class="p">,</span> <span class="o">**</span><span class="n">_SUPPRESS</span><span class="p">))</span>
+  <span class="k">return</span> <span class="n">parser</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_method</span><span class="p">(</span>
+  <span class="n">commands</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>  <span class="c1"># noqa: ANN401 - argparse's subparsers action is a private type</span>
+  <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+  <span class="n">target</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+  <span class="n">run</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the parser of one method's command, calling ``run``, whose options are ``target``'s keyword arguments."""</span>
+  <span class="n">description</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Calls </span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2">; the options other than the files are its keyword arguments."</span>
+  <span class="n">parser</span> <span class="o">=</span> <span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"by </span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">description</span><span class="p">,</span> <span class="o">**</span><span class="n">_SUPPRESS</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">set_defaults</span><span class="p">(</span><span class="n">run</span><span class="o">=</span><span class="n">run</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">parser</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_calibrate</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the commands that calibrate, one per calibrator."""</span>
+  <span class="n">methods</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"methods"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"METHOD"</span><span class="p">)</span>
+  <span class="n">mml</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">methods</span><span class="p">,</span> <span class="s2">"mml"</span><span class="p">,</span> <span class="s2">"irtlib.mml.MMLCalibrator"</span><span class="p">,</span> <span class="n">_calibrate</span><span class="p">(</span><span class="n">MMLCalibrator</span><span class="p">))</span>
+  <span class="n">_model</span><span class="p">(</span><span class="n">mml</span><span class="p">)</span>
+  <span class="n">mml</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--fixed-slope"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"a slope every item keeps"</span><span class="p">)</span>
+  <span class="n">_priors</span><span class="p">(</span><span class="n">mml</span><span class="p">)</span>
+  <span class="n">_stopping</span><span class="p">(</span><span class="n">mml</span><span class="p">)</span>
+  <span class="n">mml</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--acceleration"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">"squarem"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">),</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the extrapolation between EM cycles"</span><span class="p">)</span>
+  <span class="n">mml</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--start"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"BANK"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"a bank whose parameters start the calibration"</span><span class="p">)</span>
+  <span class="n">cml</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">methods</span><span class="p">,</span> <span class="s2">"cml"</span><span class="p">,</span> <span class="s2">"irtlib.cml.CMLCalibrator"</span><span class="p">,</span> <span class="n">_calibrate</span><span class="p">(</span><span class="n">CMLCalibrator</span><span class="p">))</span>
+  <span class="n">_stopping</span><span class="p">(</span><span class="n">cml</span><span class="p">)</span>
+  <span class="n">jml</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">methods</span><span class="p">,</span> <span class="s2">"jml"</span><span class="p">,</span> <span class="s2">"irtlib.jml.JMLCalibrator"</span><span class="p">,</span> <span class="n">_calibrate</span><span class="p">(</span><span class="n">JMLCalibrator</span><span class="p">))</span>
+  <span class="n">_model</span><span class="p">(</span><span class="n">jml</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1PL"</span><span class="p">,</span> <span class="s2">"2PL"</span><span class="p">))</span>
+  <span class="n">jml</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--correct"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">BooleanOptionalAction</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"correct the estimates' bias"</span><span class="p">)</span>
+  <span class="n">jml</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--correct-errors"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"scale the standard errors by the correction"</span><span class="p">)</span>
+  <span class="n">_stopping</span><span class="p">(</span><span class="n">jml</span><span class="p">)</span>
+  <span class="n">jml</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--abilities-out"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"ABILITIES"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"write the abilities estimated with the items"</span><span class="p">)</span>
+  <span class="n">mcmc</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">methods</span><span class="p">,</span> <span class="s2">"mcmc"</span><span class="p">,</span> <span class="s2">"irtlib.mcmc.MCMCCalibrator"</span><span class="p">,</span> <span class="n">_calibrate</span><span class="p">(</span><span class="n">MCMCCalibrator</span><span class="p">))</span>
+  <span class="n">_model</span><span class="p">(</span><span class="n">mcmc</span><span class="p">,</span> <span class="p">(</span><span class="s2">"1PL"</span><span class="p">,</span> <span class="s2">"2PL"</span><span class="p">,</span> <span class="s2">"3PL"</span><span class="p">))</span>
+  <span class="n">_priors</span><span class="p">(</span><span class="n">mcmc</span><span class="p">)</span>
+  <span class="n">mcmc</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--fixed-slope"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"a slope every item keeps"</span><span class="p">)</span>
+  <span class="n">mcmc</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--chains"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the number of chains"</span><span class="p">)</span>
+  <span class="n">mcmc</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--iterations"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the iterations of each chain, burn-in included"</span><span class="p">)</span>
+  <span class="n">mcmc</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--burn-in"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the iterations of each chain before the first draw kept"</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">_PROPOSALS</span><span class="p">:</span>
+    <span class="n">mcmc</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">-proposal"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"SPREAD"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"the spread of </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2"> steps"</span><span class="p">)</span>
+  <span class="n">mcmc</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--max-scale-reduction"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the potential scale reduction convergence needs"</span><span class="p">)</span>
+  <span class="n">_seed</span><span class="p">(</span><span class="n">mcmc</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">method</span> <span class="ow">in</span> <span class="p">(</span><span class="n">mml</span><span class="p">,</span> <span class="n">cml</span><span class="p">,</span> <span class="n">jml</span><span class="p">,</span> <span class="n">mcmc</span><span class="p">):</span>
+    <span class="n">method</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"responses"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"RESPONSES"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the response file (irtlib.files.read_responses)"</span><span class="p">)</span>
+    <span class="n">method</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--out"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"CALIBRATION"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"write the calibration (irtlib.files.write_calibration)"</span><span class="p">)</span>
+    <span class="n">method</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--bank-out"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"BANK"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"write the calibrated bank, under the file's item names"</span><span class="p">)</span>
+    <span class="n">_scaling</span><span class="p">(</span><span class="n">method</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_score</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the commands that estimate abilities, one per estimator."""</span>
+  <span class="n">estimators</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"estimators"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"ESTIMATOR"</span><span class="p">)</span>
+  <span class="n">eap</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">estimators</span><span class="p">,</span> <span class="s2">"eap"</span><span class="p">,</span> <span class="s2">"irtlib.ability.expected_a_posteriori"</span><span class="p">,</span> <span class="n">_score</span><span class="p">(</span><span class="n">expected_a_posteriori</span><span class="p">))</span>
+  <span class="n">_prior</span><span class="p">(</span><span class="n">eap</span><span class="p">)</span>
+  <span class="n">map_</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">estimators</span><span class="p">,</span> <span class="s2">"map"</span><span class="p">,</span> <span class="s2">"irtlib.ability.maximum_a_posteriori"</span><span class="p">,</span> <span class="n">_score</span><span class="p">(</span><span class="n">maximum_a_posteriori</span><span class="p">))</span>
+  <span class="n">_prior</span><span class="p">(</span><span class="n">map_</span><span class="p">)</span>
+  <span class="n">_bounds</span><span class="p">(</span><span class="n">map_</span><span class="p">)</span>
+  <span class="n">ml</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">estimators</span><span class="p">,</span> <span class="s2">"ml"</span><span class="p">,</span> <span class="s2">"irtlib.ability.maximum_likelihood"</span><span class="p">,</span> <span class="n">_score</span><span class="p">(</span><span class="n">maximum_likelihood</span><span class="p">))</span>
+  <span class="n">_bounds</span><span class="p">(</span><span class="n">ml</span><span class="p">)</span>
+  <span class="n">wle</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">estimators</span><span class="p">,</span> <span class="s2">"wle"</span><span class="p">,</span> <span class="s2">"irtlib.ability.weighted_likelihood"</span><span class="p">,</span> <span class="n">_score</span><span class="p">(</span><span class="n">weighted_likelihood</span><span class="p">))</span>
+  <span class="n">_bounds</span><span class="p">(</span><span class="n">wle</span><span class="p">)</span>
+  <span class="n">wle</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--se"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="p">(</span><span class="s2">"fisher"</span><span class="p">,</span> <span class="s2">"corrected"</span><span class="p">,</span> <span class="s2">"sandwich"</span><span class="p">),</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the standard errors' formula"</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">estimator</span> <span class="ow">in</span> <span class="p">(</span><span class="n">eap</span><span class="p">,</span> <span class="n">map_</span><span class="p">,</span> <span class="n">ml</span><span class="p">,</span> <span class="n">wle</span><span class="p">):</span>
+    <span class="n">estimator</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"responses"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"RESPONSES"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the response file"</span><span class="p">)</span>
+    <span class="n">estimator</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--out"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"ABILITIES"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"write the estimates (irtlib.files.write_abilities)"</span><span class="p">)</span>
+  <span class="n">number_correct</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">estimators</span><span class="p">,</span> <span class="s2">"number-correct"</span><span class="p">,</span> <span class="s2">"irtlib.ability.number_correct_eap"</span><span class="p">,</span> <span class="n">_score_number_correct</span><span class="p">)</span>
+  <span class="n">_prior</span><span class="p">(</span><span class="n">number_correct</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">estimator</span> <span class="ow">in</span> <span class="p">(</span><span class="n">eap</span><span class="p">,</span> <span class="n">map_</span><span class="p">,</span> <span class="n">ml</span><span class="p">,</span> <span class="n">wle</span><span class="p">,</span> <span class="n">number_correct</span><span class="p">):</span>
+    <span class="n">estimator</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--bank"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the bank's file (ItemBank.from_csv)"</span><span class="p">)</span>
+    <span class="n">_scaling</span><span class="p">(</span><span class="n">estimator</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_fit</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the commands that check fit, one per statistic."""</span>
+  <span class="n">statistics</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"statistics"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"STATISTIC"</span><span class="p">)</span>
+  <span class="n">sx2</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">statistics</span><span class="p">,</span> <span class="s2">"s-x2"</span><span class="p">,</span> <span class="s2">"irtlib.fit.s_x2"</span><span class="p">,</span> <span class="n">_fit_items</span><span class="p">)</span>
+  <span class="n">sx2</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--min-expected"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the expected count below which score groups are collapsed"</span><span class="p">)</span>
+  <span class="n">squares</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">statistics</span><span class="p">,</span> <span class="s2">"mean-squares"</span><span class="p">,</span> <span class="s2">"irtlib.fit.mean_squares"</span><span class="p">,</span> <span class="n">_fit_items</span><span class="p">)</span>
+  <span class="n">squares</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--abilities"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"an abilities file whose estimates the mean squares are evaluated at"</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">statistic</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">((</span><span class="n">sx2</span><span class="p">,</span> <span class="s2">"s_x2"</span><span class="p">),</span> <span class="p">(</span><span class="n">squares</span><span class="p">,</span> <span class="s2">"mean_squares"</span><span class="p">)):</span>
+    <span class="n">statistic</span><span class="o">.</span><span class="n">set_defaults</span><span class="p">(</span><span class="n">statistic</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">statistic</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--calibration"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the calibration's file"</span><span class="p">)</span>
+  <span class="n">persons</span> <span class="o">=</span> <span class="n">_method</span><span class="p">(</span><span class="n">statistics</span><span class="p">,</span> <span class="s2">"persons"</span><span class="p">,</span> <span class="s2">"irtlib.fit.person_mean_squares"</span><span class="p">,</span> <span class="n">_fit_persons</span><span class="p">)</span>
+  <span class="n">persons</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--bank"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the bank's file"</span><span class="p">)</span>
+  <span class="n">persons</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--abilities"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the abilities file of the same examinees"</span><span class="p">)</span>
+  <span class="n">_scaling</span><span class="p">(</span><span class="n">persons</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">statistic</span> <span class="ow">in</span> <span class="p">(</span><span class="n">sx2</span><span class="p">,</span> <span class="n">squares</span><span class="p">,</span> <span class="n">persons</span><span class="p">):</span>
+    <span class="n">statistic</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"responses"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"RESPONSES"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the response file"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_compare</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the command that compares calibrations."""</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">set_defaults</span><span class="p">(</span><span class="n">run</span><span class="o">=</span><span class="n">_compare</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"calibrations"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"CALIBRATION"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the calibrations' files, simplest first"</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--responses"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the response file the calibrations were made from"</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--g2"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"also each calibration's G-squared test"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_classical</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the command that computes the classical item statistics."""</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">set_defaults</span><span class="p">(</span><span class="n">run</span><span class="o">=</span><span class="n">_classical</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"responses"</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"RESPONSES"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the response file"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_generate</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the command that draws a random bank."""</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">set_defaults</span><span class="p">(</span><span class="n">run</span><span class="o">=</span><span class="n">_generate</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"n_items"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"N_ITEMS"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the number of items"</span><span class="p">)</span>
+  <span class="n">_model</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--corr"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the correlation of the discriminations and the difficulties"</span><span class="p">)</span>
+  <span class="n">_seed</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--out"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"BANK"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the bank's file to write"</span><span class="p">)</span>
+  <span class="n">_scaling</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_draw</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the command that draws responses to a bank."""</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">set_defaults</span><span class="p">(</span><span class="n">run</span><span class="o">=</span><span class="n">_draw</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--bank"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the bank's file"</span><span class="p">)</span>
+  <span class="n">abilities</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">add_mutually_exclusive_group</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="n">abilities</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--examinees"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the number of examinees, their abilities standard normal"</span><span class="p">)</span>
+  <span class="n">abilities</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--abilities"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"an abilities file whose estimates are the examinees' abilities"</span><span class="p">)</span>
+  <span class="n">_seed</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--out"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"RESPONSES"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the response file to write"</span><span class="p">)</span>
+  <span class="n">_scaling</span><span class="p">(</span><span class="n">parser</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_model</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">,</span> <span class="n">models</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">_MODELS</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the ``--model`` option."""</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--model"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="n">models</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the logistic model"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_priors</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add one option per field of :py:class:`~irtlib.mml.Priors`."""</span>
+  <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">scale</span> <span class="ow">in</span> <span class="n">_PRIORS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="sa">f</span><span class="s2">"--</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">-prior"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="p">(</span><span class="s2">"MEAN"</span><span class="p">,</span> <span class="s2">"SD"</span><span class="p">),</span> <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"a normal prior on </span><span class="si">{</span><span class="n">scale</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_stopping</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the options of a calibrator's stopping rule."""</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--tolerance"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the largest change of a parameter that stops the cycles"</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--max-cycles"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the most cycles before stopping unconverged"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_prior</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the ``--prior`` option of an estimator's ability prior."""</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+    <span class="s2">"--prior"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="p">(</span><span class="s2">"KIND"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">),</span> <span class="n">help</span><span class="o">=</span><span class="s2">"normal MEAN SD, or uniform LOW HIGH: the ability prior"</span>
+  <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_bounds</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the options of an estimator's search."""</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--bounds"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="p">(</span><span class="s2">"LOW"</span><span class="p">,</span> <span class="s2">"HIGH"</span><span class="p">),</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the range of the search"</span><span class="p">)</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--tol"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the tolerance of the search"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_seed</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the ``--seed`` option of the random draws."""</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--seed"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the seed of the random draws; fresh entropy without one"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_scaling</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Add the ``-D`` option of a bank's file."""</span>
+  <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"-D"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"the scaling constant of the model the bank's file is written for"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_given</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">,</span> <span class="o">*</span><span class="n">names</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return the options among ``names`` that the command line gives, by their keyword argument's name."""</span>
+  <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">arguments</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">arguments</span><span class="p">,</span> <span class="n">name</span><span class="p">)}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_scale</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return the scaling constant of the command's bank files, when given, as the keyword ``D``."""</span>
+  <span class="k">return</span> <span class="n">_given</span><span class="p">(</span><span class="n">arguments</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_calibrate</span><span class="p">(</span><span class="n">calibrator</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">],</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return the command that calibrates with ``calibrator``, built from the options given."""</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Calibrate the response file, print the calibration, and write the files asked for."""</span>
+    <span class="n">responses</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">examinees</span> <span class="o">=</span> <span class="n">read_responses</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">responses</span><span class="p">)</span>
+    <span class="n">settings</span> <span class="o">=</span> <span class="n">_given</span><span class="p">(</span>
+      <span class="n">arguments</span><span class="p">,</span>
+      <span class="s2">"model"</span><span class="p">,</span>
+      <span class="s2">"fixed_slope"</span><span class="p">,</span>
+      <span class="s2">"tolerance"</span><span class="p">,</span>
+      <span class="s2">"max_cycles"</span><span class="p">,</span>
+      <span class="s2">"acceleration"</span><span class="p">,</span>
+      <span class="s2">"correct"</span><span class="p">,</span>
+      <span class="s2">"correct_errors"</span><span class="p">,</span>
+      <span class="s2">"chains"</span><span class="p">,</span>
+      <span class="s2">"iterations"</span><span class="p">,</span>
+      <span class="s2">"burn_in"</span><span class="p">,</span>
+      <span class="s2">"max_scale_reduction"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">priors</span> <span class="o">=</span> <span class="p">{</span><span class="n">field</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">_given</span><span class="p">(</span><span class="n">arguments</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">f</span><span class="si">}</span><span class="s2">_prior"</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">_PRIORS</span><span class="p">))</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="k">if</span> <span class="n">priors</span> <span class="ow">or</span> <span class="n">calibrator</span> <span class="ow">is</span> <span class="n">MCMCCalibrator</span><span class="p">:</span>
+      <span class="n">settings</span><span class="p">[</span><span class="s2">"priors"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Priors</span><span class="p">(</span><span class="o">**</span><span class="p">{</span><span class="n">field</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">"_prior"</span><span class="p">):</span> <span class="n">value</span> <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">priors</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+    <span class="n">proposals</span> <span class="o">=</span> <span class="n">_given</span><span class="p">(</span><span class="n">arguments</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">_proposal"</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">_PROPOSALS</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">proposals</span><span class="p">:</span>
+      <span class="n">settings</span><span class="p">[</span><span class="s2">"proposals"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Proposals</span><span class="p">(</span><span class="o">**</span><span class="p">{</span>
+        <span class="n">field</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">"_proposal"</span><span class="p">):</span> <span class="n">value</span> <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">proposals</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+      <span class="p">})</span>
+    <span class="n">extra</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"rng"</span><span class="p">:</span> <span class="n">arguments</span><span class="o">.</span><span class="n">seed</span><span class="p">}</span> <span class="k">if</span> <span class="s2">"seed"</span> <span class="ow">in</span> <span class="n">arguments</span> <span class="k">else</span> <span class="p">{}</span>
+    <span class="k">if</span> <span class="s2">"start"</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">:</span>
+      <span class="n">extra</span><span class="p">[</span><span class="s2">"start"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ItemBank</span><span class="o">.</span><span class="n">from_csv</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="o">**</span><span class="n">_scale</span><span class="p">(</span><span class="n">arguments</span><span class="p">))</span>
+    <span class="n">calibration</span> <span class="o">=</span> <span class="n">calibrator</span><span class="p">(</span><span class="o">**</span><span class="n">settings</span><span class="p">)</span><span class="o">.</span><span class="n">calibrate</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="o">**</span><span class="n">extra</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">calibration</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"out"</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">:</span>
+      <span class="n">write_calibration</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="n">calibration</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"bank_out"</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">:</span>
+      <span class="n">_named_bank</span><span class="p">(</span><span class="n">calibration</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">bank_out</span><span class="p">,</span> <span class="o">**</span><span class="n">_scale</span><span class="p">(</span><span class="n">arguments</span><span class="p">))</span>
+    <span class="k">if</span> <span class="s2">"abilities_out"</span> <span class="ow">in</span> <span class="n">arguments</span> <span class="ow">and</span> <span class="n">calibration</span><span class="o">.</span><span class="n">abilities</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="n">write_abilities</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">abilities_out</span><span class="p">,</span> <span class="n">calibration</span><span class="o">.</span><span class="n">abilities</span><span class="p">,</span> <span class="n">examinees</span><span class="p">)</span>
+
+  <span class="k">return</span> <span class="n">run</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_named_bank</span><span class="p">(</span><span class="n">calibration</span><span class="p">:</span> <span class="n">Calibration</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">ItemBank</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return a calibration's bank under the response file's item names, each found through its generated name."""</span>
+  <span class="k">if</span> <span class="n">calibration</span><span class="o">.</span><span class="n">items</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">"no item's estimates are valid in a bank, so there is no bank to write"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">column</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">position</span> <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">_generated_names</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)))}</span>
+  <span class="k">return</span> <span class="n">ItemBank</span><span class="p">(</span><span class="n">calibration</span><span class="o">.</span><span class="n">items</span><span class="o">.</span><span class="n">items</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="p">[</span><span class="n">names</span><span class="p">[</span><span class="n">column</span><span class="p">[</span><span class="n">name</span><span class="p">]]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">calibration</span><span class="o">.</span><span class="n">items</span><span class="o">.</span><span class="n">names</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_log_prior</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LogPrior</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the ability prior the ``--prior`` option gives, or None, the estimators' default, without it."""</span>
+  <span class="k">if</span> <span class="s2">"prior"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">:</span>
+    <span class="k">return</span> <span class="kc">None</span>
+  <span class="n">kind</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">arguments</span><span class="o">.</span><span class="n">prior</span>
+  <span class="k">match</span> <span class="n">kind</span><span class="p">:</span>
+    <span class="k">case</span> <span class="s2">"normal"</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">normal_log_prior</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">first</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">second</span><span class="p">))</span>
+    <span class="k">case</span> <span class="s2">"uniform"</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">uniform_log_prior</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">first</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">second</span><span class="p">))</span>
+    <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+      <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the prior is normal MEAN SD or uniform LOW HIGH, not </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2">"</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_score</span><span class="p">(</span><span class="n">estimator</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">AbilityEstimates</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">],</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return the command that estimates abilities with ``estimator``, built from the options given."""</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Estimate each examinee's ability, print the estimates, and write them when asked."""</span>
+    <span class="n">responses</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">examinees</span> <span class="o">=</span> <span class="n">read_responses</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">responses</span><span class="p">)</span>
+    <span class="n">bank</span> <span class="o">=</span> <span class="n">ItemBank</span><span class="o">.</span><span class="n">from_csv</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">bank</span><span class="p">,</span> <span class="o">**</span><span class="n">_scale</span><span class="p">(</span><span class="n">arguments</span><span class="p">))</span>
+    <span class="n">settings</span> <span class="o">=</span> <span class="n">_given</span><span class="p">(</span><span class="n">arguments</span><span class="p">,</span> <span class="s2">"tol"</span><span class="p">,</span> <span class="s2">"se"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"prior"</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">:</span>
+      <span class="n">settings</span><span class="p">[</span><span class="s2">"log_prior"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_log_prior</span><span class="p">(</span><span class="n">arguments</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"bounds"</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">:</span>
+      <span class="n">settings</span><span class="p">[</span><span class="s2">"bounds"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">bounds</span><span class="p">)</span>
+    <span class="n">abilities</span> <span class="o">=</span> <span class="n">estimator</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">abilities</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"out"</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">:</span>
+      <span class="n">write_abilities</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="n">abilities</span><span class="p">,</span> <span class="n">examinees</span><span class="p">)</span>
+
+  <span class="k">return</span> <span class="n">run</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_score_number_correct</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Print the estimate of each number correct on a bank."""</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">ItemBank</span><span class="o">.</span><span class="n">from_csv</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">bank</span><span class="p">,</span> <span class="o">**</span><span class="n">_scale</span><span class="p">(</span><span class="n">arguments</span><span class="p">))</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">number_correct_eap</span><span class="p">(</span><span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">,</span> <span class="n">log_prior</span><span class="o">=</span><span class="n">_log_prior</span><span class="p">(</span><span class="n">arguments</span><span class="p">)))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fit_items</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Print S-X² or the mean squares of each item of a calibration."""</span>
+  <span class="n">responses</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">examinees</span> <span class="o">=</span> <span class="n">read_responses</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">responses</span><span class="p">)</span>
+  <span class="n">calibration</span> <span class="o">=</span> <span class="n">read_calibration</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">calibration</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">arguments</span><span class="o">.</span><span class="n">statistic</span> <span class="o">==</span> <span class="s2">"s_x2"</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">s_x2</span><span class="p">(</span><span class="n">calibration</span><span class="p">,</span> <span class="n">responses</span><span class="p">,</span> <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">arguments</span><span class="p">,</span> <span class="s2">"min_expected"</span><span class="p">)))</span>
+    <span class="k">return</span>
+  <span class="n">settings</span> <span class="o">=</span> <span class="p">{}</span>
+  <span class="k">if</span> <span class="s2">"abilities"</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">:</span>
+    <span class="n">abilities</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">read_abilities</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">abilities</span><span class="p">)</span>
+    <span class="n">_check_examinees</span><span class="p">(</span><span class="n">examinees</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+    <span class="n">settings</span><span class="p">[</span><span class="s2">"theta"</span><span class="p">]</span> <span class="o">=</span> <span class="n">abilities</span><span class="o">.</span><span class="n">theta</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">mean_squares</span><span class="p">(</span><span class="n">calibration</span><span class="p">,</span> <span class="n">responses</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fit_persons</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Print the mean squares of each examinee, after checking that both files list the examinees alike."""</span>
+  <span class="n">responses</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">examinees</span> <span class="o">=</span> <span class="n">read_responses</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">responses</span><span class="p">)</span>
+  <span class="n">abilities</span><span class="p">,</span> <span class="n">names</span> <span class="o">=</span> <span class="n">read_abilities</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">abilities</span><span class="p">)</span>
+  <span class="n">_check_examinees</span><span class="p">(</span><span class="n">examinees</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">ItemBank</span><span class="o">.</span><span class="n">from_csv</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">bank</span><span class="p">,</span> <span class="o">**</span><span class="n">_scale</span><span class="p">(</span><span class="n">arguments</span><span class="p">))</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">person_mean_squares</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">,</span> <span class="n">abilities</span><span class="o">.</span><span class="n">theta</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_examinees</span><span class="p">(</span><span class="n">examinees</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Check that a response file and an abilities file that both name their examinees list the same ones in order.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If they list different numbers of examinees, or a row names another examinee in each.</span>
+<span class="sd">  """</span>
+  <span class="k">if</span> <span class="n">examinees</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">names</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">examinees</span> <span class="o">==</span> <span class="n">names</span><span class="p">:</span>
+    <span class="k">return</span>
+  <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">examinees</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the response file lists </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">examinees</span><span class="p">)</span><span class="si">}</span><span class="s2"> examinees, and the abilities file </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">row</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">examinees</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span> <span class="k">if</span> <span class="n">first</span> <span class="o">!=</span> <span class="n">second</span><span class="p">)</span>
+  <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"the response file and the abilities file list different examinees: row </span><span class="si">{</span><span class="n">row</span><span class="si">}</span><span class="s2"> is </span><span class="si">{</span><span class="n">examinees</span><span class="p">[</span><span class="n">row</span><span class="p">]</span><span class="si">!r}</span><span class="s2"> in one "</span>
+    <span class="sa">f</span><span class="s2">"and </span><span class="si">{</span><span class="n">names</span><span class="p">[</span><span class="n">row</span><span class="p">]</span><span class="si">!r}</span><span class="s2"> in the other"</span>
+  <span class="p">)</span>
+  <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_compare</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Print each calibration's AIC and BIC, and the likelihood-ratio test of each against the next."""</span>
+  <span class="n">responses</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">read_responses</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">responses</span><span class="p">)</span>
+  <span class="n">calibrations</span> <span class="o">=</span> <span class="p">[</span><span class="n">read_calibration</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">arguments</span><span class="o">.</span><span class="n">calibrations</span><span class="p">]</span>
+  <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"calibration"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">calibrations</span><span class="p">)),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"n_parameters"</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">calibration</span><span class="o">.</span><span class="n">n_parameters</span> <span class="k">for</span> <span class="n">calibration</span> <span class="ow">in</span> <span class="n">calibrations</span><span class="p">])),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"log_likelihood"</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">calibration</span><span class="o">.</span><span class="n">log_likelihood</span> <span class="k">for</span> <span class="n">calibration</span> <span class="ow">in</span> <span class="n">calibrations</span><span class="p">]),</span> <span class="s2">".2f"</span><span class="p">),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"aic"</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">aic</span><span class="p">(</span><span class="n">calibration</span><span class="p">)</span> <span class="k">for</span> <span class="n">calibration</span> <span class="ow">in</span> <span class="n">calibrations</span><span class="p">]),</span> <span class="s2">".2f"</span><span class="p">),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"bic"</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">bic</span><span class="p">(</span><span class="n">calibration</span><span class="p">,</span> <span class="n">responses</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">calibration</span> <span class="ow">in</span> <span class="n">calibrations</span><span class="p">]),</span> <span class="s2">".2f"</span><span class="p">),</span>
+  <span class="p">]</span>
+  <span class="k">if</span> <span class="s2">"g2"</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">:</span>
+    <span class="n">tests</span> <span class="o">=</span> <span class="p">[</span><span class="n">g2</span><span class="p">(</span><span class="n">calibration</span><span class="p">,</span> <span class="n">responses</span><span class="p">)</span> <span class="k">for</span> <span class="n">calibration</span> <span class="ow">in</span> <span class="n">calibrations</span><span class="p">]</span>
+    <span class="n">columns</span> <span class="o">+=</span> <span class="n">_test_columns</span><span class="p">(</span><span class="n">tests</span><span class="p">,</span> <span class="s2">"g2"</span><span class="p">)</span>
+  <span class="n">lines</span> <span class="o">=</span> <span class="n">table</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">calibrations</span><span class="p">))</span>
+  <span class="n">tested</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">ChiSquareTest</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+  <span class="n">untested</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+  <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="p">(</span><span class="n">restricted</span><span class="p">,</span> <span class="n">general</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">calibrations</span><span class="p">)):</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">tested</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">row</span><span class="p">,</span> <span class="n">likelihood_ratio</span><span class="p">(</span><span class="n">restricted</span><span class="p">,</span> <span class="n">general</span><span class="p">)))</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+      <span class="n">untested</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">row</span><span class="si">}</span><span class="s2"> against </span><span class="si">{</span><span class="n">row</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2"> not tested: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">tested</span><span class="p">:</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="p">[</span>
+      <span class="n">Column</span><span class="p">(</span><span class="s2">"restricted"</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">tested</span><span class="p">])),</span>
+      <span class="n">Column</span><span class="p">(</span><span class="s2">"general"</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">row</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">tested</span><span class="p">])),</span>
+      <span class="o">*</span><span class="n">_test_columns</span><span class="p">([</span><span class="n">test</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">test</span> <span class="ow">in</span> <span class="n">tested</span><span class="p">],</span> <span class="s2">""</span><span class="p">),</span>
+    <span class="p">]</span>
+    <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"  likelihood_ratio of each calibration against the next"</span><span class="p">,</span> <span class="o">*</span><span class="n">table</span><span class="p">(</span><span class="n">pairs</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">tested</span><span class="p">))]</span>
+  <span class="k">if</span> <span class="n">untested</span><span class="p">:</span>
+    <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="o">*</span><span class="n">untested</span><span class="p">]</span>
+  <span class="n">title</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Comparison of </span><span class="si">{</span><span class="n">counted</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">calibrations</span><span class="p">),</span><span class="w"> </span><span class="s1">'calibration'</span><span class="p">)</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">counted</span><span class="p">(</span><span class="n">responses</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="s1">'examinee'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="n">lines</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_test_columns</span><span class="p">(</span><span class="n">tests</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Column</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return the columns of chi-square tests: their statistics, degrees of freedom and p-values."""</span>
+  <span class="n">label</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">_"</span> <span class="k">if</span> <span class="n">prefix</span> <span class="k">else</span> <span class="s2">""</span>
+  <span class="k">return</span> <span class="p">[</span>
+    <span class="n">Column</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">statistic"</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">test</span><span class="o">.</span><span class="n">statistic</span> <span class="k">for</span> <span class="n">test</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">]),</span> <span class="s2">".2f"</span><span class="p">),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">df"</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">test</span><span class="o">.</span><span class="n">df</span> <span class="k">for</span> <span class="n">test</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">])),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">p_value"</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">test</span><span class="o">.</span><span class="n">p_value</span> <span class="k">for</span> <span class="n">test</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">])),</span>
+  <span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_classical</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Print each item's proportion correct and item-rest correlation."""</span>
+  <span class="n">responses</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">read_responses</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">responses</span><span class="p">)</span>
+  <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="n">names</span><span class="p">),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"proportion_correct"</span><span class="p">,</span> <span class="n">proportion_correct</span><span class="p">(</span><span class="n">responses</span><span class="p">)),</span>
+    <span class="n">Column</span><span class="p">(</span><span class="s2">"item_rest_correlation"</span><span class="p">,</span> <span class="n">item_rest_correlation</span><span class="p">(</span><span class="n">responses</span><span class="p">)),</span>
+  <span class="p">]</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Classical item statistics of </span><span class="si">{</span><span class="n">counted</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">),</span><span class="w"> </span><span class="s1">'item'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="n">table</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">))))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_generate</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Draw a random bank, write it, and print it."""</span>
+  <span class="n">settings</span> <span class="o">=</span> <span class="n">_given</span><span class="p">(</span><span class="n">arguments</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"corr"</span><span class="p">)</span> <span class="o">|</span> <span class="p">({</span><span class="s2">"rng"</span><span class="p">:</span> <span class="n">arguments</span><span class="o">.</span><span class="n">seed</span><span class="p">}</span> <span class="k">if</span> <span class="s2">"seed"</span> <span class="ow">in</span> <span class="n">arguments</span> <span class="k">else</span> <span class="p">{})</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">ItemBank</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">n_items</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">)</span>
+  <span class="n">bank</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="o">**</span><span class="n">_scale</span><span class="p">(</span><span class="n">arguments</span><span class="p">))</span>
+  <span class="nb">print</span><span class="p">(</span><span class="n">bank</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_draw</span><span class="p">(</span><span class="n">arguments</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Draw responses to a bank, from abilities read or drawn from the standard normal, and write them."""</span>
+  <span class="n">bank</span> <span class="o">=</span> <span class="n">ItemBank</span><span class="o">.</span><span class="n">from_csv</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">bank</span><span class="p">,</span> <span class="o">**</span><span class="n">_scale</span><span class="p">(</span><span class="n">arguments</span><span class="p">))</span>
+  <span class="n">rng</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">seed</span> <span class="k">if</span> <span class="s2">"seed"</span> <span class="ow">in</span> <span class="n">arguments</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+  <span class="n">examinees</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="k">if</span> <span class="s2">"abilities"</span> <span class="ow">in</span> <span class="n">arguments</span><span class="p">:</span>
+    <span class="n">abilities</span><span class="p">,</span> <span class="n">examinees</span> <span class="o">=</span> <span class="n">read_abilities</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">abilities</span><span class="p">)</span>
+    <span class="n">theta</span> <span class="o">=</span> <span class="n">abilities</span><span class="o">.</span><span class="n">theta</span>
+  <span class="k">else</span><span class="p">:</span>
+    <span class="n">theta</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">arguments</span><span class="o">.</span><span class="n">examinees</span><span class="p">)</span>
+  <span class="n">write_responses</span><span class="p">(</span><span class="n">arguments</span><span class="o">.</span><span class="n">out</span><span class="p">,</span> <span class="n">draw_responses</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">bank</span><span class="o">.</span><span class="n">items</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="n">rng</span><span class="p">),</span> <span class="n">bank</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="n">examinees</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"responses of </span><span class="si">{</span><span class="n">counted</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="s1">'examinee'</span><span class="p">)</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">counted</span><span class="p">(</span><span class="n">bank</span><span class="o">.</span><span class="n">n_items</span><span class="p">,</span><span class="w"> </span><span class="s1">'item'</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">arguments</span><span class="o">.</span><span class="n">out</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026-2026, Douglas De Rizzo Meneghetti.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

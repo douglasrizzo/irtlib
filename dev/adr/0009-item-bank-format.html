@@ -396,6 +396,8 @@
 <li class="toctree-l1"><a class="reference internal" href="0015-scaling-constant.html">ADR-0015: The Scaling Constant at the Item Bank’s Boundary</a></li>
 <li class="toctree-l1"><a class="reference internal" href="0016-estimator-warnings.html">ADR-0016: Ability Estimators Issue Their Warnings and Keep Them in the Result</a></li>
 <li class="toctree-l1"><a class="reference internal" href="0017-printed-forms.html">ADR-0017: Results Have a One-Line Repr and Print as a Summary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="0018-files.html">ADR-0018: Each Object a Later Step Reads Is Saved in One Format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="0019-command-line.html">ADR-0019: The Command Line Mirrors the API</a></li>
 </ul>
 </div>
 </nav></div>
@@ -460,7 +462,7 @@
 <h1>ADR-0009: The Item Bank Format<a class="headerlink" href="#adr-0009-the-item-bank-format" title="Link to this heading">#</a></h1>
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
-<p>Accepted 2026-11-27; scaling constant linked 2026-12-01</p>
+<p>Accepted 2026-11-27; scaling constant linked 2026-12-01; gzip-compressed files added 2026-12-02</p>
 </section>
 <section id="context">
 <h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
@@ -492,7 +494,8 @@ a dot as the decimal mark and a required header; parameter columns named <code c
 order, with <code class="docutils literal notranslate"><span class="pre">b</span></code> required and the defaults above for the others; an optional name column headed
 <code class="docutils literal notranslate"><span class="pre">name</span></code> or empty, as R’s <code class="docutils literal notranslate"><span class="pre">write.csv</span></code> heads row names; any other column an error that names it.
 <code class="docutils literal notranslate"><span class="pre">to_csv</span></code> writes each number so that it reads back exactly. Both convert the discriminations of a
-file written for a model with a scaling constant (ADR-0015).</p></li>
+file written for a model with a scaling constant (ADR-0015), and both compress a file whose path
+ends in <code class="docutils literal notranslate"><span class="pre">.gz</span></code> with gzip, as every reader and writer of irtlib’s CSV files does (ADR-0018).</p></li>
 </ul>
 </section>
 <section id="consequences">

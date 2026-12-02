@@ -379,6 +379,8 @@
   <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="bank.html">Item Bank – <code class="xref py py-class docutils literal notranslate"><span class="pre">irtlib.ItemBank</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="calibration.html">Calibration Results – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.calibration</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="files.html">Files – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.files</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.cli</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="drawing.html">Drawing Responses – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.drawing</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="plot.html">Plots – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.plot</span></code></a></li>
 <li class="toctree-l1"><a class="reference internal" href="typing.html">Array Types – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.typing</span></code></a></li>
@@ -477,7 +479,9 @@ The modules of the methods are documented on their method pages:</p>
 </table>
 </div>
 <p>The pages below document the rest: the item bank, the result and the response-matrix checks that the
-calibrators share, drawing responses from the model, the plots, and the array types of the signatures.</p>
+calibrators share, the files of the responses, the ability estimates and a calibration, the <code class="docutils literal notranslate"><span class="pre">irtlib</span></code>
+command that calibrates, scores and checks fit from a shell, drawing responses from the model, the
+plots, and the array types of the signatures.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="bank.html">Item Bank – <code class="xref py py-class docutils literal notranslate"><span class="pre">irtlib.ItemBank</span></code></a><ul>
@@ -491,6 +495,19 @@ calibrators share, drawing responses from the model, the plots, and the array ty
 <li class="toctree-l2"><a class="reference internal" href="calibration.html#irtlib.calibration.Likelihood"><code class="docutils literal notranslate"><span class="pre">Likelihood</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="calibration.html#irtlib.calibration.default_grid"><code class="docutils literal notranslate"><span class="pre">default_grid()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="calibration.html#irtlib.calibration.validate_responses"><code class="docutils literal notranslate"><span class="pre">validate_responses()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="files.html">Files – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.files</span></code></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="files.html#irtlib.files.read_abilities"><code class="docutils literal notranslate"><span class="pre">read_abilities()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="files.html#irtlib.files.read_calibration"><code class="docutils literal notranslate"><span class="pre">read_calibration()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="files.html#irtlib.files.read_responses"><code class="docutils literal notranslate"><span class="pre">read_responses()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="files.html#irtlib.files.write_abilities"><code class="docutils literal notranslate"><span class="pre">write_abilities()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="files.html#irtlib.files.write_calibration"><code class="docutils literal notranslate"><span class="pre">write_calibration()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="files.html#irtlib.files.write_responses"><code class="docutils literal notranslate"><span class="pre">write_responses()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Command Line – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.cli</span></code></a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#irtlib.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="drawing.html">Drawing Responses – <code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.drawing</span></code></a><ul>
