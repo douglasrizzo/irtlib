@@ -20,7 +20,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
-from typing import Self, assert_never
+from typing import Self, assert_never, override
 
 import numpy
 import numpy.typing as npt
@@ -41,6 +41,7 @@ from ._search import (
   _roots,
   _Rows,
 )
+from ._text import Column, counted, listed, summary, table
 from .irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED, _curve
 from .quadrature import (
   GridPrior,
@@ -90,6 +91,9 @@ def _default_prior() -> LogPrior:
 class AbilityEstimates:
   """Each examinee's ability estimate, its standard error, and the evaluations of the estimator's objective it took.
 
+  Printed, it names the examinees estimated by the fallback or with warnings, and shows a table of each examinee's
+  values.
+
   Parameters
   ----------
   theta : numpy.ndarray
@@ -112,6 +116,35 @@ class AbilityEstimates:
   evaluations: IntArray
   from_fallback: BoolArray
   warnings: tuple[tuple[Warning, ...], ...]
+
+  @override
+  def __repr__(self) -> str:
+    """Return the class and the number of examinees, on one line."""
+    return f"AbilityEstimates(n_examinees={self.theta.size})"
+
+  @override
+  def __str__(self) -> str:
+    """Return the examinees estimated by the fallback or with warnings, and a table of every examinee's values."""
+    warned = numpy.array([bool(found) for found in self.warnings], dtype=bool)
+    columns = [
+      Column("theta", self.theta),
+      Column("standard_errors", self.standard_errors),
+      Column("evaluations", self.evaluations),
+      Column("from_fallback", self.from_fallback),
+    ]
+    return summary(
+      f"AbilityEstimates of {counted(self.theta.size, 'examinee')}",
+      [("from_fallback", _examinees(self.from_fallback)), ("warnings", _examinees(warned))],
+      rows=table(columns, self.theta.size),
+    )
+
+
+def _examinees(chosen: BoolArray) -> str:
+  """Return how many examinees a mask chooses and the first of their rows, such as ``2 examinees: 4, 17``."""
+  rows = numpy.flatnonzero(chosen)
+  if not rows.size:
+    return "none"
+  return f"{counted(rows.size, 'examinee')}: {listed(rows)}"
 
 
 def _check_tol(tol: float) -> float:
@@ -276,7 +309,8 @@ def expected_a_posteriori(
 class NumberCorrectEstimates:
   """The EAP estimate of each number correct on a set of items, its standard error, and the number's probability.
 
-  Entry ``k`` of each array is that of the number correct ``k``, from 0 to the number of items.
+  Entry ``k`` of each array is that of the number correct ``k``, from 0 to the number of items. Printed, it shows a
+  table of each number correct's values.
 
   Parameters
   ----------
@@ -291,6 +325,22 @@ class NumberCorrectEstimates:
   theta: FloatArray
   standard_errors: FloatArray
   probability: FloatArray
+
+  @override
+  def __repr__(self) -> str:
+    """Return the class and the number of items, on one line."""
+    return f"NumberCorrectEstimates(n_items={self.theta.size - 1})"
+
+  @override
+  def __str__(self) -> str:
+    """Return a table of each number correct's estimate, standard error and probability."""
+    columns = [
+      Column("theta", self.theta),
+      Column("standard_errors", self.standard_errors),
+      Column("probability", self.probability),
+    ]
+    n_scores = self.theta.size
+    return summary(f"NumberCorrectEstimates of the numbers correct 0 to {n_scores - 1}", rows=table(columns, n_scores))
 
 
 def number_correct_eap(

@@ -24,7 +24,7 @@ import csv
 import math
 import os
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, Self, assert_never, override
@@ -34,6 +34,7 @@ import numpy.typing as npt
 
 from . import irt
 from ._responses import _N_COLUMNS
+from ._text import Column, counted, listed, summary, table
 from .typing import FloatArray, IntArray
 
 _CSV_PARAMETERS = ("a", "b", "c", "d")
@@ -42,14 +43,14 @@ _CSV_PARAMETERS = ("a", "b", "c", "d")
 _CSV_DEFAULTS = {"a": 1.0, "c": 0.0, "d": 1.0}
 """The value of each parameter a bank's CSV file may leave out; b is required."""
 
+_PRINTED_DEFAULTS = {2: 0.0, 3: 1.0}
+"""The columns of the item matrix that a printed table leaves out when every item has this value: c = 0 and d = 1."""
+
 _CSV_NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 """A number in a bank's CSV file: ASCII digits, a dot as the decimal mark and an optional exponent."""
 
 _CSV_NAME_HEADERS = ("name", "")
 """The headers of the name column of a bank's CSV file; R's write.csv heads its row names with ""."""
-
-_NAMED_IN_ERRORS = 5
-"""The most items a parameter error names; it counts the others."""
 
 _BARRADA_D = 1.7
 """The scaling constant of the model whose discriminations :py:meth:`ItemBank.generate` draws (Barrada et al., 2010,
@@ -84,7 +85,8 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
   row. A bank checks every parameter and name when it is built, and caches the values that depend
   only on the parameters, such as each item's ability of maximum information; its arrays are
   read-only, so those values cannot go stale. Two banks are equal when their parameters and names
-  are. Read a bank with :py:meth:`from_csv`, or draw one with :py:meth:`generate`.
+  are. Read a bank with :py:meth:`from_csv`, or draw one with :py:meth:`generate`. Printed, a bank
+  shows its model and a table of its items' parameters, by row and name.
 
   Parameters
   ----------
@@ -604,8 +606,24 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
 
   @override
   def __repr__(self) -> str:
-    """Get string representation of the ItemBank."""
+    """Return the bank's class, number of items and model, on one line."""
     return f"ItemBank(n_items={self.n_items}, model={self.model})"
+
+  @override
+  def __str__(self) -> str:
+    """Return the bank's model and a table of its items' names and parameters, without a parameter at its default."""
+    kept, note = _printed_parameters(self._items)
+    columns = [
+      Column("name", self._names),
+      *(Column(_CSV_PARAMETERS[column], self._items[:, column]) for column in kept),
+    ]
+    return summary(
+      f"ItemBank of {counted(self.n_items, 'item')}",
+      [("model", str(self.model))],
+      caption=f"names and items{note}",
+      rows=table(columns, self.n_items),
+      not_shown=[f"max_info_thetas ({self.n_items},)", f"max_info_values ({self.n_items},)"],
+    )
 
   @override
   def __eq__(self, other: object) -> bool:
@@ -900,9 +918,37 @@ def _validate(items: FloatArray, names: tuple[str, ...]) -> None:
   if items.shape[0] == 0:
     msg = "Item matrix has no items"
     raise ValueError(msg)
-  errors = [f"There are items with {rule}: {_listed(rows, names)}" for rule, rows in _violations(items)]
+  errors = [f"There are items with {rule}: {listed(rows, names)}" for rule, rows in _violations(items)]
   if errors:
     raise ValueError("; ".join(errors))
+
+
+def _printed_parameters(items: FloatArray) -> tuple[list[int], str]:
+  """Return the columns of an item matrix that a printed table shows, and a note naming those it leaves out.
+
+  A guessing parameter of 0 and an upper asymptote of 1 for every item, NaN aside, are left out; a column of NaN
+  alone is shown.
+
+  Parameters
+  ----------
+  items : numpy.ndarray
+      The item matrix, one row ``[a, b, c, d]`` per item.
+
+  Returns
+  -------
+  tuple[list[int], str]
+      The indices of the columns shown, and a note such as `` (c = 0 and d = 1 for every item)``, or ``""``.
+  """
+  left = [
+    column
+    for column, default in _PRINTED_DEFAULTS.items()
+    if numpy.any(items[:, column] == default)
+    and numpy.all((items[:, column] == default) | numpy.isnan(items[:, column]))
+  ]
+  defaults = " and ".join(f"{_CSV_PARAMETERS[column]} = {_PRINTED_DEFAULTS[column]:g}" for column in left)
+  return [column for column in range(_N_COLUMNS) if column not in left], (
+    f" ({defaults} for every item)" if left else ""
+  )
 
 
 def _violations(items: FloatArray) -> list[tuple[str, IntArray]]:
@@ -931,17 +977,6 @@ def _violations(items: FloatArray) -> list[tuple[str, IntArray]]:
     (c >= d, "pseudo-guessing >= upper asymptote"),
   )
   return [(rule, numpy.flatnonzero(violated)) for violated, rule in rules if violated.any()]
-
-
-def _named(item: int, names: Sequence[str]) -> str:
-  """Return an item's index followed by its quoted name, such as ``4 ('item_04')``, for a message."""
-  return f"{item} ({names[item]!r})"
-
-
-def _listed(items: IntArray, names: tuple[str, ...]) -> str:
-  """Return the first items of a list by index and name, such as ``3 ('q7'), 8 ('q2') and 4 more``."""
-  shown = ", ".join(_named(int(item), names) for item in items[:_NAMED_IN_ERRORS])
-  return shown if items.size <= _NAMED_IN_ERRORS else f"{shown} and {items.size - _NAMED_IN_ERRORS} more"
 
 
 def _detect_model(items: FloatArray) -> IrtModel:

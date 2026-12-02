@@ -9,13 +9,15 @@ leaving out of the examinees and items that have no finite estimate, documented 
 import warnings
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import override
 
 import numpy
 import numpy.typing as npt
 
 from ._responses import response_matrix
+from ._text import Column, counted, left_out, listed, scalar, summary, table
 from .ability import AbilityEstimates
-from .bank import ItemBank, _generated_names, _listed, _violations
+from .bank import _CSV_PARAMETERS, ItemBank, _generated_names, _printed_parameters, _violations
 from .irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED
 from .quadrature import QuadratureGrid
 from .typing import BoolArray, FloatArray, IntArray
@@ -50,6 +52,9 @@ class Likelihood(StrEnum):
 @dataclass(frozen=True, slots=True)
 class Calibration:
   """The result of a calibration, by any method.
+
+  Printed, it shows its attributes and a table of each item's estimates and standard errors, by row and name, and
+  names the arrays it leaves out with their shapes.
 
   Parameters
   ----------
@@ -154,6 +159,56 @@ class Calibration:
         The number of cycles.
     """
     return self.log_likelihoods.size
+
+  @override
+  def __repr__(self) -> str:
+    """Return the class, the likelihood, the bank, and whether the calibration converged and when, on one line."""
+    return (
+      f"{type(self).__name__}(likelihood={self.likelihood}, items={self.items!r}, converged={self.converged}, "
+      f"cycles={self.cycles})"
+    )
+
+  @override
+  def __str__(self) -> str:
+    """Return the attributes, and a table of each item's estimates and standard errors by row and name."""
+    names = _generated_names(self.estimates.shape[0])
+    kept, note = _printed_parameters(self.estimates)
+    columns = [Column("name", names), *(Column(_CSV_PARAMETERS[column], self.estimates[:, column]) for column in kept)]
+    errors = self.standard_errors
+    if errors is not None:
+      columns += [
+        Column(f"se({_CSV_PARAMETERS[column]})", errors[:, column])
+        for column in kept
+        if not numpy.isnan(errors[:, column]).all()
+      ]
+    attributes = self._attributes(names)
+    return summary(
+      f"{type(self).__name__} of {counted(len(names), 'item')}",
+      attributes,
+      caption=("estimates" if errors is None else "estimates and standard_errors") + note,
+      rows=table(columns, len(names)),
+      not_shown=left_out(self, {"estimates", *(label for label, _ in attributes)}),
+    )
+
+  def _attributes(self, names: list[str]) -> list[tuple[str, str]]:
+    """Return the attributes the printed form lists by name, each with its text, the bank's left-out items named."""
+    if self.items is None:
+      items = "None: no item's estimates are valid in a bank"
+    else:
+      left = numpy.flatnonzero(_breaking(_violations(self.estimates), len(names)))
+      items = repr(self.items) + (f", leaving out {listed(left, names)}" if left.size else "")
+    attributes = [
+      ("converged", scalar(self.converged)),
+      ("change", scalar(self.change, ".2g")),
+      ("cycles", scalar(self.cycles)),
+      ("likelihood", str(self.likelihood)),
+      ("log_likelihood", scalar(self.log_likelihood, ".2f")),
+      ("n_parameters", scalar(self.n_parameters)),
+      ("items", items),
+    ]
+    if self.covariances is None:
+      attributes.append(("covariances", "None"))
+    return [*attributes, ("grid", repr(self.grid)), ("abilities", repr(self.abilities))]
 
 
 def _check_marginal(calibration: Calibration, statistic: str) -> QuadratureGrid:
@@ -304,11 +359,9 @@ def _valid_items(estimates: FloatArray) -> ItemBank | None:
   """
   names = tuple(_generated_names(estimates.shape[0]))
   violations = _violations(estimates)
-  invalid = numpy.zeros(estimates.shape[0], dtype=bool)
-  for _, rows in violations:
-    invalid[rows] = True
+  invalid = _breaking(violations, estimates.shape[0])
   if violations:
-    rules = "; ".join(f"{rule} for {_listed(rows, names)}" for rule, rows in violations)
+    rules = "; ".join(f"{rule} for {listed(rows, names)}" for rule, rows in violations)
     msg = f"the calibration's bank leaves out the items whose estimates are not valid in an item bank: {rules}"
     if numpy.any(estimates[:, 0] <= 0):
       msg += (
@@ -320,6 +373,14 @@ def _valid_items(estimates: FloatArray) -> ItemBank | None:
   if not valid.size:
     return None
   return ItemBank(estimates[valid], names=[names[item] for item in valid])
+
+
+def _breaking(violations: list[tuple[str, IntArray]], n_items: int) -> BoolArray:
+  """Return which of ``n_items`` rows break a rule of a bank, from the violations :py:func:`_violations` finds."""
+  invalid = numpy.zeros(n_items, dtype=bool)
+  for _, rows in violations:
+    invalid[rows] = True
+  return invalid
 
 
 def _edited(matrix: FloatArray, likelihood: Likelihood) -> tuple[FloatArray, BoolArray, BoolArray]:

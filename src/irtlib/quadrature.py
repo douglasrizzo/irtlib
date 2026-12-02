@@ -162,6 +162,13 @@ class QuadratureGrid:
   nodes: FloatArray
   weights: FloatArray
 
+  @override
+  def __repr__(self) -> str:
+    """Return the class, the number of nodes and the lowest and highest node, on one line."""
+    return (
+      f"QuadratureGrid(n_nodes={self.nodes.size}, low={float(self.nodes.min())!r}, high={float(self.nodes.max())!r})"
+    )
+
   def __post_init__(self) -> None:
     """Validate the nodes and weights."""
     if self.nodes.ndim != 1 or self.weights.ndim != 1:

@@ -253,7 +253,7 @@ layers = [
   "ability",
   "_search | quadrature | bank | drawing",
   "irt | classical",
-  "_responses",
+  "_responses | _text",
   "typing",
 ]
 
@@ -279,6 +279,7 @@ source_modules = [
   "irtlib._m_step",
   "irtlib._responses",
   "irtlib._search",
+  "irtlib._text",
 ]
 forbidden_modules = ["matplotlib", "mpl_toolkits"]
 
@@ -294,7 +295,10 @@ as_packages = false  # the root __init__ alone; irtlib.plot itself is a descenda
 # src and tests together: on its own, src's public API reads as unused.
 paths = ["src/irtlib", "tests"]
 min_confidence = 60
-ignore_names = ["close_figures"]  # an autouse fixture, which pytest calls by name
+ignore_names = [
+  "close_figures",  # an autouse fixture, which pytest calls by name
+  "DataclassInstance",  # typeshed's dataclass protocol, imported for an annotation only
+]
 
 [tool.typos.default.extend-words]
 lik = "lik"  # likelihood, in variable names
