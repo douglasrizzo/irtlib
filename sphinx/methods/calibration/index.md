@@ -19,9 +19,10 @@ maximum likelihood and Markov chain Monte Carlo, with one estimated slope and ab
 and the Rasch model of the other two compare only after a linear change of the ability scale. Markov
 chain Monte Carlo keeps its chains' draws after the burn-in, and summarizes them by their means and
 covariances; its estimates agree with those of marginal maximum likelihood under the same priors, at
-a far higher cost, as {doc}`its page <mcmc>` shows with sources and measurements. Item fit and
+a far higher cost, as {doc}`its page <mcmc>` shows with sources and measurements. S-X² and
 model comparison take a calibration's result only when its likelihood is marginal, as those of
-these two methods are.
+these two methods are; the item mean squares take any calibration of the 1PL with the caller's
+abilities.
 
 ```{toctree}
 :maxdepth: 1

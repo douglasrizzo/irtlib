@@ -38,14 +38,13 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 
 <!-- backlog-index:start -->
 
-20 cards: 5 ready, 4 needs-research, 4 needs-decision, 3 blocked, 4 parked.
+20 cards: 5 ready, 5 needs-research, 3 needs-decision, 3 blocked, 4 parked.
 
 ## Waiting for the maintainer
 
 | Card | Area | Priority |
 |---|---|---|
 | [Let a package that estimates one examinee at a time give the ability estimators' warnings as its own](estimation/caller-warnings.md) | estimation | 3 |
-| [Which abilities should the Rasch mean squares of a conditional calibration use?](fit/conditional-mean-squares.md) | fit | 3 |
 | [Should Markov chain Monte Carlo tune its proposals during the burn-in?](estimation/mcmc-proposal-tuning.md) | estimation | 4 |
 | [Draw the documentation's figures](maintenance/docs-figures.md) | maintenance | 4 |
 
@@ -56,7 +55,6 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 | [Find sources for the claims and defaults that have none on the shelf](discovery/sources-wanted.md) | discovery | research | needs-research | S |  | maintainer on 2026-11-27 |
 | [Choose the WLE's standard error (Warm's corrected SE, the sandwich SE)](estimation/wle-standard-errors.md) | estimation | technique | needs-research | S |  | catsim's Wang and Vispoel (1998) walkthrough |
 | [Let a package that estimates one examinee at a time give the ability estimators' warnings as its own](estimation/caller-warnings.md) | estimation | decision | needs-decision | S |  | review of catsim's estimators on irtlib on 2026-11-27 |
-| [Which abilities should the Rasch mean squares of a conditional calibration use?](fit/conditional-mean-squares.md) | fit | decision | needs-decision | XS |  | conditional maximum likelihood PR on 2026-11-27 |
 | [Publish releases to PyPI with trusted publishing](maintenance/pypi-publishing.md) | maintenance | maintenance | ready | M |  | setup of irtlib |
 | [Write the guides](maintenance/docs-guides.md) | maintenance | docs | ready | L |  | maintainer on 2026-11-28 |
 | [Write the tutorial notebooks](maintenance/notebooks.md) | maintenance | docs | ready | M |  | setup of irtlib |
@@ -71,6 +69,7 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 | [Run the M-step's item updates in threads on free-threaded Python](estimation/free-threaded-m-step.md) | estimation | feature | ready | S |  | Python-floor measurement of 2026-11-26 |
 | [Should Markov chain Monte Carlo tune its proposals during the burn-in?](estimation/mcmc-proposal-tuning.md) | estimation | decision | needs-decision | S |  | Markov chain Monte Carlo PR on 2026-11-28 |
 | [Should irtlib.jml offer penalized JML, JML with Warm abilities and JMLε?](estimation/jml-variants.md) | estimation | decision | blocked | S |  | joint maximum likelihood PR on 2026-11-27 |
+| [Find the sources for conditional mean squares, which compare responses with their expectation given the score](fit/conditional-mean-squares.md) | fit | research | needs-research | S |  | conditional maximum likelihood PR on 2026-11-27; maintainer on 2026-12-01 |
 | [Draw the documentation's figures](maintenance/docs-figures.md) | maintenance | docs | needs-decision | M |  | maintainer on 2026-11-28 |
 | [Make irtlib citable with CITATION.cff and Zenodo](maintenance/citation-zenodo.md) | maintenance | maintenance | blocked | XS | [pypi-publishing](maintenance/pypi-publishing.md) | setup of irtlib |
 | [Report coverage to Codecov](maintenance/codecov.md) | maintenance | maintenance | ready | XS |  | setup of irtlib |

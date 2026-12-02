@@ -2,12 +2,12 @@
 
 ## Status
 
-Accepted 2026-11-27; revised 2026-11-27 and 2026-11-28
+Accepted 2026-11-27; revised 2026-11-27, 2026-11-28 and 2026-12-01
 
 ## Context
 
-Every calibration method needs the same answers: how a caller passes responses, what a calibration
-returns, where each part of the code lives, accepted by the maintainer before any method existed.
+Every calibration method needs the same answers: how responses are passed, what a calibration
+returns, where the code lives.
 
 mirt has one entry point with the model as an argument (mirt 1.48 manual, p. 123). The 2PL, 3PL and
 4PL share their E-step, and priors change only the M-step (Mislevy, 1986, p. 182).
@@ -23,7 +23,7 @@ likelihood (source `R/04-PrepData.R:107`).
   answered. An examinee who answered no item is accepted: it changes no estimate.
 - **The result.** An immutable value holding:
   - the estimates in $(a, b, c, d)$, and a bank of the items valid for use, with a warning naming
-    any other, such as a miskeyed item;
+    any other;
   - each item's covariances in the same parameterization, a shared parameter in every item's, giving
     the standard errors; none, with a flag, if the information cannot be inverted or a variance is
     not positive;
@@ -33,11 +33,11 @@ likelihood (source `R/04-PrepData.R:107`).
   - for a marginal likelihood only, the grid abilities were integrated over, which fit and ability
     estimates reuse; for a joint one only, its abilities; for Markov chain Monte Carlo, its draws
     (ADR-0012).
-- **Comparison.** Model comparison and item fit refuse a calibration whose likelihood is not
-  marginal.
+- **Comparison.** Model comparison and S-X² refuse a calibration whose likelihood is not marginal.
+  The item mean squares take one with the caller's abilities.
 - **Non-convergence.** A result short of its stopping rule is flagged, with a warning.
-- **Ability estimates and item fit**, but for a joint calibration's abilities, are functions of the
-  responses and the items, not part of the result.
+- **Ability estimates and item fit**, but for a joint calibration's abilities, are functions, not
+  part of the result.
 - **Missing responses by method.** A method whose sources do not handle missing responses refuses
   them, with an error naming an alternative: conditional and joint maximum likelihood, S-X² and the
   item mean squares. Person fit sums over answered items, the maintainer's choice pending a source.
@@ -56,10 +56,12 @@ likelihood (source `R/04-PrepData.R:107`).
 ## Alternatives Considered
 
 - Plain functions: each call repeats the configuration.
-- One class per model: the models share the E-step and differ only in the M-step's terms.
+- One class per model: the models differ only in the M-step's terms.
 - A separate mask for missing responses, or a sentinel value: two arrays to keep in step, or a
   reserved code in the data.
-- Raising an error on non-convergence: it discards estimates a caller may want to inspect.
+- Raising an error on non-convergence: it discards estimates worth inspecting.
+- Item fit refusing every calibration without a grid: the Rasch model's conditional calibration
+  would lack its fit statistics.
 - Abilities and fit inside every result: they need the responses, which the result does not keep.
 - Standard errors alone, too few for a band around an item's curve; covariances across items,
   unread.
