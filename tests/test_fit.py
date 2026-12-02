@@ -6,7 +6,9 @@ rate on data from the fitted model, and the mean squares' expectation on such da
 
 from __future__ import annotations
 
+import dataclasses
 import itertools
+import math
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -20,6 +22,7 @@ from irtlib.drawing import draw_responses
 from irtlib.fit import (
   _collapse,  # noqa: PLC2701 - the collapsing rule is checked on hand-worked tables
   _mean_squares,  # noqa: PLC2701 - the mean squares are checked on hand-worked probabilities
+  conditional_mean_squares,
   mean_squares,
   person_mean_squares,
   s_x2,
@@ -78,11 +81,16 @@ def test_type_one_error_rate() -> None:
   assert 0.015 <= rejection_rate <= 0.10, rejection_rate
 
 
-@pytest.mark.parametrize(("statistic", "name"), [(s_x2, "S-X²"), (mean_squares, "the mean squares")])
+@pytest.mark.parametrize(
+  ("statistic", "name"),
+  [(s_x2, "S-X²"), (mean_squares, "the mean squares"), (conditional_mean_squares, "the conditional mean squares")],
+)
 def test_incomplete_or_mismatched_responses_are_refused(
   statistic: Callable[[Calibration, FloatArray], object], name: str
 ) -> None:
-  """S-X² and the mean squares refuse responses with a missing entry, naming themselves, or another number of items."""
+  """S-X² and the mean squares, conditional or not, refuse responses with a missing entry, naming themselves, or another
+  number of items.
+  """
   calibration = MMLCalibrator("1PL").calibrate(_LSAT7)
   with_missing = _LSAT7.copy()
   with_missing[0, 0] = np.nan
@@ -316,6 +324,107 @@ def test_mean_squares_are_near_one_on_rasch_data() -> None:
   fit = mean_squares(MMLCalibrator("1PL").calibrate(matrix), matrix)
   np.testing.assert_allclose(fit.outfit, 1.0, rtol=0, atol=0.25)
   np.testing.assert_allclose(fit.infit, 1.0, rtol=0, atol=0.1)
+
+
+# Three Rasch items of easiness 1, 1 and 1/3, difficulties 0, 0 and ln 3: given one correct response the
+# probabilities of a correct response are 3/7, 3/7 and 1/7, given two 4/5, 4/5 and 2/5.
+_EASINESS_ITEMS = np.array([[1.0, 0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 1.0], [1.0, np.log(3.0), 0.0, 1.0]])
+# The responses of the hand-worked case: four examinees with one or two correct, and two with none or all.
+_HAND_RESPONSES = np.array([[1, 0, 0], [0, 0, 1], [1, 1, 0], [0, 1, 1], [0, 0, 0], [1, 1, 1]], dtype=float)
+
+
+def test_conditional_mean_squares_of_a_hand_worked_case() -> None:
+  """The third item's conditional mean squares and standardized values match a case worked by hand.
+
+  With easiness 1, 1 and 1/3, the symmetric functions are 7/3 and 5/3 of orders 1 and 2, so the third item is
+  answered correctly with probability 1/7 given one correct response and 2/5 given two (Christensen & Kreiner, 2013,
+  p. 89, Equation 5.13). Four examinees with one or two correct give the item squared standardized residuals 1/6, 6,
+  2/3 and 3/2: an outfit of 25/12 and an infit of (37/49 + 13/25) / (12/49 + 12/25) = 781/444. The variances of z²
+  are 25/6 and 1/6 by number correct, so the outfit's is (2 · 25/6 + 2 · 1/6) / 16 = 13/24 (p. 90, Equation 5.15),
+  and the infit's (300/2401 + 12/625) / (888/1225)² = 9013/32856. The examinees with none or all correct are left
+  out (p. 85). Fails if the probabilities are taken at an ability rather than given the number correct, the extreme
+  scores are counted, or either variance is wrong.
+  """
+  fit = conditional_mean_squares(_rasch_calibration(_EASINESS_ITEMS, Likelihood.CONDITIONAL), _HAND_RESPONSES)
+  np.testing.assert_allclose(fit.outfit[2], 25 / 12, rtol=1e-14)
+  np.testing.assert_allclose(fit.infit[2], 781 / 444, rtol=1e-14)
+  np.testing.assert_allclose(fit.outfit_t[2], (25 / 12 - 1) / math.sqrt(13 / 24), rtol=1e-13)
+  np.testing.assert_allclose(fit.infit_t[2], (781 / 444 - 1) / math.sqrt(9013 / 32856), rtol=1e-13)
+
+
+def test_conditional_mean_squares_leave_out_an_item_without_an_estimate() -> None:
+  """An item the calibration left without an estimate gets NaN, and the other items keep their hand-worked values.
+
+  A fourth item answered correctly by every examinee has no conditional maximum likelihood estimate, and the
+  calibration gives it a NaN difficulty. With it left out of the numbers correct, the third item's values are those of
+  the three-item case worked by hand above. Fails if the NaN difficulty enters the symmetric functions, which makes
+  every item NaN, or if the numbers correct count the item left out.
+  """
+  estimates = np.vstack([_EASINESS_ITEMS, [1.0, np.nan, 0.0, 1.0]])
+  calibration = dataclasses.replace(_rasch_calibration(_EASINESS_ITEMS, Likelihood.CONDITIONAL), estimates=estimates)
+  fit = conditional_mean_squares(calibration, np.column_stack([_HAND_RESPONSES, np.ones(6)]))
+  np.testing.assert_allclose([fit.outfit[2], fit.infit[2]], [25 / 12, 781 / 444], rtol=1e-14)
+  for values in (fit.outfit, fit.outfit_t, fit.infit, fit.infit_t):
+    assert np.isnan(values[3])
+
+
+def test_conditional_outfit_of_christensen_and_kreiners_example() -> None:
+  """A response of probability .1 given its number correct has z² of 1/9 or 9 and variance 7.1, as published.
+
+  Two items of difficulty 0 and ln 9 are answered correctly with probability .9 and .1 given one correct response.
+  Christensen and Kreiner give z² = 0.1111 or 9 and VAR(z²) = 7.1 for such a response (2013, p. 87), 64/9 exactly, so
+  one examinee answering the first item only has an outfit of 1/9 on both items, standardized to (1/9 - 1) / (8/3)
+  = -1/3. Fails if the variance of z² is that of a chi-square with one degree of freedom, 2, or another.
+  """
+  items = np.array([[1.0, 0.0, 0.0, 1.0], [1.0, np.log(9.0), 0.0, 1.0]])
+  fit = conditional_mean_squares(_rasch_calibration(items, Likelihood.CONDITIONAL), np.array([[1.0, 0.0]]))
+  np.testing.assert_allclose(fit.outfit, [1 / 9, 1 / 9], rtol=1e-14)
+  np.testing.assert_allclose(fit.outfit_t, [-1 / 3, -1 / 3], rtol=1e-13)
+
+
+def test_conditional_mean_squares_average_one_as_muller_finds() -> None:
+  """On Rasch data the conditional outfit and infit average 1, where those at estimated abilities fall below.
+
+  Müller's design: 10 items of difficulties equally spaced on [-2, 2], abilities N(0, 1), items by conditional
+  maximum likelihood. He finds the conditional mean squares averaging 1.00 and the outfit at weighted likelihood
+  abilities 0.91 (2020, p. 8, Table 3), with at most 7% of the fitting items rejected at the 5% level by the
+  conditional statistics. Over 10 data sets of 2,000 examinees, the averages' standard errors are below .005. Fails
+  if the probabilities are those at an estimated ability, or if the extreme scores are counted.
+  """
+  rng = np.random.default_rng(20261202)
+  items = np.column_stack([np.ones(10), np.linspace(-2.0, 2.0, 10), np.zeros(10), np.ones(10)])
+  fits = []
+  for _ in range(10):
+    matrix = draw_responses(rng.normal(size=2000), items, rng=rng)
+    fits.append(conditional_mean_squares(CMLCalibrator().calibrate(matrix), matrix))
+  outfit, infit = np.concatenate([fit.outfit for fit in fits]), np.concatenate([fit.infit for fit in fits])
+  standardized = np.concatenate([np.concatenate([fit.outfit_t, fit.infit_t]) for fit in fits])
+  np.testing.assert_allclose([outfit.mean(), infit.mean()], 1.0, atol=0.01)
+  assert np.mean(np.abs(standardized) > 1.96) <= 0.07
+
+
+def test_conditional_mean_squares_are_nan_without_an_examinee_left() -> None:
+  """When every examinee has no or every response correct, the conditional mean squares are NaN, without a warning."""
+  responses = np.array([[0, 0, 0], [1, 1, 1]], dtype=float)
+  fit = conditional_mean_squares(_rasch_calibration(_EASINESS_ITEMS, Likelihood.CONDITIONAL), responses)
+  for values in (fit.outfit, fit.outfit_t, fit.infit, fit.infit_t):
+    assert np.isnan(values).all()
+
+
+@pytest.mark.parametrize(
+  ("column", "value"),
+  [(0, 1.3), (2, 0.1), (3, 0.95)],
+  ids=["own-slope", "guessing", "upper-asymptote"],
+)
+def test_conditional_mean_squares_refuse_a_calibration_other_than_the_1pl(column: int, value: float) -> None:
+  """The conditional mean squares refuse an item whose slope differs from the others', or c > 0, or d < 1.
+
+  Fails if a model whose number correct is not sufficient for the ability is given probabilities that assume it is.
+  """
+  estimates = _EASINESS_ITEMS.copy()
+  estimates[2, column] = value
+  with pytest.raises(ValueError, match=r"^the conditional mean squares need the 1PL"):
+    conditional_mean_squares(_rasch_calibration(estimates, Likelihood.CONDITIONAL), np.array([[1.0, 0.0, 0.0]]))
 
 
 # Three items whose probabilities of a correct response at ability 0 are .6, .4 and .5: a 3PL, a 4PL and a 4PL item.
