@@ -38,7 +38,7 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 
 <!-- backlog-index:start -->
 
-19 cards: 5 ready, 4 needs-research, 2 needs-decision, 4 blocked, 4 parked.
+18 cards: 6 ready, 2 needs-research, 2 needs-decision, 4 blocked, 4 parked.
 
 ## Waiting for the maintainer
 
@@ -52,6 +52,7 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 | Card | Area | Kind | Status | Effort | Blocked by | Raised by |
 |---|---|---|---|---|---|---|
 | [Find sources for the claims and defaults that have none on the shelf](discovery/sources-wanted.md) | discovery | research | needs-research | S |  | maintainer on 2026-11-27 |
+| [Compute the conditional mean squares of a Rasch calibration, which compare each response with its expectation given the score](fit/conditional-mean-squares.md) | fit | technique | ready | M |  | conditional maximum likelihood PR on 2026-11-27; maintainer on 2026-12-01; maintainer on 2026-12-02 |
 | [Publish releases to PyPI with trusted publishing](maintenance/pypi-publishing.md) | maintenance | maintenance | ready | M |  | setup of irtlib |
 | [Write the command line's guide](maintenance/docs-command-line.md) | maintenance | docs | blocked | M | [docs-guides](maintenance/docs-guides.md) | maintainer on 2026-12-02 |
 | [Write the guides](maintenance/docs-guides.md) | maintenance | docs | ready | L |  | maintainer on 2026-11-28; maintainer on 2026-12-02 |
@@ -61,13 +62,11 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 
 | Card | Area | Kind | Status | Effort | Blocked by | Raised by |
 |---|---|---|---|---|---|---|
-| [Find how EAP abilities lower the mean squares on data that fit the Rasch model](discovery/mean-squares-eap.md) | discovery | research | needs-research | S |  | mean-squares PR on 2026-11-27 |
 | [Keep the 2PL's joint maximum likelihood slopes finite on short tests](estimation/jml-slope-limits.md) | estimation | feature | blocked | S |  | maintainer on 2026-11-28 after the joint maximum likelihood PR |
 | [Let joint maximum likelihood calibrate responses with missing entries](estimation/jml-missing-responses.md) | estimation | feature | needs-research | S |  | joint maximum likelihood PR on 2026-11-27 |
 | [Run the M-step's item updates in threads on free-threaded Python](estimation/free-threaded-m-step.md) | estimation | feature | ready | S |  | Python-floor measurement of 2026-11-26 |
-| [Should Markov chain Monte Carlo tune its proposals during the burn-in?](estimation/mcmc-proposal-tuning.md) | estimation | decision | needs-decision | S |  | Markov chain Monte Carlo PR on 2026-11-28 |
+| [Should Markov chain Monte Carlo tune its proposals during the burn-in?](estimation/mcmc-proposal-tuning.md) | estimation | decision | needs-decision | S |  | Markov chain Monte Carlo PR on 2026-11-28; maintainer on 2026-12-02 |
 | [Should irtlib.jml offer penalized JML, JML with Warm abilities and JMLε?](estimation/jml-variants.md) | estimation | decision | blocked | S |  | joint maximum likelihood PR on 2026-11-27 |
-| [Find the sources for conditional mean squares, which compare responses with their expectation given the score](fit/conditional-mean-squares.md) | fit | research | needs-research | S |  | conditional maximum likelihood PR on 2026-11-27; maintainer on 2026-12-01 |
 | [Draw the documentation's figures](maintenance/docs-figures.md) | maintenance | docs | needs-decision | M |  | maintainer on 2026-11-28 |
 | [Make irtlib citable with CITATION.cff and Zenodo](maintenance/citation-zenodo.md) | maintenance | maintenance | blocked | XS | [pypi-publishing](maintenance/pypi-publishing.md) | setup of irtlib |
 | [Report coverage to Codecov](maintenance/codecov.md) | maintenance | maintenance | ready | XS |  | setup of irtlib |
