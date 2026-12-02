@@ -63,29 +63,37 @@ def _two_pl_items(slopes: FloatArray, difficulties: FloatArray) -> FloatArray:
 
 
 def test_potential_scale_reduction_of_hand_made_chains() -> None:
-  """Three chains of four draws give Gelman and Rubin's (1992, p. 461) potential scale reduction, worked by hand.
+  """Three chains of four draws give the corrected potential scale reduction, worked by hand.
 
   The chains (0, 1, 1, 2), (0, 2, 4, 2) and (3, 3, 3, 3) have means 1, 2, 3 and variances 2/3, 8/3, 0, so B = 4,
-  W = 10/9, sigma^2 = 11/6 by Equation 3 and V = 13/6. The variance of the chains' variances is 52/27, their
-  covariance with the squared means -19/9 and with the means -1/3, so Equation 4 gives var(V) = 175/108, the degrees of
-  freedom are 1014/175 and R = (V/W) df/(df - 2) = 19773/6640. The negated chains give the same value, since negating
+  W = 10/9, sigma^2 = 11/6 by Gelman and Rubin's (1992, p. 461) Equation 3 and V = 13/6. The variance of the chains'
+  variances is 52/27, their covariance with the squared means -19/9 and with the means -1/3, so Equation 4 gives
+  var(V) = 175/108 and the degrees of freedom are d = 1014/175. Brooks and Gelman's (1998, p. 438) corrected
+  R = (V/W)(d + 3)/(d + 1) = (39/20)(1539/1189) = 60021/23780. The negated chains give the same value, since negating
   every draw negates both the grand mean and the covariance with the means. Fails if a term of Equation 4 has the wrong
-  sign or factor, the degrees-of-freedom correction is left out, or the quantities after the first two axes are mixed.
+  sign or factor, the correction is left out or is Gelman and Rubin's d/(d - 2), or the quantities after the first two
+  axes are mixed.
   """
   chains = np.array([[0.0, 1.0, 1.0, 2.0], [0.0, 2.0, 4.0, 2.0], [3.0, 3.0, 3.0, 3.0]])
   reduction = potential_scale_reduction(np.stack([chains, -chains], axis=-1))
-  np.testing.assert_allclose(reduction, math.sqrt(19773 / 6640), rtol=1e-12)
+  np.testing.assert_allclose(reduction, math.sqrt(60021 / 23780), rtol=1e-12)
 
 
-def test_potential_scale_reduction_is_infinite_where_it_has_no_finite_value() -> None:
-  """Chains that never move, and chains too short for the t correction, give an infinite potential scale reduction.
-
-  Constant chains have W = 0. The chains (0, 1, 2) and (2, 3, 4) have B = 6, W = 1, V = 11/3 and var(V) = 18, so 242/162
-  degrees of freedom, at most 2, where the t distribution has no finite variance.
-  """
+def test_potential_scale_reduction_is_infinite_where_no_chain_moves() -> None:
+  """Chains that never move have W = 0, and an infinite potential scale reduction."""
   constant = np.array([[1.0, 1.0, 1.0], [2.0, 2.0, 2.0]])
+  assert np.isposinf(potential_scale_reduction(constant))
+
+
+def test_potential_scale_reduction_is_finite_at_two_degrees_of_freedom_or_fewer() -> None:
+  """Chains whose pooled variance has at most 2 degrees of freedom get Brooks and Gelman's finite correction.
+
+  The chains (0, 1, 2) and (2, 3, 4) have B = 6, W = 1, V = 11/3 and var(V) = 18, so d = 121/81 degrees of freedom.
+  Brooks and Gelman (1998, p. 438) correct by (d + 3)/(d + 1) = 364/202, so R = (11/3)(364/202) = 2002/303. Fails with
+  Gelman and Rubin's d/(d - 2), which is negative below 2 degrees of freedom (Brooks & Gelman, 1998, pp. 437-438).
+  """
   short = np.array([[0.0, 1.0, 2.0], [2.0, 3.0, 4.0]])
-  assert np.all(np.isposinf(potential_scale_reduction(np.stack([constant, short], axis=-1))))
+  np.testing.assert_allclose(potential_scale_reduction(short), math.sqrt(2002 / 303), rtol=1e-12)
 
 
 @pytest.mark.parametrize("shape", [(1, 10), (3, 1), (10,)], ids=["one chain", "one draw", "one axis"])
