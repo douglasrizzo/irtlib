@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted 2026-11-27; scaling constant linked 2026-12-01
+Accepted 2026-11-27; scaling constant linked 2026-12-01; gzip-compressed files added 2026-12-02
 
 ## Context
 
@@ -33,7 +33,8 @@ below is catsim's, so a bank written by either package reads the same in the oth
   order, with `b` required and the defaults above for the others; an optional name column headed
   `name` or empty, as R's `write.csv` heads row names; any other column an error that names it.
   `to_csv` writes each number so that it reads back exactly. Both convert the discriminations of a
-  file written for a model with a scaling constant (ADR-0015).
+  file written for a model with a scaling constant (ADR-0015), and both compress a file whose path
+  ends in `.gz` with gzip, as every reader and writer of irtlib's CSV files does (ADR-0018).
 
 ## Consequences
 

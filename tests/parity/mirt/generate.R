@@ -84,3 +84,13 @@ for (name in names(outputs)) {
   write_json(c(versions, outputs[[name]]), path)
   message("wrote ", path)
 }
+
+# A response file as R's write.csv writes it, with row names and missing responses, which tests/test_files.py reads
+# (ADR-0018).
+responses <- data.frame(
+  Q1 = c(1L, 0L, NA), Q2 = c(NA, 1L, 1L), "item 3" = c(0L, 0L, 1L),
+  check.names = FALSE, row.names = c("ann", "bob", "cy")
+)
+path <- file.path(here, "responses.csv")
+write.csv(responses, path)
+message("wrote ", path)

@@ -19,13 +19,15 @@ The modules of the methods are documented on their method pages:
 | {mod}`irtlib.classical` | {doc}`/methods/classical` |
 
 The pages below document the rest: the item bank, the result and the response-matrix checks that the
-calibrators share, drawing responses from the model, the plots, and the array types of the signatures.
+calibrators share, the files of the responses, the ability estimates and a calibration, drawing
+responses from the model, the plots, and the array types of the signatures.
 
 ```{toctree}
 :maxdepth: 2
 
 bank
 calibration
+files
 drawing
 plot
 typing

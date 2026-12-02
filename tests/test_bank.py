@@ -747,6 +747,7 @@ class TestItemBankCsv:
       pytest.param("1.2,0.5\n0.8,1.1\n", "unknown column '1.2'", id="no header"),
       pytest.param("b,b\n0.5,0.6\n", "has two 'b' columns", id="repeated column"),
       pytest.param(",name,b\nq1,q1,0.5\n", "has two name columns, '' and 'name'", id="two name columns"),
+      pytest.param("a,zz\n1\n", "unknown column 'zz'", id="bad header before a short row"),
     ],
   )
   def test_rejects_a_bad_header(self, tmp_path: Path, text: str, message: str) -> None:

@@ -20,10 +20,8 @@ induced, and it bounds neither :math:`a` nor :math:`c`. The rest is irtlib's cho
 - the upper asymptote of a 4PL bank is drawn from :math:`U(0.94, 1)`.
 """
 
-import csv
 import math
 import os
-import re
 from collections.abc import Iterable
 from enum import StrEnum
 from pathlib import Path
@@ -32,7 +30,7 @@ from typing import Any, Self, assert_never, override
 import numpy
 import numpy.typing as npt
 
-from . import irt
+from . import _csv, irt
 from ._responses import _N_COLUMNS
 from ._text import Column, counted, listed, summary, table
 from .typing import FloatArray, IntArray
@@ -45,12 +43,6 @@ _CSV_DEFAULTS = {"a": 1.0, "c": 0.0, "d": 1.0}
 
 _PRINTED_DEFAULTS = {2: 0.0, 3: 1.0}
 """The columns of the item matrix that a printed table leaves out when every item has this value: c = 0 and d = 1."""
-
-_CSV_NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
-"""A number in a bank's CSV file: ASCII digits, a dot as the decimal mark and an optional exponent."""
-
-_CSV_NAME_HEADERS = ("name", "")
-"""The headers of the name column of a bank's CSV file; R's write.csv heads its row names with ""."""
 
 _BARRADA_D = 1.7
 """The scaling constant of the model whose discriminations :py:meth:`ItemBank.generate` draws (Barrada et al., 2010,
@@ -535,8 +527,9 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
     * An optional name column, headed ``name`` or left empty, as R's ``write.csv`` heads row names.
       Without it, the items get generated names.
 
-    Each following row is one item, and only blank lines at the end of the file are skipped. The bank
-    checks what it reads as it checks a matrix, and its errors start with the file's path.
+    Each following row is one item, and only blank lines at the end of the file are skipped. A path
+    ending in ``.gz`` is read as a gzip-compressed file. The bank checks what it reads as it checks a
+    matrix, and its errors start with the file's path.
 
     Parameters
     ----------
@@ -577,8 +570,8 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
     The header is ``name,a,b,c,d``, followed by one row per item. Each parameter is written with the
     fewest digits that read back as the same float, so the file reads back as an equal bank. Written
     and read back with another ``D`` than 1, the discriminations come back within two
-    units in the last place. A name is quoted where it holds a comma, a quote or a line break. An existing
-    file is overwritten.
+    units in the last place. A name is quoted where it holds a comma, a quote or a line break. A path
+    ending in ``.gz`` is written gzip-compressed. An existing file is overwritten.
 
     Parameters
     ----------
@@ -598,11 +591,8 @@ class ItemBank:  # noqa: PLR0904 - the bank type: parameters, names, derived val
     items = self._items.copy()
     # from irtlib's models onto the one the file is written for
     items[:, 0] /= D
-    with Path(path).open("w", encoding="utf-8", newline="") as file:
-      writer = csv.writer(file, lineterminator="\n")
-      writer.writerow(("name", *_CSV_PARAMETERS))
-      # repr of a float is the shortest text that reads back as that float
-      writer.writerows((name, *map(repr, row)) for name, row in zip(self._names, items.tolist(), strict=True))
+    rows = ((name, *map(_csv.number, row)) for name, row in zip(self._names, items.tolist(), strict=True))
+    _csv.write(Path(path), ("name", *_CSV_PARAMETERS), rows)
 
   @override
   def __repr__(self) -> str:
@@ -787,27 +777,12 @@ def _read_csv(path: Path) -> tuple[FloatArray, list[str] | None]:
       If the file is empty, its header is not a bank's, or a row does not hold one number per
       parameter column.
   """
-  # utf-8-sig drops the byte order mark that Excel writes at the start of a UTF-8 CSV file
-  with path.open(encoding="utf-8-sig", newline="") as file:
-    reader = csv.reader(file)
-    header = next(reader, None)
-    if header is None:
-      msg = f"{path} is empty; a bank's CSV file starts with a header row naming its columns"
-      raise ValueError(msg)
-    name_position, positions = _read_header(header, path)
-    rows = [(reader.line_num, row) for row in reader]
-  while rows and not rows[-1][1]:  # blank lines at the end of the file, as editors leave
-    rows.pop()
+  header, rows = _csv.read(path, "a bank's CSV file")
+  name_position, positions = _read_header(header, path)
   items: list[list[float]] = []
   names: list[str] = []
   for line, row in rows:
-    # a blank line before the last item has no values, and fails here rather than drop an item
-    if len(row) != len(header):
-      msg = (
-        f"{path}, line {line}: {len(row)} values for {len(header)} columns; "
-        "each row holds one value per column of the header"
-      )
-      raise ValueError(msg)
+    _csv.check_length(path, line, row, header)
     items.append(_read_parameters(row, positions, f"{path}, line {line}"))
     if name_position is not None:
       names.append(row[name_position])
@@ -838,7 +813,7 @@ def _read_header(header: list[str], path: Path) -> tuple[int | None, dict[str, i
   name_position: int | None = None
   positions: dict[str, int] = {}
   for position, column in enumerate(header):
-    if column in _CSV_NAME_HEADERS:
+    if column in _csv.NAME_HEADERS:
       if name_position is not None:
         msg = f"{path} has two name columns, {header[name_position]!r} and {column!r}"
         raise ValueError(msg)
@@ -886,7 +861,7 @@ def _read_parameters(row: list[str], positions: dict[str, int], where: str) -> l
   for column, position in positions.items():
     value = row[position]
     # float() also takes " 1.5", "1_000", "inf" and digits of other scripts
-    if not _CSV_NUMBER.fullmatch(value):
+    if not _csv.NUMBER.fullmatch(value):
       msg = f"{where}, column {column!r}: {value!r} is not a number"
       raise ValueError(msg)
     parameters[column] = float(value)
