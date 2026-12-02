@@ -1,4 +1,7 @@
-"""Item and person fit: Orlando and Thissen's S-X² of each item, and the mean squares of each item or examinee."""
+"""Item and person fit: Orlando and Thissen's S-X² of each item, and the mean squares of each item or examinee.
+
+The mean squares of the items are also given conditionally on each examinee's number correct, for the 1PL.
+"""
 
 import functools
 import math
@@ -13,6 +16,7 @@ from ._responses import responses_and_items
 from ._text import Column, counted, left_out, summary, table
 from .ability import expected_a_posteriori
 from .calibration import Calibration, _check_marginal, _complete_responses
+from .cml import _conditional_probabilities
 from .irt import icc, log_response_probabilities, number_correct_probabilities
 from .quadrature import normal_log_prior, prior_masses
 from .typing import FloatArray, IntArray
@@ -206,9 +210,10 @@ class MeanSquares:
   """The outfit and infit mean squares of each item, or of each examinee, each with its standardized value.
 
   An item's mean squares sum over every examinee with a finite ability, and an examinee's over the items the examinee
-  answered. Both mean
-  squares have expectation 1 when the responses fit the model at the abilities they are evaluated at, and less when
-  the abilities are estimated from the same responses. Printed, it shows a table of each item's or examinee's values.
+  answered. Both mean squares have expectation 1 when the responses fit the model at the abilities they are evaluated
+  at, and less when the abilities are estimated from the same responses. The conditional mean squares of an item sum
+  instead over every examinee with neither no nor every response correct, and have expectation 1 when the responses
+  fit the 1PL, with no abilities. Printed, it shows a table of each item's or examinee's values.
 
   Parameters
   ----------
@@ -217,13 +222,15 @@ class MeanSquares:
       standardized residuals.
   outfit_t : numpy.ndarray
       The outfit standardized by the same cube-root transformation as ``infit_t``, with the outfit's own standard
-      deviation under the model; NaN where its variance under the model is not positive.
+      deviation under the model, or, for the conditional mean squares, its difference from 1 over that standard
+      deviation; NaN where its variance under the model is not positive.
   infit : numpy.ndarray
       The weighted mean square of each item or examinee, Wright and Masters' :math:`v`: the sum of its squared
       residuals over the sum of their variances.
   infit_t : numpy.ndarray
-      The infit standardized by a cube-root transformation, with its standard deviation under the model; NaN where
-      its variance under the model is not positive.
+      The infit standardized by a cube-root transformation, with its standard deviation under the model, or, for the
+      conditional mean squares, its difference from 1 over that standard deviation; NaN where its variance under the
+      model is not positive.
   """
 
   outfit: FloatArray
@@ -325,6 +332,103 @@ def mean_squares(calibration: Calibration, responses: FloatArray, *, theta: npt.
   else:
     abilities = expected_a_posteriori(matrix, items, grid=calibration.grid).theta
   return _mean_squares(*_at_abilities(matrix, items, abilities))
+
+
+def conditional_mean_squares(calibration: Calibration, responses: FloatArray) -> MeanSquares:
+  """Return the conditional outfit and infit mean squares of every item of a 1PL calibration, from its responses.
+
+  Each response is compared with its probability given the examinee's number correct, which under the 1PL depends on
+  the items alone, so that no ability is estimated. An item the calibration left without an estimate, with a NaN
+  difficulty, gets NaN, and the numbers correct count the other items; the examinees with none or all of those
+  correct are left out of every item's sums, without a warning. Each mean square is standardized as its difference
+  from 1 over its standard deviation under the model.
+
+  The :doc:`/methods/fit/conditional-mean-squares` page gives the method and its sources.
+
+  Parameters
+  ----------
+  calibration : Calibration
+      A calibration of the 1PL, of any likelihood, whose items all have the same slope, ``c = 0`` and ``d = 1``.
+  responses : numpy.ndarray
+      The complete response matrix the calibration estimated its items from: one row per examinee, one column per
+      item, 1 or 0.
+
+  Returns
+  -------
+  MeanSquares
+      Each item's conditional outfit and infit, and their standardized values; NaN throughout when every examinee
+      has none or all of the estimated items correct.
+
+  Raises
+  ------
+  TypeError
+      If the responses are neither Booleans, integers nor floats.
+  ValueError
+      If the calibration's items are not those of a 1PL; or the responses fail
+      :py:func:`irtlib.calibration.validate_responses`, have a missing response, or do not have one column per item of
+      the calibration.
+
+  Examples
+  --------
+  >>> import numpy
+  >>> from irtlib.cml import CMLCalibrator
+  >>> from irtlib.drawing import draw_responses
+  >>> items = numpy.column_stack([numpy.ones(4), [-1.0, -0.3, 0.3, 1.0], numpy.zeros(4), numpy.ones(4)])
+  >>> responses = draw_responses(numpy.random.default_rng(1).normal(size=500), items, rng=2)
+  >>> fit = conditional_mean_squares(CMLCalibrator().calibrate(responses), responses)
+  >>> fit.outfit.round(3), fit.infit.round(3)
+  (array([1.004, 1.093, 0.968, 0.907]), array([1.003, 1.072, 0.984, 0.952]))
+  """
+  slope, difficulty, guessing, upper = calibration.estimates.T
+  if not (numpy.all(slope == slope[0]) and numpy.all(guessing == 0) and numpy.all(upper == 1)):
+    msg = (
+      "the conditional mean squares need the 1PL, under which the number correct is sufficient for the ability: "
+      "every item with the same slope, c = 0 and d = 1; mean_squares takes any model at the abilities"
+    )
+    raise ValueError(msg)
+  matrix = _complete_responses(calibration, responses, "the conditional mean squares", _REMOVE_MISSING)
+  # an item left out by the calibration has a NaN difficulty; the examinees it left out have none or all of the other
+  # items correct, and so are left out here too
+  estimated = ~numpy.isnan(difficulty)
+  matrix = matrix[:, estimated]
+  score = matrix.sum(axis=1).astype(numpy.intp)
+  kept = (score > 0) & (score < matrix.shape[1])
+  # the 1PL's Rasch difficulties are the slope times the difficulties
+  p = _conditional_probabilities(slope[estimated] * difficulty[estimated])[:, score[kept] - 1].T
+  fit = _conditional_mean_squares(matrix[kept], p)
+  values = {name: numpy.full(estimated.size, numpy.nan) for name in ("outfit", "outfit_t", "infit", "infit_t")}
+  for name, column in values.items():
+    column[estimated] = getattr(fit, name)
+  return MeanSquares(**values)
+
+
+def _conditional_mean_squares(responses: FloatArray, p: FloatArray) -> MeanSquares:
+  """Return the mean squares of each column, standardized by their asymptotic standard deviations.
+
+  Parameters
+  ----------
+  responses : numpy.ndarray
+      The responses, examinees by items, 1 or 0, of the examinees with neither no nor every response correct.
+  p : numpy.ndarray
+      The probability of each response being correct given its examinee's number correct.
+
+  Returns
+  -------
+  MeanSquares
+      Each column's outfit and infit, and their differences from 1 over their standard deviations.
+  """
+  q = 1 - p
+  variance = p * q
+  kurtosis = variance * (p**3 + q**3)
+  squared_residual = numpy.where(responses == 1, q, p) ** 2
+  n_examinees = responses.shape[0]
+  with numpy.errstate(divide="ignore", invalid="ignore"):
+    outfit = numpy.sum(squared_residual / variance, axis=0) / n_examinees
+    infit = squared_residual.sum(axis=0) / variance.sum(axis=0)
+    # the outfit's variance sums each response's variance of z² over n², and the infit's is Wright and Masters' q²
+    outfit_sd = numpy.sqrt(numpy.sum(kurtosis / variance**2 - 1, axis=0)) / n_examinees
+    infit_sd = numpy.sqrt(numpy.sum(kurtosis - variance**2, axis=0)) / variance.sum(axis=0)
+    return MeanSquares(outfit=outfit, outfit_t=(outfit - 1) / outfit_sd, infit=infit, infit_t=(infit - 1) / infit_sd)
 
 
 def person_mean_squares(responses: npt.ArrayLike, items: npt.ArrayLike, theta: npt.ArrayLike) -> MeanSquares:

@@ -234,28 +234,51 @@ def _log_likelihood(difficulty: FloatArray, totals: FloatArray, score_counts: Fl
   return float(-totals @ difficulty - score_counts[1:-1] @ log_gamma[1:-1])
 
 
+def _conditional_probabilities(difficulty: FloatArray) -> FloatArray:
+  """Return the probability of a correct response to each item given each number correct from 1 to M - 1.
+
+  Parameters
+  ----------
+  difficulty : numpy.ndarray
+      The Rasch difficulty of each item.
+
+  Returns
+  -------
+  numpy.ndarray
+      Items by numbers correct, from the symmetric functions of every item and of every item but one.
+  """
+  n_items = difficulty.size
+  log_easiness = -difficulty
+  # every item; every item but one, in turn
+  batch = numpy.tile(log_easiness, (1 + n_items, 1))
+  rows = numpy.arange(n_items)
+  batch[1 + rows, rows] = -numpy.inf
+  log_gamma = _log_symmetric_functions(batch)
+  orders = numpy.arange(1, n_items)
+  return numpy.exp(log_easiness[:, numpy.newaxis] + log_gamma[1:, orders - 1] - log_gamma[0, orders])
+
+
 def _derivatives(difficulty: FloatArray, totals: FloatArray, score_counts: FloatArray) -> tuple[FloatArray, FloatArray]:
   """Return the gradient of the conditional log-likelihood in the difficulties, and its information matrix V."""
   n_items = difficulty.size
   log_easiness = -difficulty
   first, second = numpy.triu_indices(n_items, 1)
-  # every item; every item but one, in turn; every item but a pair, for each pair
-  batch = numpy.tile(log_easiness, (1 + n_items + first.size, 1))
-  rows = numpy.arange(n_items)
-  batch[1 + rows, rows] = -numpy.inf
-  pairs = 1 + n_items + numpy.arange(first.size)
+  # every item; every item but a pair, for each pair
+  batch = numpy.tile(log_easiness, (1 + first.size, 1))
+  pairs = 1 + numpy.arange(first.size)
   batch[pairs, first] = -numpy.inf
   batch[pairs, second] = -numpy.inf
   log_gamma = _log_symmetric_functions(batch)
   orders = numpy.arange(1, n_items)  # the numbers correct of the examinees kept
   full = log_gamma[0, orders]
   # the probability of a correct response to an item given r correct, items by orders
-  single = numpy.exp(log_easiness[:, numpy.newaxis] + log_gamma[1 : 1 + n_items, orders - 1] - full)
+  single = _conditional_probabilities(difficulty)
   # the same for both items of a pair, from the functions of order r - 2, which is 0 for r = 1
-  without_pair = numpy.concatenate([numpy.full((first.size, 1), -numpy.inf), log_gamma[1 + n_items :]], axis=1)
+  without_pair = numpy.concatenate([numpy.full((first.size, 1), -numpy.inf), log_gamma[1:]], axis=1)
   both = numpy.exp((log_easiness[first] + log_easiness[second])[:, numpy.newaxis] + without_pair[:, orders - 1] - full)
   counts = score_counts[orders]
   information = numpy.zeros((n_items, n_items))
+  rows = numpy.arange(n_items)
   information[rows, rows] = (single * (1 - single)) @ counts
   information[first, second] = information[second, first] = (both - single[first] * single[second]) @ counts
   return single @ counts - totals, information

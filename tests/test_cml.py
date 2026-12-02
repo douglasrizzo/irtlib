@@ -20,6 +20,7 @@ from scipy.optimize import minimize
 from irtlib.calibration import ConvergenceWarning, Likelihood
 from irtlib.cml import (
   CMLCalibrator,
+  _conditional_probabilities,  # noqa: PLC2701 - checked against a brute-force sum over response patterns
   _log_symmetric_functions,  # noqa: PLC2701 - the summation algorithm is checked against published values
   _newton_raphson,  # noqa: PLC2701 - a stalled iteration needs starting values the calibrator never uses
 )
@@ -114,6 +115,23 @@ def test_symmetric_functions_are_sums_over_subsets() -> None:
     log_easiness = np.log(easiness)
     log_easiness[list(left_out)] = -np.inf
     np.testing.assert_allclose(np.exp(_log_symmetric_functions(log_easiness)), expected, rtol=1e-14)
+
+
+def test_conditional_probabilities_are_sums_over_response_patterns() -> None:
+  """For four items, the probability of a correct response to an item given r correct is the sum of the products of
+  the easiness values over the response patterns with r correct and that item correct, over the same sum for every
+  pattern with r correct. Fails if the item is not left out of the symmetric function of order r - 1, or the orders
+  are shifted.
+  """
+  easiness = np.array([0.3, 2.5, 1.1, 7.0])
+  patterns = np.array(list(itertools.product([0, 1], repeat=4)))
+  weights = np.prod(easiness**patterns, axis=1)
+  scores = patterns.sum(axis=1)
+  expected = np.array([
+    [weights[(scores == r) & (patterns[:, item] == 1)].sum() / weights[scores == r].sum() for r in range(1, 4)]
+    for item in range(4)
+  ])
+  np.testing.assert_allclose(_conditional_probabilities(-np.log(easiness)), expected, rtol=1e-13)
 
 
 @pytest.mark.parametrize(("right_wrong", "wrong_right"), [(11, 1), (30, 45), (7, 7)])
