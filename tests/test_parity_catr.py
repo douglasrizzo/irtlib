@@ -26,6 +26,7 @@ import pytest
 from irtlib import irt
 from irtlib.ability import (
   AbilityEstimates,
+  WleStandardError,
   expected_a_posteriori,
   maximum_a_posteriori,
   maximum_likelihood,
@@ -174,6 +175,10 @@ def _case_responses(case: dict[str, Any]) -> FloatArray:
   return row
 
 
+# irtlib's formula for each of catR's sem.type for the WLE: 1 / sqrt(I), and Magis's (2016) sandwich formula.
+_WL_STANDARD_ERRORS = {"classic": WleStandardError.FISHER, "new": WleStandardError.SANDWICH}
+
+
 def _estimate(case: dict[str, Any]) -> AbilityEstimates:
   """Return irtlib's estimate of the case, by the estimator and settings that match catR's method and settings."""
   items, responses = np.array(_ESTIMATION["bank"]), _case_responses(case)
@@ -185,7 +190,8 @@ def _estimate(case: dict[str, Any]) -> AbilityEstimates:
       bounds = tuple(case["range"])
       return maximum_a_posteriori(responses, items, log_prior=_log_prior(case["prior"]), bounds=bounds)
     case "WL":
-      return weighted_likelihood(responses, items, bounds=tuple(case["range"]))
+      se = _WL_STANDARD_ERRORS[case.get("sem_type", "classic")]
+      return weighted_likelihood(responses, items, bounds=tuple(case["range"]), se=se)
     case _:
       return maximum_likelihood(responses, items, bounds=tuple(case["range"]))
 
@@ -287,7 +293,9 @@ class TestEstimators:
 
   @pytest.mark.parametrize("case", _estimation_cases())
   def test_standard_error(self, case: dict[str, Any]) -> None:
-    """A standard error that left out the prior's curvature, or added Warm's correction, would differ from semTheta's.
+    """A standard error that left out the prior's curvature, or took the wrong one of the WLE's formulas, would differ.
+
+    The WLE's is 1 / sqrt(I) for catR's default sem.type, "classic", and Magis's sandwich formula for "new".
 
     Away from EAP the two standard errors are taken at estimates that differ by up to the estimates' tolerance, so they
     may differ by that much times the standard error's slope, which generate.R records; the 1 added to the slope leaves

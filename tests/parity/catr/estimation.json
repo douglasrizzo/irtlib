@@ -1437,6 +1437,210 @@
       "se": 1.8895414386577738,
       "se_slope": 0.42382690350617475,
       "theta": -0.58520140496579331
+    },
+    {
+      "id": "wl_sandwich/one_correct",
+      "items": [
+        2
+      ],
+      "method": "WL",
+      "range": [
+        -4,
+        4
+      ],
+      "responses": [
+        true
+      ],
+      "se": 0.72168863890266444,
+      "se_slope": 0.28867641844732006,
+      "sem_type": "new",
+      "theta": 0.68663546006067555
+    },
+    {
+      "id": "wl_sandwich/one_incorrect",
+      "items": [
+        2
+      ],
+      "method": "WL",
+      "range": [
+        -4,
+        4
+      ],
+      "responses": [
+        false
+      ],
+      "se": 0.72168863890266421,
+      "se_slope": -0.28867641846397341,
+      "sem_type": "new",
+      "theta": -0.68663546006067566
+    },
+    {
+      "id": "wl_sandwich/three_correct",
+      "items": [
+        0,
+        1,
+        2
+      ],
+      "method": "WL",
+      "range": [
+        -4,
+        4
+      ],
+      "responses": [
+        true,
+        true,
+        true
+      ],
+      "se": 0.96835699030544387,
+      "se_slope": 0.62596184093322016,
+      "sem_type": "new",
+      "theta": 1.0391734539073445
+    },
+    {
+      "id": "wl_sandwich/three_incorrect",
+      "items": [
+        3,
+        4,
+        5
+      ],
+      "method": "WL",
+      "range": [
+        -4,
+        4
+      ],
+      "responses": [
+        false,
+        false,
+        false
+      ],
+      "se": 0.93455524408770851,
+      "se_slope": -0.32042120368114269,
+      "sem_type": "new",
+      "theta": -1.257074443131875
+    },
+    {
+      "id": "wl_sandwich/two_mixed",
+      "items": [
+        0,
+        2
+      ],
+      "method": "WL",
+      "range": [
+        -4,
+        4
+      ],
+      "responses": [
+        true,
+        false
+      ],
+      "se": 0.87151903023295729,
+      "se_slope": -0.46641018622284308,
+      "sem_type": "new",
+      "theta": -0.60824416021082606
+    },
+    {
+      "id": "wl_sandwich/four_mixed",
+      "items": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "method": "WL",
+      "range": [
+        -4,
+        4
+      ],
+      "responses": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "se": 0.70006164485033617,
+      "se_slope": -0.21156580600756311,
+      "sem_type": "new",
+      "theta": -0.56577944316441242
+    },
+    {
+      "id": "wl_sandwich/five_mixed",
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ],
+      "method": "WL",
+      "range": [
+        -4,
+        4
+      ],
+      "responses": [
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "se": 0.79787154750030953,
+      "se_slope": 0.37833162020439731,
+      "sem_type": "new",
+      "theta": 0.76513645785884199
+    },
+    {
+      "id": "wl_sandwich/eight_mixed",
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "method": "WL",
+      "range": [
+        -4,
+        4
+      ],
+      "responses": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      "se": 0.59998523946617743,
+      "se_slope": -0.051464722544691803,
+      "sem_type": "new",
+      "theta": -0.073910818946493539
+    },
+    {
+      "id": "wl_sandwich/rising_at_bound",
+      "items": [
+        5,
+        4,
+        6
+      ],
+      "method": "WL",
+      "range": [
+        -4,
+        4
+      ],
+      "responses": [
+        false,
+        true,
+        true
+      ],
+      "se": 0.56679608930304226,
+      "se_slope": 0.035519111629689348,
+      "sem_type": "new",
+      "theta": 1.4703124811649746
     }
   ],
   "catr_version": "3.17",

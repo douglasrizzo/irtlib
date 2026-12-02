@@ -37,22 +37,36 @@ weighted by $I^{1/2}$.
 
 ## Implementation
 
-**The standard error** is $1 / \sqrt{I(\hat\theta)}$, infinite where the information is 0.
-{cite:t}`Magis2012{p. 6, Equation 14}` give a corrected one, which adds $(I'J - IJ') / (2 I^2)$ to the
-information, and which irtlib does not use. When every item has $c_i = 0$ and $d_i = 1$ the corrected
-sum is the curvature of the weighted log-likelihood at its maximum, so it is positive; with a guessing
-parameter or an upper asymptote below 1 it can be negative, which leaves no standard error. It was on
-13 of 3,920 sets of responses, 0.4% of their probability, on random 3PL tests of 2 to 8 items, and on
-none of 4,560 on 2PL tests (measured 2026-11-24).
+**The standard error** is by default $1 / \sqrt{I(\hat\theta)}$, from the asymptotic variance
+$1 / I$ {cite:p}`Warm1989{p. 431}`, infinite where the information is 0. The argument `se` chooses one of two others,
+each infinite there too, which both take
+
+$$
+F = \frac{J' I - J I'}{2 I^2},
+$$
+
+the derivative of $J / (2 I)$ {cite:p}`Magis2016{Section 3.1, Equation 20}`, at the estimate. As
+$J / I$ is the mean of the items' $P_i'' / P_i'$ weighted by their information, irtlib takes $F$ as
+half the weighted mean of their derivatives plus half their weighted covariance with the derivatives
+of the items' log-information, whose terms stay bounded as $I$ tends to 0. Equation 20 as written
+loses every digit where the estimate lies far from every item answered, with $I$ below about
+$10^{-14}$ (measured 2026-12-02). `"corrected"` is
+$1 / \sqrt{I - F}$, the information that {cite:t}`Magis2012{p. 6, Equation 14}` correct by
+subtracting $F$. When every item has $c_i = 0$ and $d_i = 1$, $I - F$ is the curvature of the
+weighted log-likelihood at its maximum, so it is positive; with a guessing parameter or an upper
+asymptote below 1 it can be negative, which leaves no standard error, NaN. It was on 13 of 3,920 sets
+of responses, 0.4% of their probability, on random 3PL tests of 2 to 8 items, and on none of 4,560 on
+2PL tests (measured 2026-11-24). `"sandwich"` is $I^{1/2} / |I - F|$
+{cite:p}`Magis2016{Section 3.1, Equation 19}`, the standard error that M-estimation gives the class
+of estimators the WLE belongs to (Section 2.1, Equation 13; Section 3, Result 1, Equation 16).
 
 Against the WLE's spread at a known ability, over every set of responses to 5 and to 10 items and
 3,000 simulated ones to 20 and to 40, the standard error $1 / \sqrt{I}$ overestimates the error of
 short tests, by 10% under the 2PL and by 28% under the 3PL at 5 items: a stopping rule on the
-standard error runs a few items longer than needed. Equation 14 roughly halves that gap. The
-sandwich formula of {cite:t}`Magis2016{Section 3.1, Equations 19 and 20}`, $I^{1/2} / |I - F|$ with
-$F = (J'I - JI') / (2 I^2)$, is closest under the 3PL but underestimates the error under the 2PL, by
-8% at 5 items, which would stop tests too early. From 20 items on, the three agree within about 3%
-(measured 2026-11-24).
+standard error runs a few items longer than needed. `"corrected"` roughly halves that gap.
+`"sandwich"` is closest under the 3PL but underestimates the error under the 2PL, by 8% at 5 items,
+which would stop tests too early. From 20 items on, the three agree within about 3% (measured
+2026-11-24).
 
 **Not the approximation.** Expanding the modified score around the maximum likelihood estimate gives
 $\hat\theta_{\mathrm{WLE}} \approx \hat\theta_{\mathrm{ML}} + J / (2 I^2)$, which irtlib does not use: it
@@ -76,8 +90,10 @@ and standard error $\infty$, as under maximum likelihood
 - **mirt 1.48** maximizes $\log L_j + \tfrac12 \log I$ instead (`R/fscores.internal.R:705-738`),
   Warm's estimate when every answered item has $c_i = 0$ and $d_i = 1$, and takes its standard error
   from `nlm`'s numerical Hessian of that weighted log-likelihood (`R/fscores.internal.R:1103-1119`).
+  On 2PL items that curvature is $I - F$, and the parity tests find mirt's standard errors within a
+  relative $2 \times 10^{-4}$ of `"corrected"`, the Hessian's accuracy.
 - **catR 3.17** uses the same standard error by default (`R/semTheta.R:90-96`), and Magis's sandwich
-  formula with `sem.type = "new"` (`R/semTheta.R:90-94`). Where Warm's modified
+  formula with `sem.type = "new"` (`R/semTheta.R:90-94`); the parity tests compare both. Where Warm's modified
   score has three roots in the range, two maxima of the weighted likelihood and a minimum, catR's
   `uniroot` can converge to the lower maximum, where irtlib returns the one of larger weighted
   likelihood: the parity tests keep that case as an expected failure
@@ -102,6 +118,11 @@ and standard error $\infty$, as under maximum likelihood
   - `1e-6`
   - The root search's tolerance in ability.
   - catsim's ({doc}`ADR-0010 </adr/0010-ability-estimation-contract>`)
+* - `se`
+  - `"fisher"`
+  - The standard error's formula, a {class}`~irtlib.ability.WleStandardError`: `"fisher"`,
+    `"corrected"` or `"sandwich"`.
+  - catR's `sem.type = "classic"`; catsim's
 ```
 
 ## Guarantees
@@ -111,6 +132,8 @@ and standard error $\infty$, as under maximum likelihood
 2. Where the weighted likelihood has several maxima in the bounds, the estimate is the one of largest
    weighted likelihood among those the scan separates.
 3. An examinee who answered no item gets NaN, with standard error $\infty$.
+4. Every formula's standard error is $\infty$ where the information is 0; `"corrected"` gives NaN
+   where $I - F$ is negative, without a warning.
 
 ## References
 
@@ -122,4 +145,6 @@ and standard error $\infty$, as under maximum likelihood
 
 ```{eval-rst}
 .. autofunction:: irtlib.ability.weighted_likelihood
+
+.. autoclass:: irtlib.ability.WleStandardError
 ```
