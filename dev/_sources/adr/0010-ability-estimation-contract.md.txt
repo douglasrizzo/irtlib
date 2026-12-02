@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted 2026-11-27
+Accepted 2026-11-27; revised 2026-12-02
 
 ## Context
 
@@ -18,7 +18,7 @@ reports an infinite estimate with no standard error (source `R/fscores.internal.
 catR 3.17 by default the end of its search range, $[-4, 4]$ (source `R/thetaEst.R:1-10`,
 `range` and `constantPatt = NULL`). catsim, a
 CAT, steps toward the bank's hardest or easiest item, a rule that needs the session's current
-estimate. The maintainer decided the behaviour below on 2026-11-27.
+estimate.
 
 ## Decision
 
@@ -26,7 +26,8 @@ estimate. The maintainer decided the behaviour below on 2026-11-27.
   matrix with one row per examinee and NaN for a missing response, the items, and the estimator's
   settings as keyword arguments with catsim's defaults. An estimator keeps no state.
 - **The result.** An immutable value with, per examinee, the estimate, its standard error, the
-  number of objective evaluations, and whether a fallback (below) gave the estimate.
+  number of objective evaluations, whether a fallback (below) gave the estimate, and its warnings
+  (ADR-0016).
 - **Number-correct scoring,** the one exception: the EAP by number correct is a table of one
   estimate per number correct, from the items and the prior alone, so it takes no response matrix:
   an examinee who answers every item reads its entry.

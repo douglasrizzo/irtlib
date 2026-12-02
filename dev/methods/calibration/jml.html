@@ -770,7 +770,8 @@ any correction, of the examinees and items kept; the result has no grid. An item
 and covariances, and the result’s bank leaves it out, with a <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code> naming it. The result’s
 <code class="docutils literal notranslate"><span class="pre">abilities</span></code> are every examinee’s, those of the cycle the estimates come from, on the same scale, with standard
 errors one over the square root of the test information at the estimates before any correction, and the
-evaluations of the ability step that gave them, 0 for starting values. An examinee left out has the ability
+evaluations and warnings of the ability step that gave them, 0 and none for starting values; those warnings
+are issued too, each naming its examinee’s row when there are several. An examinee left out has the ability
 <code class="docutils literal notranslate"><span class="pre">inf</span></code> or <code class="docutils literal notranslate"><span class="pre">-inf</span></code>, for every item kept right or wrong, standard error <code class="docutils literal notranslate"><span class="pre">inf</span></code> and 0 evaluations. Abilities at
 the corrected difficulties are <a class="reference internal" href="../ability/ml.html#irtlib.ability.maximum_likelihood" title="irtlib.ability.maximum_likelihood"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.ability.maximum_likelihood()</span></code></a>’s, called as
 <code class="docutils literal notranslate"><span class="pre">maximum_likelihood(responses[:,</span> <span class="pre">kept],</span> <span class="pre">calibration.estimates[kept])</span></code> for the items with estimates,

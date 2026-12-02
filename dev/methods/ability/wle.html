@@ -532,7 +532,9 @@ Each change of sign from positive to negative, refined by Brent’s method as Sc
 <code class="docutils literal notranslate"><span class="pre">scipy.optimize.brentq</span></code> implements it (SciPy 1.18.1, <code class="docutils literal notranslate"><span class="pre">scipy/optimize/Zeros/brentq.c:36-130</span></code>), from
 the values of the scan at its ends, is a maximum of the weighted likelihood, and so is a bound the
 score points out of. Of several, the estimate is the one of largest weighted likelihood, ranked by
-integrating the score from the lower bound with <code class="docutils literal notranslate"><span class="pre">scipy.integrate.quad</span></code>. irtlib’s estimate lies
+integrating the score from the lower bound with <code class="docutils literal notranslate"><span class="pre">scipy.integrate.quad</span></code>; an integral that does not
+converge warns with SciPy’s <code class="docutils literal notranslate"><span class="pre">IntegrationWarning</span></code>, and the estimate is the candidate ranked highest by
+the integrals as they stand. irtlib’s estimate lies
 within the bounds whatever the responses. An examinee who answered no item has no estimate, NaN,
 and standard error <span class="math notranslate nohighlight">\(\infty\)</span>, as under maximum likelihood
 (<a class="reference internal" href="../../adr/0010-ability-estimation-contract.html"><span class="doc">ADR-0010</span></a>).</p>

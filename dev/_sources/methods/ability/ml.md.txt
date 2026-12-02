@@ -37,8 +37,9 @@ $\infty$, the information being 0.
   incorrect give the bound they point to. Bounds are always set in practice
   {cite:p}`Warm1989{p. 442}`.
 - `fallback`: another estimator, called once on the rows whose estimate is not finite, the
-  unanswered rows included, whose estimates, standard errors and evaluation counts replace theirs;
-  the `from_fallback` field of {class}`~irtlib.ability.AbilityEstimates` marks those rows.
+  unanswered rows included, whose estimates, standard errors, evaluation counts and warnings replace
+  theirs; the `from_fallback` field of {class}`~irtlib.ability.AbilityEstimates` marks those rows,
+  and the fallback's warnings name the rows of the caller's matrix.
 
 **The search.** Where an item answered has $c_i > 0$ or $d_i < 1$, the likelihood can have several
 maxima: under the 3PL the likelihood equation may have several roots {cite:p}`Chang1996{p. 223}`, and

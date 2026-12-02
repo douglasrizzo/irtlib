@@ -420,15 +420,19 @@
 <span class="sd">examinee did not answer the item, and the items, one row ``[a, b, c, d]`` per column, and returns an</span>
 <span class="sd">:py:class:`AbilityEstimates`. :py:func:`number_correct_eap`, whose estimate depends on the number correct alone, takes</span>
 <span class="sd">the items only and returns a :py:class:`NumberCorrectEstimates`, one entry per number correct.</span>
+
+<span class="sd">A warning about one examinee's estimate comes from the line that called the estimator and names the examinee's row</span>
+<span class="sd">when the matrix has more than one; the result's ``warnings`` keep it, without the row.</span>
 <span class="sd">"""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">operator</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Generator</span><span class="p">,</span> <span class="n">Iterable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextvars</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContextVar</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrEnum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -478,7 +482,10 @@
 <span class="n">_PACKAGE</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span> <span class="o">+</span> <span class="n">os</span><span class="o">.</span><span class="n">sep</span>
 <span class="c1"># How a warning about one examinee begins: the examinee's row in the response matrix.</span>
 <span class="n">_ROW</span> <span class="o">=</span> <span class="s2">"examinee in row </span><span class="si">{}</span><span class="s2">: "</span>
-<span class="n">_ROW_PATTERN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^examinee in row (\d+): "</span><span class="p">)</span>
+<span class="c1"># Set while code in irtlib that calls an estimator issues the estimator's warnings itself, with the rows of its own</span>
+<span class="c1"># matrix: the estimator keeps them in its result without issuing them. A context variable, unlike the warning filters,</span>
+<span class="c1"># is the calling thread's alone.</span>
+<span class="n">_QUIET</span><span class="p">:</span> <span class="n">ContextVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="n">ContextVar</span><span class="p">(</span><span class="s2">"_QUIET"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="c1"># Log-likelihoods closer than this, relative to their size, count as equal: the rounding of a sum over the items.</span>
 <span class="n">_RELATIVE_SLACK</span> <span class="o">=</span> <span class="mf">1e-12</span>
 
@@ -511,14 +518,18 @@
 <span class="sd">      For each examinee, the number of evaluations of the estimator's objective, the likelihood, the posterior or</span>
 <span class="sd">      Warm's modified score, or of the objective's derivatives, each ability of a grid counted once.</span>
 <span class="sd">  from_fallback : numpy.ndarray</span>
-<span class="sd">      For each examinee, whether its estimate, standard error and evaluations are those of the fallback estimator of</span>
-<span class="sd">      :py:func:`maximum_likelihood`; False everywhere for the other estimators.</span>
+<span class="sd">      For each examinee, whether its estimate, standard error, evaluations and warnings are those of the fallback</span>
+<span class="sd">      estimator of :py:func:`maximum_likelihood`; False everywhere for the other estimators.</span>
+<span class="sd">  warnings : tuple[tuple[Warning, ...], ...]</span>
+<span class="sd">      For each examinee, the warnings about its estimate, each a :py:class:`Warning` of the category it is issued</span>
+<span class="sd">      with, whose message leaves out the examinee's row; empty where there are none.</span>
 <span class="sd">  """</span>
 
   <span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span>
   <span class="n">standard_errors</span><span class="p">:</span> <span class="n">FloatArray</span>
   <span class="n">evaluations</span><span class="p">:</span> <span class="n">IntArray</span>
-  <span class="n">from_fallback</span><span class="p">:</span> <span class="n">BoolArray</span></div>
+  <span class="n">from_fallback</span><span class="p">:</span> <span class="n">BoolArray</span>
+  <span class="n">warnings</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span></div>
 
 
 
@@ -568,15 +579,41 @@
     <span class="k">yield</span> <span class="n">row</span><span class="p">[</span><span class="n">answered</span><span class="p">],</span> <span class="n">items</span><span class="p">[</span><span class="n">answered</span><span class="p">]</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_estimates</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
-<span class="w">  </span><span class="sd">"""Return the estimates, standard errors and evaluation counts of the examinees, one tuple per examinee."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_estimates</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">]]])</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the estimates, standard errors, evaluation counts and warnings of the examinees, one tuple per examinee."""</span>
   <span class="n">values</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
   <span class="k">return</span> <span class="n">AbilityEstimates</span><span class="p">(</span>
-    <span class="n">theta</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">theta</span> <span class="k">for</span> <span class="n">theta</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">values</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
-    <span class="n">standard_errors</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">se</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">se</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">values</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
-    <span class="n">evaluations</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">evaluations</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">evaluations</span> <span class="ow">in</span> <span class="n">values</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">),</span>
+    <span class="n">theta</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+    <span class="n">standard_errors</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+    <span class="n">evaluations</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">value</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">),</span>
     <span class="n">from_fallback</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span>
+    <span class="n">warnings</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">value</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">),</span>
   <span class="p">)</span>
+
+
+<span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_quiet</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Keep the estimators called within from issuing their warnings, which their results still hold."""</span>
+  <span class="n">token</span> <span class="o">=</span> <span class="n">_QUIET</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="k">yield</span>
+  <span class="k">finally</span><span class="p">:</span>
+    <span class="n">_QUIET</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_no_warnings</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return the warnings of examinees whose estimates gave none."""</span>
+  <span class="k">return</span> <span class="p">((),)</span> <span class="o">*</span> <span class="n">n_examinees</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn</span><span class="p">(</span><span class="n">found</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Issue each examinee's warnings from the line that called irtlib, naming its row when there are several rows."""</span>
+  <span class="k">if</span> <span class="n">_QUIET</span><span class="o">.</span><span class="n">get</span><span class="p">():</span>
+    <span class="k">return</span>
+  <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">row_warnings</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">found</span><span class="p">):</span>
+    <span class="n">prefix</span> <span class="o">=</span> <span class="n">_ROW</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="k">for</span> <span class="n">warning</span> <span class="ow">in</span> <span class="n">row_warnings</span><span class="p">:</span>
+      <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">warning</span><span class="p">),</span> <span class="nb">type</span><span class="p">(</span><span class="n">warning</span><span class="p">),</span> <span class="n">skip_file_prefixes</span><span class="o">=</span><span class="p">(</span><span class="n">_PACKAGE</span><span class="p">,))</span>
 
 
 <div class="viewcode-block" id="expected_a_posteriori">
@@ -652,6 +689,7 @@
     <span class="n">standard_errors</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">posterior_variance</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">nodes</span><span class="p">)),</span>
     <span class="n">evaluations</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">,</span> <span class="n">nodes</span><span class="o">.</span><span class="n">size</span><span class="p">),</span>
     <span class="n">from_fallback</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span>
+    <span class="n">warnings</span><span class="o">=</span><span class="n">_no_warnings</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">),</span>
   <span class="p">)</span></div>
 
 
@@ -808,7 +846,7 @@
   <span class="k">if</span> <span class="n">prior</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">_posterior_modes</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">,</span> <span class="n">prior</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
   <span class="k">return</span> <span class="n">_estimates</span><span class="p">(</span>
-    <span class="n">_posterior_mode</span><span class="p">(</span><span class="n">row_responses</span><span class="p">,</span> <span class="n">row_items</span><span class="p">,</span> <span class="n">log_prior</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">)</span>
+    <span class="p">(</span><span class="o">*</span><span class="n">_posterior_mode</span><span class="p">(</span><span class="n">row_responses</span><span class="p">,</span> <span class="n">row_items</span><span class="p">,</span> <span class="n">log_prior</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">),</span> <span class="p">())</span>
     <span class="k">for</span> <span class="n">row_responses</span><span class="p">,</span> <span class="n">row_items</span> <span class="ow">in</span> <span class="n">_answered</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
   <span class="p">)</span></div>
 
@@ -867,7 +905,9 @@
   <span class="n">standard_errors</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
   <span class="n">positive</span> <span class="o">=</span> <span class="p">(</span><span class="n">precision</span> <span class="o">&gt;</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">precision</span><span class="p">)</span>
   <span class="n">standard_errors</span><span class="p">[</span><span class="n">positive</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">precision</span><span class="p">[</span><span class="n">positive</span><span class="p">])</span>
-  <span class="k">return</span> <span class="n">AbilityEstimates</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">standard_errors</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">))</span>
+  <span class="k">return</span> <span class="n">AbilityEstimates</span><span class="p">(</span>
+    <span class="n">theta</span><span class="p">,</span> <span class="n">standard_errors</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="n">_no_warnings</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+  <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_normal_prior_terms</span><span class="p">(</span><span class="n">log_prior</span><span class="p">:</span> <span class="n">LogPrior</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_PriorTerms</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
@@ -918,7 +958,8 @@
 <span class="sd">  ``inf`` or ``-inf`` where the likelihood comes closest to its supremum only in that limit, as it does for responses</span>
 <span class="sd">  all correct or all incorrect, and its standard error is then ``inf``. With ``bounds`` it maximizes the likelihood</span>
 <span class="sd">  within them, and is finite. An examinee who answered no item has no estimate, NaN, and standard error ``inf``. A</span>
-<span class="sd">  ``fallback`` replaces every estimate that is not finite, infinite or NaN.</span>
+<span class="sd">  ``fallback`` replaces every estimate that is not finite, infinite or NaN. A search that cannot settle whether a larger</span>
+<span class="sd">  likelihood lies beyond its range warns with :py:class:`RuntimeWarning`, and the estimate is the best ability found.</span>
 
 <span class="sd">  The :doc:`/methods/ability/ml` page gives the method, its sources and the origin of each default.</span>
 
@@ -936,15 +977,18 @@
 <span class="sd">  fallback : Callable or None, optional</span>
 <span class="sd">      An estimator called as ``fallback(responses, items)``, once, on the rows whose estimate is not finite, such as</span>
 <span class="sd">      ``functools.partial(expected_a_posteriori, log_prior=normal_log_prior(0.0, 1.0))``; its estimates, standard</span>
-<span class="sd">      errors and evaluation counts replace theirs, and ``from_fallback`` marks them. Default is None, which keeps them.</span>
+<span class="sd">      errors, evaluation counts and warnings replace theirs, and ``from_fallback`` marks them. The warnings of its</span>
+<span class="sd">      estimates are issued with the rows of ``responses``, and those of irtlib's estimators it calls only through them:</span>
+<span class="sd">      a warning it issues itself passes through unchanged, and an estimator it runs in another thread issues its own.</span>
+<span class="sd">      Default is None, which keeps them.</span>
 <span class="sd">  tol : float, optional</span>
 <span class="sd">      The absolute tolerance of the search, in the ability scale. Default is 1e-6.</span>
 
 <span class="sd">  Returns</span>
 <span class="sd">  -------</span>
 <span class="sd">  AbilityEstimates</span>
-<span class="sd">      The estimates, their standard errors, and the number of evaluations of each examinee's likelihood or of its</span>
-<span class="sd">      derivatives.</span>
+<span class="sd">      The estimates, their standard errors, the number of evaluations of each examinee's likelihood or of its</span>
+<span class="sd">      derivatives, each examinee's warnings, and which rows the fallback gave.</span>
 
 <span class="sd">  Raises</span>
 <span class="sd">  ------</span>
@@ -953,7 +997,8 @@
 <span class="sd">  ValueError</span>
 <span class="sd">      If both ``bounds`` and ``fallback`` are given, ``bounds`` is not a finite interval, ``tol`` is not positive,</span>
 <span class="sd">      ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per item,</span>
-<span class="sd">      a response is not 0, 1 or NaN, or the fallback does not return one estimate per row it is given.</span>
+<span class="sd">      a response is not 0, 1 or NaN, or the fallback does not return one estimate and one entry of ``warnings`` per row</span>
+<span class="sd">      it is given.</span>
 
 <span class="sd">  Examples</span>
 <span class="sd">  --------</span>
@@ -984,52 +1029,65 @@
     <span class="p">)</span>
   <span class="p">)</span>
   <span class="n">replaced</span> <span class="o">=</span> <span class="o">~</span><span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">estimates</span><span class="o">.</span><span class="n">theta</span><span class="p">)</span>
-  <span class="k">if</span> <span class="n">fallback</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">replaced</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
-    <span class="k">return</span> <span class="n">estimates</span>
-  <span class="n">substitute</span> <span class="o">=</span> <span class="n">_fallback_estimates</span><span class="p">(</span><span class="n">fallback</span><span class="p">,</span> <span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">,</span> <span class="n">replaced</span><span class="p">)</span>
-  <span class="k">if</span> <span class="n">substitute</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">replaced</span><span class="o">.</span><span class="n">sum</span><span class="p">()),):</span>
-    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the fallback returned </span><span class="si">{</span><span class="n">substitute</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> estimates for </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">replaced</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> rows"</span>
+  <span class="k">if</span> <span class="n">fallback</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">replaced</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+    <span class="c1"># the fallback's warnings are issued below with the rows of the whole matrix, from its estimates' warnings, so the</span>
+    <span class="c1"># estimators it calls keep them without issuing them with the rows of the matrix it is given</span>
+    <span class="k">with</span> <span class="n">_quiet</span><span class="p">():</span>
+      <span class="n">substitute</span> <span class="o">=</span> <span class="n">fallback</span><span class="p">(</span><span class="n">matrix</span><span class="p">[</span><span class="n">replaced</span><span class="p">],</span> <span class="n">items</span><span class="p">)</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="n">_with_fallback</span><span class="p">(</span><span class="n">estimates</span><span class="p">,</span> <span class="n">substitute</span><span class="p">,</span> <span class="n">replaced</span><span class="p">)</span>
+  <span class="n">_warn</span><span class="p">(</span><span class="n">estimates</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">estimates</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_fallback</span><span class="p">(</span><span class="n">estimates</span><span class="p">:</span> <span class="n">AbilityEstimates</span><span class="p">,</span> <span class="n">substitute</span><span class="p">:</span> <span class="n">AbilityEstimates</span><span class="p">,</span> <span class="n">replaced</span><span class="p">:</span> <span class="n">BoolArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the estimates with the fallback's estimates, standard errors, evaluations and warnings in its rows.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  AbilityEstimates</span>
+<span class="sd">      The merged estimates, ``from_fallback`` marking the rows replaced.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If the fallback does not return one estimate and one entry of warnings per row it was given.</span>
+<span class="sd">  """</span>
+  <span class="n">n_replaced</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">replaced</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+  <span class="k">if</span> <span class="n">substitute</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">n_replaced</span><span class="p">,):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the fallback returned </span><span class="si">{</span><span class="n">substitute</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> estimates for </span><span class="si">{</span><span class="n">n_replaced</span><span class="si">}</span><span class="s2"> rows"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">substitute</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n_replaced</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"the fallback returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">substitute</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span><span class="si">}</span><span class="s2"> entries of warnings for </span><span class="si">{</span><span class="n">n_replaced</span><span class="si">}</span><span class="s2"> rows"</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
   <span class="n">theta</span><span class="p">,</span> <span class="n">standard_errors</span> <span class="o">=</span> <span class="n">estimates</span><span class="o">.</span><span class="n">theta</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="n">estimates</span><span class="o">.</span><span class="n">standard_errors</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-  <span class="n">evaluations</span> <span class="o">=</span> <span class="n">estimates</span><span class="o">.</span><span class="n">evaluations</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+  <span class="n">evaluations</span><span class="p">,</span> <span class="n">found</span> <span class="o">=</span> <span class="n">estimates</span><span class="o">.</span><span class="n">evaluations</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="nb">list</span><span class="p">(</span><span class="n">estimates</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>
   <span class="n">theta</span><span class="p">[</span><span class="n">replaced</span><span class="p">],</span> <span class="n">standard_errors</span><span class="p">[</span><span class="n">replaced</span><span class="p">]</span> <span class="o">=</span> <span class="n">substitute</span><span class="o">.</span><span class="n">theta</span><span class="p">,</span> <span class="n">substitute</span><span class="o">.</span><span class="n">standard_errors</span>
   <span class="n">evaluations</span><span class="p">[</span><span class="n">replaced</span><span class="p">]</span> <span class="o">=</span> <span class="n">substitute</span><span class="o">.</span><span class="n">evaluations</span>
-  <span class="k">return</span> <span class="n">AbilityEstimates</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">standard_errors</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">from_fallback</span><span class="o">=</span><span class="n">replaced</span><span class="p">)</span></div>
-
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_fallback_estimates</span><span class="p">(</span>
-  <span class="n">fallback</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">],</span> <span class="n">AbilityEstimates</span><span class="p">],</span> <span class="n">matrix</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="n">BoolArray</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
-<span class="w">  </span><span class="sd">"""Return the fallback's estimates of the given rows, its warnings re-issued with the rows of the whole matrix."""</span>
-  <span class="n">positions</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
-  <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">caught</span><span class="p">:</span>
-    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"always"</span><span class="p">)</span>
-    <span class="n">substitute</span> <span class="o">=</span> <span class="n">fallback</span><span class="p">(</span><span class="n">matrix</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">items</span><span class="p">)</span>
-  <span class="k">for</span> <span class="n">warning</span> <span class="ow">in</span> <span class="n">caught</span><span class="p">:</span>
-    <span class="n">message</span> <span class="o">=</span> <span class="n">_ROW_PATTERN</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="k">lambda</span> <span class="n">match</span><span class="p">:</span> <span class="n">_ROW</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))]),</span> <span class="nb">str</span><span class="p">(</span><span class="n">warning</span><span class="o">.</span><span class="n">message</span><span class="p">))</span>
-    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">warning</span><span class="o">.</span><span class="n">category</span><span class="p">,</span> <span class="n">skip_file_prefixes</span><span class="o">=</span><span class="p">(</span><span class="n">_PACKAGE</span><span class="p">,))</span>
-  <span class="k">return</span> <span class="n">substitute</span>
+  <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">row_warnings</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">replaced</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">substitute</span><span class="o">.</span><span class="n">warnings</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="n">found</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">row_warnings</span>
+  <span class="k">return</span> <span class="n">AbilityEstimates</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">standard_errors</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">replaced</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">found</span><span class="p">))</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_likelihood_maximum</span><span class="p">(</span>
   <span class="n">responses</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">bounds</span><span class="p">:</span> <span class="n">_Bounds</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">  </span><span class="sd">"""Return one examinee's maximum likelihood estimate, its standard error and the likelihood evaluations it took."""</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
+<span class="w">  </span><span class="sd">"""Return one examinee's maximum likelihood estimate, its standard error, evaluations and the search's warnings."""</span>
   <span class="k">if</span> <span class="ow">not</span> <span class="n">responses</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
     <span class="c1"># every ability maximizes the likelihood of no response, which gives no information</span>
-    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">()</span>
   <span class="n">n_correct</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">responses</span><span class="p">))</span>
   <span class="k">if</span> <span class="n">n_correct</span> <span class="ow">in</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="n">responses</span><span class="o">.</span><span class="n">size</span><span class="p">}:</span>
     <span class="c1"># the likelihood of responses all correct rises with the ability, and that of responses all incorrect falls</span>
     <span class="n">all_correct</span> <span class="o">=</span> <span class="n">n_correct</span> <span class="o">==</span> <span class="n">responses</span><span class="o">.</span><span class="n">size</span>
     <span class="k">if</span> <span class="n">bounds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-      <span class="k">return</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">all_correct</span> <span class="k">else</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mi">0</span>
+      <span class="k">return</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">all_correct</span> <span class="k">else</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">()</span>
     <span class="n">theta</span> <span class="o">=</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">all_correct</span> <span class="k">else</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">irt</span><span class="o">.</span><span class="n">see</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">items</span><span class="p">),</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">irt</span><span class="o">.</span><span class="n">see</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">items</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="p">()</span>
   <span class="n">examinee</span> <span class="o">=</span> <span class="n">_Examinee</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
+  <span class="n">unsettled</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
   <span class="k">if</span> <span class="n">bounds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="n">theta</span><span class="p">,</span> <span class="n">evaluations</span> <span class="o">=</span> <span class="n">_supremum</span><span class="p">(</span><span class="n">examinee</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
+    <span class="n">theta</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">unsettled</span> <span class="o">=</span> <span class="n">_supremum</span><span class="p">(</span><span class="n">examinee</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
   <span class="k">else</span><span class="p">:</span>
     <span class="n">theta</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">evaluations</span> <span class="o">=</span> <span class="n">_maximum</span><span class="p">(</span>
       <span class="n">examinee</span><span class="o">.</span><span class="n">log_likelihood</span><span class="p">,</span>
@@ -1039,7 +1097,7 @@
       <span class="n">concave</span><span class="o">=</span><span class="n">examinee</span><span class="o">.</span><span class="n">concave</span><span class="p">,</span>
       <span class="n">n_points</span><span class="o">=</span><span class="n">examinee</span><span class="o">.</span><span class="n">search_points</span><span class="p">,</span>
     <span class="p">)</span>
-  <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">irt</span><span class="o">.</span><span class="n">see</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span> <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">evaluations</span>
+  <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">irt</span><span class="o">.</span><span class="n">see</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span> <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">unsettled</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_likelihood_maxima</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">bounds</span><span class="p">:</span> <span class="n">_Bounds</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
@@ -1048,6 +1106,7 @@
   <span class="n">n_answered</span><span class="p">,</span> <span class="n">n_correct</span> <span class="o">=</span> <span class="n">batch</span><span class="o">.</span><span class="n">answered</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">batch</span><span class="o">.</span><span class="n">correct</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
   <span class="n">theta</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
   <span class="n">evaluations</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+  <span class="n">unsettled</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">_no_warnings</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
   <span class="n">all_correct</span> <span class="o">=</span> <span class="p">(</span><span class="n">n_answered</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">n_correct</span> <span class="o">==</span> <span class="n">n_answered</span><span class="p">)</span>
   <span class="n">all_incorrect</span> <span class="o">=</span> <span class="p">(</span><span class="n">n_answered</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">n_correct</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
   <span class="c1"># the likelihood of responses all correct rises with the ability, and that of responses all incorrect falls</span>
@@ -1059,9 +1118,10 @@
     <span class="n">found</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">used</span> <span class="o">=</span> <span class="n">_maxima</span><span class="p">(</span><span class="n">_BatchObjective</span><span class="p">(</span><span class="n">batch</span><span class="p">),</span> <span class="n">mixed</span><span class="p">,</span> <span class="n">search</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
     <span class="n">theta</span><span class="p">[</span><span class="n">mixed</span><span class="p">],</span> <span class="n">evaluations</span><span class="p">[</span><span class="n">mixed</span><span class="p">]</span> <span class="o">=</span> <span class="n">found</span><span class="p">,</span> <span class="n">used</span>
     <span class="k">if</span> <span class="n">bounds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-      <span class="n">_settle_ends</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">mixed</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">)</span>
+      <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">row_warnings</span> <span class="ow">in</span> <span class="n">_settle_ends</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">mixed</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">unsettled</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">row_warnings</span>
   <span class="k">return</span> <span class="n">AbilityEstimates</span><span class="p">(</span>
-    <span class="n">theta</span><span class="p">,</span> <span class="n">_inverse_root_information</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">theta</span><span class="p">),</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="n">theta</span><span class="p">,</span> <span class="n">_inverse_root_information</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">theta</span><span class="p">),</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">unsettled</span><span class="p">)</span>
   <span class="p">)</span>
 
 
@@ -1079,12 +1139,17 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_settle_ends</span><span class="p">(</span>
   <span class="n">batch</span><span class="p">:</span> <span class="n">_Rows</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="n">IntArray</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">:</span> <span class="n">IntArray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
 <span class="w">  </span><span class="sd">"""Settle each row's maximum over the extended real line, as :py:func:`_supremum` does, in ``theta``.</span>
 
 <span class="sd">  ``value`` is each row's log-likelihood at its maximum on [-6, 6]. A row whose range ends leave no room for a larger</span>
 <span class="sd">  log-likelihood beyond them is settled at once, at an infinity or at that maximum; the others search on as</span>
 <span class="sd">  :py:func:`_supremum` does, one row at a time, which also sets their ``evaluations``.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  dict[int, tuple[Warning, ...]]</span>
+<span class="sd">      The warnings of each row whose search warned, by row.</span>
 <span class="sd">  """</span>
   <span class="n">lower_ceiling</span><span class="p">,</span> <span class="n">lower_limit</span><span class="p">,</span> <span class="n">upper_ceiling</span><span class="p">,</span> <span class="n">upper_limit</span> <span class="o">=</span> <span class="n">_end_sums</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
   <span class="c1"># max takes the lower of two equal limits, as _supremum's does</span>
@@ -1096,10 +1161,14 @@
   <span class="n">infinite</span> <span class="o">=</span> <span class="o">~</span><span class="n">unresolved</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">largest</span> <span class="o">&gt;=</span> <span class="n">value</span> <span class="o">-</span> <span class="n">slack</span><span class="p">)</span>
   <span class="n">theta</span><span class="p">[</span><span class="n">rows</span><span class="p">[</span><span class="n">infinite</span><span class="p">]]</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="n">infinite</span><span class="p">],</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="o">-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
   <span class="c1"># few rows need a wider range, mostly those of a near-flat likelihood, so they are searched on one at a time</span>
+  <span class="n">unsettled</span> <span class="o">=</span> <span class="p">{}</span>
   <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">[</span><span class="n">unresolved</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">():</span>
     <span class="n">kept</span> <span class="o">=</span> <span class="n">batch</span><span class="o">.</span><span class="n">answered</span><span class="p">[</span><span class="n">row</span><span class="p">]</span>
     <span class="n">responses</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">correct</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">kept</span><span class="p">],</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
-    <span class="n">theta</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="n">evaluations</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">_supremum</span><span class="p">(</span><span class="n">_Examinee</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">batch</span><span class="o">.</span><span class="n">items</span><span class="p">[</span><span class="n">kept</span><span class="p">]),</span> <span class="n">tol</span><span class="p">)</span>
+    <span class="n">theta</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="n">evaluations</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="n">found</span> <span class="o">=</span> <span class="n">_supremum</span><span class="p">(</span><span class="n">_Examinee</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">batch</span><span class="o">.</span><span class="n">items</span><span class="p">[</span><span class="n">kept</span><span class="p">]),</span> <span class="n">tol</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">found</span><span class="p">:</span>
+      <span class="n">unsettled</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">found</span>
+  <span class="k">return</span> <span class="n">unsettled</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_end_sums</span><span class="p">(</span><span class="n">batch</span><span class="p">:</span> <span class="n">_Rows</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="n">IntArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
@@ -1152,8 +1221,8 @@
   <span class="k">return</span> <span class="n">_End</span><span class="p">(</span><span class="n">direction</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">ceiling</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="nb">float</span><span class="p">(</span><span class="n">limit</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_supremum</span><span class="p">(</span><span class="n">examinee</span><span class="p">:</span> <span class="n">_Examinee</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">  </span><span class="sd">"""Return the ability that maximizes one examinee's likelihood over the extended real line, and the evaluations."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_supremum</span><span class="p">(</span><span class="n">examinee</span><span class="p">:</span> <span class="n">_Examinee</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
+<span class="w">  </span><span class="sd">"""Return the maximizer of one examinee's likelihood over the extended real line, the evaluations and any warning."""</span>
 
   <span class="k">def</span><span class="w"> </span><span class="nf">search</span><span class="p">(</span><span class="n">bounds</span><span class="p">:</span> <span class="n">_Bounds</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
     <span class="k">return</span> <span class="n">_maximum</span><span class="p">(</span>
@@ -1176,8 +1245,8 @@
     <span class="n">unresolved</span> <span class="o">=</span> <span class="p">[</span><span class="n">end</span> <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">ends</span> <span class="k">if</span> <span class="n">end</span><span class="o">.</span><span class="n">ceiling</span> <span class="o">&gt;</span> <span class="n">target</span> <span class="o">+</span> <span class="n">slack</span><span class="p">]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">unresolved</span><span class="p">:</span>
       <span class="k">if</span> <span class="n">largest</span><span class="o">.</span><span class="n">limit</span> <span class="o">&gt;=</span> <span class="n">value</span> <span class="o">-</span> <span class="n">slack</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">copysign</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">largest</span><span class="o">.</span><span class="n">direction</span><span class="p">),</span> <span class="n">evaluations</span>
-      <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">evaluations</span>
+        <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">copysign</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">largest</span><span class="o">.</span><span class="n">direction</span><span class="p">),</span> <span class="n">evaluations</span><span class="p">,</span> <span class="p">()</span>
+      <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="p">()</span>
     <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">unresolved</span><span class="p">:</span>
       <span class="n">stretch</span> <span class="o">=</span> <span class="p">(</span><span class="n">end</span><span class="o">.</span><span class="n">theta</span> <span class="o">-</span> <span class="n">step</span><span class="p">,</span> <span class="n">end</span><span class="o">.</span><span class="n">theta</span><span class="p">)</span> <span class="k">if</span> <span class="n">end</span><span class="o">.</span><span class="n">direction</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="p">(</span><span class="n">end</span><span class="o">.</span><span class="n">theta</span><span class="p">,</span> <span class="n">end</span><span class="o">.</span><span class="n">theta</span> <span class="o">+</span> <span class="n">step</span><span class="p">)</span>
       <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">stretch</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">max</span><span class="p">(</span><span class="n">high</span><span class="p">,</span> <span class="n">stretch</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
@@ -1186,13 +1255,16 @@
       <span class="k">if</span> <span class="n">found_value</span> <span class="o">&gt;</span> <span class="n">value</span><span class="p">:</span>
         <span class="n">theta</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="n">found</span><span class="p">,</span> <span class="n">found_value</span>
     <span class="n">step</span> <span class="o">*=</span> <span class="mi">2</span>
-  <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-    <span class="sa">f</span><span class="s2">"the maximum likelihood search reached [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">] without settling whether a larger likelihood lies "</span>
-    <span class="s2">"beyond; the estimate is the best ability found"</span><span class="p">,</span>
-    <span class="ne">RuntimeWarning</span><span class="p">,</span>
-    <span class="n">skip_file_prefixes</span><span class="o">=</span><span class="p">(</span><span class="n">_PACKAGE</span><span class="p">,),</span>
+  <span class="k">return</span> <span class="p">(</span>
+    <span class="n">theta</span><span class="p">,</span>
+    <span class="n">evaluations</span><span class="p">,</span>
+    <span class="p">(</span>
+      <span class="ne">RuntimeWarning</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"the maximum likelihood search reached [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">] without settling whether a larger likelihood "</span>
+        <span class="s2">"lies beyond; the estimate is the best ability found"</span>
+      <span class="p">),</span>
+    <span class="p">),</span>
   <span class="p">)</span>
-  <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">evaluations</span>
 
 
 <div class="viewcode-block" id="WleStandardError">
@@ -1281,6 +1353,7 @@
   <span class="n">matrix</span><span class="p">,</span> <span class="n">items</span> <span class="o">=</span> <span class="n">responses_and_items</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
   <span class="n">search</span> <span class="o">=</span> <span class="n">_weighted_likelihood_roots</span> <span class="k">if</span> <span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">_weighted_likelihood_row</span>
   <span class="n">estimates</span> <span class="o">=</span> <span class="n">search</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
+  <span class="n">_warn</span><span class="p">(</span><span class="n">estimates</span><span class="o">.</span><span class="n">warnings</span><span class="p">)</span>
   <span class="k">if</span> <span class="n">se</span> <span class="ow">is</span> <span class="n">WleStandardError</span><span class="o">.</span><span class="n">FISHER</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">estimates</span>
   <span class="n">information</span><span class="p">,</span> <span class="n">modified</span> <span class="o">=</span> <span class="n">_modified_information</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">,</span> <span class="n">estimates</span><span class="o">.</span><span class="n">theta</span><span class="p">)</span>
@@ -1298,19 +1371,17 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_weighted_likelihood_row</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">bounds</span><span class="p">:</span> <span class="n">_Bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
-<span class="w">  </span><span class="sd">"""Return the estimate, standard error and evaluations of a matrix of one row, warning as it ranks maxima.</span>
+<span class="w">  </span><span class="sd">"""Return the estimate, standard error, evaluations and ranking's warnings of a matrix of one row.</span>
 
 <span class="sd">  Returns</span>
 <span class="sd">  -------</span>
 <span class="sd">  AbilityEstimates</span>
-<span class="sd">      The row's estimate, standard error and evaluations of the modified score.</span>
+<span class="sd">      The row's estimate, standard error, evaluations of the modified score and warnings.</span>
 <span class="sd">  """</span>
-  <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-  <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="p">(</span><span class="n">row_responses</span><span class="p">,</span> <span class="n">row_items</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">_answered</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">)):</span>
-    <span class="n">theta</span><span class="p">,</span> <span class="n">se</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">_weighted_likelihood_root</span><span class="p">(</span><span class="n">row_responses</span><span class="p">,</span> <span class="n">row_items</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
-    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">theta</span><span class="p">,</span> <span class="n">se</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">))</span>
-    <span class="n">_warn_ranking</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">messages</span><span class="p">)</span>
-  <span class="k">return</span> <span class="n">_estimates</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">_estimates</span><span class="p">(</span>
+    <span class="n">_weighted_likelihood_root</span><span class="p">(</span><span class="n">row_responses</span><span class="p">,</span> <span class="n">row_items</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">row_responses</span><span class="p">,</span> <span class="n">row_items</span> <span class="ow">in</span> <span class="n">_answered</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
+  <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_modified_information</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
@@ -1366,19 +1437,13 @@
   <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_warn_ranking</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">  </span><span class="sd">"""Warn of each message from a row's ranking integrals, naming the row, from the line that called irtlib."""</span>
-  <span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="n">messages</span><span class="p">:</span>
-    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">_ROW</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="o">+</span> <span class="n">message</span><span class="p">,</span> <span class="n">IntegrationWarning</span><span class="p">,</span> <span class="n">skip_file_prefixes</span><span class="o">=</span><span class="p">(</span><span class="n">_PACKAGE</span><span class="p">,))</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_weighted_likelihood_root</span><span class="p">(</span>
   <span class="n">responses</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">bounds</span><span class="p">:</span> <span class="n">_Bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
 <span class="w">  </span><span class="sd">"""Return one examinee's WLE, its standard error, the score evaluations it took and the ranking's warnings."""</span>
   <span class="k">if</span> <span class="ow">not</span> <span class="n">responses</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
     <span class="c1"># every ability maximizes the weighted likelihood of no response, which gives no information</span>
-    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[]</span>
+    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">()</span>
 
   <span class="n">examinee</span> <span class="o">=</span> <span class="n">_Examinee</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
   <span class="n">score</span> <span class="o">=</span> <span class="n">examinee</span><span class="o">.</span><span class="n">modified_score_at</span>
@@ -1393,13 +1458,13 @@
     <span class="n">candidates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
     <span class="n">evaluations</span> <span class="o">+=</span> <span class="n">used</span>
   <span class="n">candidates</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">_outward_bounds</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">bounds</span><span class="p">))</span>
-  <span class="n">messages</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+  <span class="n">ranking</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
   <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
     <span class="n">theta</span> <span class="o">=</span> <span class="n">candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
   <span class="k">else</span><span class="p">:</span>
-    <span class="n">theta</span><span class="p">,</span> <span class="n">ranking_evaluations</span><span class="p">,</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">_most_likely</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">candidates</span><span class="p">)</span>
+    <span class="n">theta</span><span class="p">,</span> <span class="n">ranking_evaluations</span><span class="p">,</span> <span class="n">ranking</span> <span class="o">=</span> <span class="n">_most_likely</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">candidates</span><span class="p">)</span>
     <span class="n">evaluations</span> <span class="o">+=</span> <span class="n">ranking_evaluations</span>
-  <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">irt</span><span class="o">.</span><span class="n">see</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">items</span><span class="p">),</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">messages</span>
+  <span class="k">return</span> <span class="n">theta</span><span class="p">,</span> <span class="n">irt</span><span class="o">.</span><span class="n">see</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="n">items</span><span class="p">),</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">ranking</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_brackets</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IntArray</span><span class="p">:</span>
@@ -1424,13 +1489,12 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_weighted_likelihood_roots</span><span class="p">(</span><span class="n">matrix</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">bounds</span><span class="p">:</span> <span class="n">_Bounds</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
 <span class="w">  </span><span class="sd">"""Return what :py:func:`_weighted_likelihood_root` returns for each row, every row's scan and roots at once.</span>
 
-<span class="sd">  The rows with several maxima, or none, are ranked one at a time, each warning as it does alone, in the order of the</span>
-<span class="sd">  rows.</span>
+<span class="sd">  The rows with several maxima, or none, are ranked one at a time, each with the warnings it gets alone.</span>
 
 <span class="sd">  Returns</span>
 <span class="sd">  -------</span>
 <span class="sd">  AbilityEstimates</span>
-<span class="sd">      Each row's estimate, standard error and evaluations of the modified score.</span>
+<span class="sd">      Each row's estimate, standard error, evaluations of the modified score and warnings.</span>
 <span class="sd">  """</span>
   <span class="n">batch</span> <span class="o">=</span> <span class="n">_Rows</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
   <span class="n">rows</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">answered</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
@@ -1441,17 +1505,16 @@
   <span class="n">numpy</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">evaluations</span><span class="p">,</span> <span class="n">rows</span><span class="p">[</span><span class="n">scans</span><span class="o">.</span><span class="n">owner</span><span class="p">],</span> <span class="n">scans</span><span class="o">.</span><span class="n">used</span><span class="p">)</span>
   <span class="n">settled</span> <span class="o">=</span> <span class="n">scans</span><span class="o">.</span><span class="n">settled</span>
   <span class="n">theta</span><span class="p">[</span><span class="n">rows</span><span class="p">[</span><span class="n">settled</span><span class="p">]]</span> <span class="o">=</span> <span class="n">scans</span><span class="o">.</span><span class="n">only_candidate</span><span class="p">(</span><span class="n">bounds</span><span class="p">)[</span><span class="n">settled</span><span class="p">]</span>
+  <span class="n">ranking</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">_no_warnings</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
   <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="n">settled</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">():</span>
     <span class="n">row</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rows</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
     <span class="n">examinee</span> <span class="o">=</span> <span class="n">_Examinee</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">matrix</span><span class="p">[</span><span class="n">row</span><span class="p">,</span> <span class="n">batch</span><span class="o">.</span><span class="n">answered</span><span class="p">[</span><span class="n">row</span><span class="p">]],</span> <span class="n">items</span><span class="p">[</span><span class="n">batch</span><span class="o">.</span><span class="n">answered</span><span class="p">[</span><span class="n">row</span><span class="p">]])</span>
-    <span class="n">found</span><span class="p">,</span> <span class="n">ranking_evaluations</span><span class="p">,</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">_most_likely</span><span class="p">(</span>
+    <span class="n">theta</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="n">ranking_evaluations</span><span class="p">,</span> <span class="n">ranking</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">_most_likely</span><span class="p">(</span>
       <span class="n">examinee</span><span class="o">.</span><span class="n">modified_score_at</span><span class="p">,</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">scans</span><span class="o">.</span><span class="n">candidates</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">bounds</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="n">theta</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">=</span> <span class="n">found</span>
     <span class="n">evaluations</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">+=</span> <span class="n">ranking_evaluations</span>
-    <span class="n">_warn_ranking</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">messages</span><span class="p">)</span>
   <span class="k">return</span> <span class="n">AbilityEstimates</span><span class="p">(</span>
-    <span class="n">theta</span><span class="p">,</span> <span class="n">_inverse_root_information</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">theta</span><span class="p">),</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="n">theta</span><span class="p">,</span> <span class="n">_inverse_root_information</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">theta</span><span class="p">),</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">theta</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">ranking</span><span class="p">)</span>
   <span class="p">)</span>
 
 
@@ -1512,20 +1575,22 @@
     <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">roots</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">of_row</span><span class="p">(</span><span class="n">k</span><span class="p">)]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="o">+</span> <span class="n">_outward_bounds</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">bounds</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_most_likely</span><span class="p">(</span><span class="n">score</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">],</span> <span class="n">low</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_most_likely</span><span class="p">(</span>
+  <span class="n">score</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">],</span> <span class="n">low</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="ne">Warning</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
 <span class="w">  </span><span class="sd">"""Return the candidate of largest weighted likelihood, the score evaluations spent, and quad's warnings."""</span>
   <span class="c1"># The modified score is the derivative of the weighted log-likelihood, so its integral from the lower bound ranks the</span>
   <span class="c1"># candidates by weighted likelihood</span>
   <span class="n">heights</span> <span class="o">=</span> <span class="p">[]</span>
   <span class="n">evaluations</span> <span class="o">=</span> <span class="mi">0</span>
-  <span class="n">messages</span> <span class="o">=</span> <span class="p">[]</span>
+  <span class="n">found</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="ne">Warning</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
   <span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
     <span class="c1"># with full_output, quad returns its convergence warning instead of raising it</span>
     <span class="n">height</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">info</span><span class="p">,</span> <span class="o">*</span><span class="n">message</span> <span class="o">=</span> <span class="n">quad</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">candidate</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">full_output</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">heights</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">height</span><span class="p">)</span>
     <span class="n">evaluations</span> <span class="o">+=</span> <span class="n">info</span><span class="p">[</span><span class="s2">"neval"</span><span class="p">]</span>
-    <span class="n">messages</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">message</span><span class="p">[:</span><span class="mi">1</span><span class="p">])</span>
-  <span class="k">return</span> <span class="n">candidates</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">heights</span><span class="p">))],</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">messages</span>
+    <span class="n">found</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">IntegrationWarning</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">message</span><span class="p">[:</span><span class="mi">1</span><span class="p">])</span>
+  <span class="k">return</span> <span class="n">candidates</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">heights</span><span class="p">))],</span> <span class="n">evaluations</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">found</span><span class="p">)</span>
 </pre></div>
 
                 </article>
