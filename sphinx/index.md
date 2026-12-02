@@ -40,7 +40,7 @@ tests, is built on them.
 - New to item response theory? The {doc}`introduction` explains the models and how calibration
   works, and {doc}`terms-and-notation` lists the terms and symbols.
 - {doc}`methods/index`: each method, with its formulas, its sources and the origin of each default.
-- The {doc}`api/index` and the {doc}`architecture_decisions`.
+- The {doc}`api/index`, the `irtlib` command ({doc}`api/cli`) and the {doc}`architecture_decisions`.
 - The [backlog](https://github.com/douglasrizzo/irtlib/blob/dev/backlog/README.md): the methods
   planned next, and every other piece of planned work.
 

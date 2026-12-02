@@ -19,8 +19,6 @@ The folders:
 - `irt/`: item response functions and their derivatives;
 - `estimation/`: calibration methods;
 - `fit/`: item fit;
-- `interface/`: how people reach irtlib's objects besides calling them: their printed forms, their
-  files and the command line;
 - `maintenance/`: releases, documentation and tooling;
 - `scope/`: work outside the scope ADR-0001 sets.
 
@@ -40,7 +38,7 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 
 <!-- backlog-index:start -->
 
-19 cards: 6 ready, 4 needs-research, 2 needs-decision, 3 blocked, 4 parked.
+18 cards: 5 ready, 4 needs-research, 2 needs-decision, 3 blocked, 4 parked.
 
 ## Waiting for the maintainer
 
@@ -54,7 +52,6 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 | Card | Area | Kind | Status | Effort | Blocked by | Raised by |
 |---|---|---|---|---|---|---|
 | [Find sources for the claims and defaults that have none on the shelf](discovery/sources-wanted.md) | discovery | research | needs-research | S |  | maintainer on 2026-11-27 |
-| [Add a command line that calibrates, scores and checks fit from files](interface/cli.md) | interface | feature | ready | L |  | maintainer on 2026-12-02 |
 | [Publish releases to PyPI with trusted publishing](maintenance/pypi-publishing.md) | maintenance | maintenance | ready | M |  | setup of irtlib |
 | [Write the guides](maintenance/docs-guides.md) | maintenance | docs | ready | L |  | maintainer on 2026-11-28 |
 | [Write the tutorial notebooks](maintenance/notebooks.md) | maintenance | docs | ready | M |  | setup of irtlib |
