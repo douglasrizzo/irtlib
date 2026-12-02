@@ -164,6 +164,8 @@ efficient when no candidate is true {cite:p}`Vrieze2012{Pages 10-11}`.
 - {mod}`irtlib.drawing` draws responses from the model, for simulation and parameter-recovery
   studies. Every function that draws random numbers takes them from its `rng` argument
   ({doc}`/adr/0005-random-numbers`).
+- {mod}`irtlib.files` saves and loads the responses, the ability estimates and a calibration, and the
+  `irtlib` command ({doc}`/api/cli`) runs calibration, scoring and fit on these files from a shell.
 
 ## References
 

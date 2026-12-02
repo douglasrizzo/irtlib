@@ -42,6 +42,10 @@ dependencies = [
 requires-python = ">=3.12"
 readme = "README.md"
 
+[project.scripts]
+# the irtlib command (ADR-0019)
+irtlib = "irtlib.cli:main"
+
 [project.optional-dependencies]
 # irtlib.plot, the only module that imports matplotlib (ADR-0011). matplotlib before 3.10.7 warns about deprecated
 # pyparsing 3.3 names on import, which the tests turn into errors.
@@ -154,6 +158,7 @@ ignore-one-line-docstrings = true
 
 [tool.ruff.lint.per-file-ignores]
 "src/irtlib/typing.py" = ["TID251"]  # the one module that defines the array aliases
+"src/irtlib/cli.py" = ["T201"]  # the command line prints its results (ADR-0019)
 "tests/*" = [
   "ANN",      # Test fixture wiring and local helpers do not need exhaustive annotations
   "ARG005",   # Mocked call signatures often intentionally ignore parameters
@@ -245,7 +250,8 @@ type = "layers"
 containers = ["irtlib"]
 exhaustive = true  # every new top-level module must be placed in a layer
 layers = [
-  "plot",  # draws every other module's results; nothing in irtlib imports it
+  "__main__",  # python -m irtlib, which runs the command line
+  "cli | plot",  # the command line calls the API; the plots draw its results; nothing in irtlib imports either
   "comparison | files | fit",  # "|": siblings that never import each other
   "mcmc",  # Markov chain Monte Carlo takes marginal maximum likelihood's priors and marginal log-likelihood
   "cml | jml | mml",
@@ -266,6 +272,7 @@ source_modules = [
   "irtlib.bank",
   "irtlib.calibration",
   "irtlib.classical",
+  "irtlib.cli",
   "irtlib.cml",
   "irtlib.comparison",
   "irtlib.drawing",
@@ -277,6 +284,7 @@ source_modules = [
   "irtlib.mml",
   "irtlib.quadrature",
   "irtlib.typing",
+  "irtlib.__main__",
   "irtlib._m_step",
   "irtlib._responses",
   "irtlib._csv",
