@@ -822,7 +822,7 @@ class TestFallback:
 
     The second row falls back to the WLE, whose ranking integral does not converge. Catching the fallback's warnings to
     issue them again swaps the process's warning filters, which clears Python's record of the warnings shown, so the
-    warning was shown at every call.
+    warning would be shown at every call.
     """
     items = np.array([[1.0, 0.0, 0.0, 1.0], [200.0, 0.0, 0.2, 1.0]])
     responses = np.array([[1.0, 0.0], [_NAN, 0.0]])
@@ -840,7 +840,7 @@ class TestFallback:
     """A warning the fallback issues itself, outside its estimates, reaches the caller as issued, however many rows.
 
     Only the warnings of its estimates name the caller's rows. Renaming or prefixing the fallback's own warnings would
-    put a row on a message that may not be about one, as for one row replaced it did and for two it did not.
+    put a row on a message that may not be about one.
     """
 
     def fallback(responses: FloatArray, items: FloatArray) -> AbilityEstimates:

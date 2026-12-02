@@ -9,7 +9,8 @@ Accepted 2026-12-02
 An ability estimator warns about one examinee's estimate: the weighted likelihood when a ranking
 integral does not converge, maximum likelihood when its search cannot settle whether a larger
 likelihood lies beyond its range. The warning pointed at the caller's line, past irtlib's own frames,
-and the weighted likelihood's began "examinee in row 0: " whatever the matrix.
+and the weighted likelihood's named the examinee's row even in a matrix of one row:
+"examinee in row 0: ".
 
 catsim estimates one examinee per call, a matrix of one row, so its users read a row they never
 passed, and catsim could not word the message for its own session. A Python warning reaches the code
@@ -21,7 +22,8 @@ on 2026-12-02 that the warnings stay, and that the result also returns them.
 
 ## Decision
 
-- **Every warning is issued**, from the line that called irtlib, as before; no setting turns it off.
+- **Every warning about a returned estimate is issued**, from the line that called irtlib; no
+  setting turns it off.
 - **The row** begins a warning about one examinee only when the response matrix has more than one.
 - **The result keeps them.** `AbilityEstimates.warnings` holds, for each examinee, the warnings
   issued about its estimate, as `Warning` instances of the category issued, without the row: a
@@ -37,15 +39,18 @@ on 2026-12-02 that the warnings stay, and that the result also returns them.
 - A direct caller sees every warning once per line under the default filters, with the row that
   locates the examinee in its matrix.
 - catsim has the warnings of its examinee as data, without catching anything.
-- A fallback's warnings, and a joint calibration's, carry the caller's rows; a warning that a
-  user's fallback issues itself, outside its estimates, passes through unchanged.
-- An estimator that adds a warning about an examinee puts it in its result, and issues it through
-  the shared helper, which applies the row rule and the context variable.
+- A package that estimates through irtlib sees irtlib's warning at its own call into irtlib,
+  besides any warning it words from the result.
+- A fallback's warnings, and a joint calibration's, carry the caller's rows. A user's fallback
+  reports through the estimates it returns: the warnings of irtlib estimators it calls are issued
+  only if it returns them, those it issues itself pass through unchanged, and an estimator it runs
+  in another thread, outside the context variable, issues its own with that thread's rows.
+- A new warning about an examinee goes into the result and through the shared helper.
 
 ## Alternatives Considered
 
 - A `skip_file_prefixes` argument, catsim's directory added to irtlib's, so the warning points past
-  catsim: the warning keeps irtlib's words, and catsim still cannot word it for its session.
+  catsim: it fixes the warning's location alone, keeping irtlib's words.
 - A setting that turns the warnings off: a caller who sets it to read the result loses them for
   every other reader, and the maintainer wants them issued always.
 - Warnings returned only: a researcher calling irtlib directly would miss them.

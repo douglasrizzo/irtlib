@@ -103,8 +103,8 @@ class AbilityEstimates:
       For each examinee, whether its estimate, standard error, evaluations and warnings are those of the fallback
       estimator of :py:func:`maximum_likelihood`; False everywhere for the other estimators.
   warnings : tuple[tuple[Warning, ...], ...]
-      For each examinee, the warnings the estimator issued about its estimate, each a :py:class:`Warning` of the
-      category issued, whose message leaves out the examinee's row; empty where there are none.
+      For each examinee, the warnings about its estimate, each a :py:class:`Warning` of the category it is issued
+      with, whose message leaves out the examinee's row; empty where there are none.
   """
 
   theta: FloatArray
@@ -545,16 +545,17 @@ def maximum_likelihood(
       An estimator called as ``fallback(responses, items)``, once, on the rows whose estimate is not finite, such as
       ``functools.partial(expected_a_posteriori, log_prior=normal_log_prior(0.0, 1.0))``; its estimates, standard
       errors, evaluation counts and warnings replace theirs, and ``from_fallback`` marks them. The warnings of its
-      estimates are issued with the rows of ``responses``; a warning it issues itself passes through unchanged. Default
-      is None, which keeps them.
+      estimates are issued with the rows of ``responses``, and those of irtlib's estimators it calls only through them:
+      a warning it issues itself passes through unchanged, and an estimator it runs in another thread issues its own.
+      Default is None, which keeps them.
   tol : float, optional
       The absolute tolerance of the search, in the ability scale. Default is 1e-6.
 
   Returns
   -------
   AbilityEstimates
-      The estimates, their standard errors, and the number of evaluations of each examinee's likelihood or of its
-      derivatives.
+      The estimates, their standard errors, the number of evaluations of each examinee's likelihood or of its
+      derivatives, each examinee's warnings, and which rows the fallback gave.
 
   Raises
   ------
