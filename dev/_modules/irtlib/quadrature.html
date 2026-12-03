@@ -920,6 +920,77 @@
   <span class="n">mean</span> <span class="o">=</span> <span class="n">posterior_mean</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">nodes</span><span class="p">)</span>
   <span class="k">return</span> <span class="p">(</span><span class="n">post</span> <span class="o">*</span> <span class="p">(</span><span class="n">nodes</span> <span class="o">-</span> <span class="n">mean</span><span class="p">[:,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">])</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span></div>
 
+
+
+<div class="viewcode-block" id="expected_posterior_variance">
+<a class="viewcode-back" href="../../methods/models/quadrature.html#irtlib.quadrature.expected_posterior_variance">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">expected_posterior_variance</span><span class="p">(</span><span class="n">post</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">nodes</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">probabilities</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return the variance each examinee's posterior is expected to have after one more response to each item.</span>
+
+<span class="sd">  For each examinee and item, the posterior is updated with a correct and with an incorrect response to the item, and</span>
+<span class="sd">  the variances of the two updated posteriors are averaged, each weighted by the probability the examinee's posterior</span>
+<span class="sd">  predicts for its response. A response that the posterior predicts with probability 0 adds nothing. Identical columns</span>
+<span class="sd">  of ``probabilities`` give identical values, bit for bit. The :doc:`/methods/models/quadrature` page gives the</span>
+<span class="sd">  definition and its sources.</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  post : numpy.ndarray</span>
+<span class="sd">      Posterior probabilities, shape ``(examinees, nodes)``, as :py:func:`posterior` returns.</span>
+<span class="sd">  nodes : numpy.ndarray</span>
+<span class="sd">      The nodes the probabilities refer to, shape ``(nodes,)``.</span>
+<span class="sd">  probabilities : numpy.ndarray</span>
+<span class="sd">      Each item's probability of a correct response at each node, shape ``(nodes, items)``, as</span>
+<span class="sd">      :py:func:`irtlib.irt.icc` returns for the nodes.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  numpy.ndarray</span>
+<span class="sd">      The expected posterior variances, shape ``(examinees, items)``.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``nodes`` is not one-dimensional, ``post`` is not of shape ``(examinees, nodes)`` or ``probabilities`` is not</span>
+<span class="sd">      of shape ``(nodes, items)``.</span>
+
+<span class="sd">  Examples</span>
+<span class="sd">  --------</span>
+<span class="sd">  &gt;&gt;&gt; import numpy</span>
+<span class="sd">  &gt;&gt;&gt; post = numpy.array([[0.2, 0.8], [0.5, 0.5]])</span>
+<span class="sd">  &gt;&gt;&gt; expected_posterior_variance(post, numpy.array([-1.0, 1.0]), numpy.array([[0.2], [0.8]])).round(4)</span>
+<span class="sd">  array([[0.4706],</span>
+<span class="sd">         [0.64  ]])</span>
+<span class="sd">  """</span>
+  <span class="n">n_nodes</span> <span class="o">=</span> <span class="n">nodes</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">nodes</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
+  <span class="k">if</span> <span class="p">(</span>
+    <span class="n">n_nodes</span> <span class="ow">is</span> <span class="kc">None</span>
+    <span class="ow">or</span> <span class="n">post</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="n">_POSTERIOR_NDIM</span>
+    <span class="ow">or</span> <span class="n">post</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">n_nodes</span>
+    <span class="ow">or</span> <span class="n">probabilities</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="n">_POSTERIOR_NDIM</span>
+    <span class="ow">or</span> <span class="n">probabilities</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">n_nodes</span>
+  <span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+      <span class="s2">"post must have one row per examinee and one column per node, and probabilities one row per node and one column "</span>
+      <span class="sa">f</span><span class="s2">"per item, for one-dimensional nodes; got post </span><span class="si">{</span><span class="n">post</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">, nodes </span><span class="si">{</span><span class="n">nodes</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> and probabilities "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">probabilities</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">column</span> <span class="o">=</span> <span class="n">nodes</span><span class="p">[:,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
+  <span class="n">responses</span> <span class="o">=</span> <span class="p">(</span><span class="n">probabilities</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">probabilities</span><span class="p">)</span>
+  <span class="n">expected</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">post</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">probabilities</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+  <span class="c1"># one examinee at a time, so that memory stays at the nodes-by-items arrays below, whatever the number of examinees</span>
+  <span class="k">for</span> <span class="n">examinee</span><span class="p">,</span> <span class="n">masses</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">post</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">likelihood</span> <span class="ow">in</span> <span class="n">responses</span><span class="p">:</span>
+      <span class="c1"># The posterior times the probability of the response at each node: its sum over the nodes is the response's</span>
+      <span class="c1"># predicted probability, and its sums over the node axis, not matrix products, round identical items alike.</span>
+      <span class="n">joint</span> <span class="o">=</span> <span class="n">masses</span><span class="p">[:,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span> <span class="o">*</span> <span class="n">likelihood</span>
+      <span class="n">predicted</span> <span class="o">=</span> <span class="n">joint</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+      <span class="n">mean</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">divide</span><span class="p">((</span><span class="n">joint</span> <span class="o">*</span> <span class="n">column</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">predicted</span><span class="p">,</span> <span class="n">out</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">predicted</span><span class="p">),</span> <span class="n">where</span><span class="o">=</span><span class="n">predicted</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+      <span class="c1"># the predicted probability times the updated posterior's variance, 0 for a response predicted with probability 0</span>
+      <span class="n">expected</span><span class="p">[</span><span class="n">examinee</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">joint</span> <span class="o">*</span> <span class="p">(</span><span class="n">column</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">expected</span></div>
+
 </pre></div>
 
                 </article>
