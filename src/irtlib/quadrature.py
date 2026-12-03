@@ -474,3 +474,71 @@ def posterior_variance(post: FloatArray, nodes: FloatArray) -> FloatArray:
   """
   mean = posterior_mean(post, nodes)
   return (post * (nodes - mean[:, numpy.newaxis]) ** 2).sum(axis=1)
+
+
+def expected_posterior_variance(post: FloatArray, nodes: FloatArray, probabilities: FloatArray) -> FloatArray:
+  """Return the variance each examinee's posterior is expected to have after one more response to each item.
+
+  For each examinee and item, the posterior is updated with a correct and with an incorrect response to the item, and
+  the variances of the two updated posteriors are averaged, each weighted by the probability the examinee's posterior
+  predicts for its response. A response that the posterior predicts with probability 0 adds nothing. Identical columns
+  of ``probabilities`` give identical values, bit for bit. The :doc:`/methods/models/quadrature` page gives the
+  definition and its sources.
+
+  Parameters
+  ----------
+  post : numpy.ndarray
+      Posterior probabilities, shape ``(examinees, nodes)``, as :py:func:`posterior` returns.
+  nodes : numpy.ndarray
+      The nodes the probabilities refer to, shape ``(nodes,)``.
+  probabilities : numpy.ndarray
+      Each item's probability of a correct response at each node, shape ``(nodes, items)``, as
+      :py:func:`irtlib.irt.icc` returns for the nodes.
+
+  Returns
+  -------
+  numpy.ndarray
+      The expected posterior variances, shape ``(examinees, items)``.
+
+  Raises
+  ------
+  ValueError
+      If ``nodes`` is not one-dimensional, ``post`` is not of shape ``(examinees, nodes)`` or ``probabilities`` is not
+      of shape ``(nodes, items)``.
+
+  Examples
+  --------
+  >>> import numpy
+  >>> post = numpy.array([[0.2, 0.8], [0.5, 0.5]])
+  >>> expected_posterior_variance(post, numpy.array([-1.0, 1.0]), numpy.array([[0.2], [0.8]])).round(4)
+  array([[0.4706],
+         [0.64  ]])
+  """
+  n_nodes = nodes.shape[0] if nodes.ndim == 1 else None
+  if (
+    n_nodes is None
+    or post.ndim != _POSTERIOR_NDIM
+    or post.shape[1] != n_nodes
+    or probabilities.ndim != _POSTERIOR_NDIM
+    or probabilities.shape[0] != n_nodes
+  ):
+    msg = (
+      "post must have one row per examinee and one column per node, and probabilities one row per node and one column "
+      f"per item, for one-dimensional nodes; got post {post.shape}, nodes {nodes.shape} and probabilities "
+      f"{probabilities.shape}"
+    )
+    raise ValueError(msg)
+  column = nodes[:, numpy.newaxis]
+  responses = (probabilities, 1.0 - probabilities)
+  expected = numpy.zeros((post.shape[0], probabilities.shape[1]))
+  # one examinee at a time, so that the arrays below are nodes by items, whatever the number of examinees
+  for examinee, masses in enumerate(post):
+    for likelihood in responses:
+      # The posterior times the probability of the response at each node: its sum over the nodes is the response's
+      # predicted probability, and its sums over the node axis, not matrix products, round identical items alike.
+      joint = masses[:, numpy.newaxis] * likelihood
+      predicted = joint.sum(axis=0)
+      mean = numpy.divide((joint * column).sum(axis=0), predicted, out=numpy.zeros_like(predicted), where=predicted > 0)
+      # the predicted probability times the updated posterior's variance, 0 for a response predicted with probability 0
+      expected[examinee] += (joint * (column - mean) ** 2).sum(axis=0)
+  return expected
