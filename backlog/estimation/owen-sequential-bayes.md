@@ -56,6 +56,10 @@ in order.
   $b = -1.5$, both with $a = 2.5$, mirror each other about the mean of a $\mathcal{N}(0, 1)$ prior.
   EAP gives 0 in either order. The chained integrals give about 0.17 with the correct response
   first and about −0.17 with it second; the function must match both.
+- **Direction:** over random items and priors, one correct response never moves the mean down, and
+  one incorrect response never moves it up, beyond rounding. In 20,000 random updates of catsim's
+  computation (slopes from $10^{-6}$ to $10^3$, prior standard deviations from $10^{-4}$ to 3), the
+  largest move against the response was $1.2 \times 10^{-13}$ prior standard deviations.
 - **The matrix:** a row gives the same estimate alone as in any matrix, and a NaN column is skipped
   as if absent.
 - **No parity case** is planned: the card names no reference implementation to compare with.
@@ -70,8 +74,8 @@ in order.
 
 **Module:** `irtlib.ability.sequential_bayes` (planned)
 **Reference:** Owen (1975), as described by Jensema (1977) and McBride (1977)
-**Last validated:** 2026-12-03, against Jensema (1977) and McBride (1977) on the paper shelf, and
-catsim's `OwenEstimator` at e3cf0ee9.
+**Last validated:** 2026-12-03, against Jensema (1977), McBride (1977) and van der Linden (1998) on
+the paper shelf, and catsim's `OwenEstimator` at e3cf0ee9.
 **Implementation guidance:** written against ADR-0010, ADR-0014 and ADR-0016 on 2026-12-03.
 
 ## Motivation
@@ -79,7 +83,10 @@ catsim's `OwenEstimator` at e3cf0ee9.
 Owen's sequential Bayesian procedure (Owen, 1975) carries only two numbers from one response to the
 next, a mean and a variance. After each response the posterior is replaced by the normal
 distribution with that mean and variance, which serves as the prior for the next item (McBride,
-1977, p. 122). EAP, by contrast, computes the posterior of all the responses at once.
+1977, p. 122). EAP, by contrast, computes the posterior of all the responses at once. Owen motivated
+the approximation by showing that, for mild bounds on $\theta$, the mean goes to the true ability in
+mean square as the number of items grows, as described by van der Linden (1998, p. 203), who cites
+Owen's (1975) Theorem 2.
 
 The estimate depends on the order of the responses, and it differs from EAP's estimate of the same
 responses under the same prior. Researchers use it to replicate the adaptive-testing studies that
@@ -111,14 +118,19 @@ $$
 $$
 
 The responses enter in the order they were given. The estimate after $n$ responses is
-$\hat{\theta} = \mu_n$, and its standard error is $\sigma_n$ (Jensema, 1977, p. 113).
+$\hat{\theta} = \mu_n$, and its standard error is $\sigma_n$ (Jensema, 1977, p. 113). A correct
+response moves the mean up and an incorrect one moves it down, as van der Linden (1998, p. 215) notes
+of Owen's closed forms; the same holds for any item whose probability rises with ability.
 
 Owen's procedure assumes normal-ogive item characteristic curves with a guessing parameter
 (Jensema, 1977, p. 111, Equations 1 and 2), under which both moments have closed forms (p. 112,
-Equations 7 to 18). irtlib keeps Owen's update but not his model. $P_i(\theta)$ is the
-four-parameter logistic, whose moments have no closed form, so irtlib computes them numerically.
-Owen's procedure also selects the next item, the one of smallest expected posterior variance
-(pp. 112–113, Equations 19 to 22). Selection is catsim's.
+Equations 7 to 18). van der Linden (1998, pp. 214–215, Appendix, Equations A1 to A6) also writes
+out Owen's updates of the mean and variance. irtlib keeps Owen's update but not his model.
+$P_i(\theta)$ is the four-parameter logistic, whose moments have no closed form, so irtlib computes
+them numerically. Jensema selects the next item by its smallest expected posterior variance
+(pp. 112–113, Equations 19 to 22). van der Linden (1998, p. 203) describes Owen's own rule as an item
+whose difficulty lies within a small distance of the current mean (his Equation 9), and the smallest
+expected posterior variance as an alternative Owen mentioned. Selection is catsim's.
 
 ## Implementation
 
@@ -203,6 +215,9 @@ about $0.05\sigma_n$; more nodes reduce the error.
   adaptive mental testing. *Journal of the American Statistical Association*, 70(350), 351–356.
   https://doi.org/10.1080/01621459.1975.10479871. Not openly available; Jensema (1977,
   pp. 111–113) and McBride (1977, p. 122) describe the method.
+- van der Linden, W. J. (1998). Bayesian item selection criteria for adaptive testing.
+  *Psychometrika*, 63(2), 201–216. https://doi.org/10.1007/BF02294775. Not openly available;
+  Jensema (1977) and McBride (1977) describe Owen's method.
 
 ## Implementation Guidance
 
