@@ -16,10 +16,11 @@ import pytest
 from scipy.special import logsumexp
 from scipy.stats import norm
 
-from irtlib import quadrature
+from irtlib import irt, quadrature
 from irtlib.quadrature import (
   GridPrior,
   QuadratureGrid,
+  expected_posterior_variance,
   normal_log_prior,
   posterior,
   posterior_mean,
@@ -47,10 +48,15 @@ def _masses() -> FloatArray:
   return unnormalized / unnormalized.sum()
 
 
+def _icc(items: FloatArray, theta: FloatArray) -> FloatArray:
+  """Return each item's probability of a correct response at each ability, shape (items, abilities)."""
+  a, b, c, d = (items[:, [column]] for column in range(4))
+  return c + (d - c) / (1.0 + np.exp(-a * (theta - b)))
+
+
 def _log_likelihood(responses: FloatArray, items: FloatArray, theta: FloatArray) -> FloatArray:
   """Return each examinee's log-likelihood at each ability, shape (examinees, abilities), skipping NaN responses."""
-  a, b, c, d = (items[:, [column]] for column in range(4))
-  p = c + (d - c) / (1.0 + np.exp(-a * (theta - b)))
+  p = _icc(items, theta)
   answered = ~np.isnan(responses)
   correct = np.where(answered, responses, 0.0)
   return correct @ np.log(p) + (answered - correct) @ np.log1p(-p)
@@ -422,6 +428,111 @@ def test_posterior_mean_and_variance_are_taken_per_examinee() -> None:
 
   np.testing.assert_allclose(posterior_mean(post, nodes), [0.0, 0.3, 1.0], rtol=0, atol=1e-15)
   np.testing.assert_allclose(posterior_variance(post, nodes), [0.5, 0.61, 0.0], rtol=0, atol=1e-15)
+
+
+def test_expected_posterior_variance_of_hand_worked_cases() -> None:
+  """Each examinee's expected posterior variance for each item, on two nodes at -1 and 1, worked by hand.
+
+  The first item answers correctly with probability 0.2 at -1 and 0.8 at 1. From the posterior (0.2, 0.8) it is
+  predicted correct with probability 0.68, giving (1/17, 16/17), of variance 64/289, and incorrect with 0.32, giving
+  (0.5, 0.5), of variance 1: 0.68 * 64/289 + 0.32 = 8/17. From (0.5, 0.5) both responses give a variance of 0.64, and
+  a point mass stays one. The second item, 0.3 at both nodes, leaves each posterior and its variance unchanged. Fails
+  if the responses are weighted by anything but the probabilities the posterior predicts, if an updated variance is
+  centred on the wrong mean, or if examinees and items swap axes.
+  """
+  nodes = np.array([-1.0, 1.0])
+  post = np.array([[0.2, 0.8], [0.5, 0.5], [0.0, 1.0]])
+  probabilities = np.array([[0.2, 0.3], [0.8, 0.3]])
+
+  expected = expected_posterior_variance(post, nodes, probabilities)
+
+  np.testing.assert_allclose(expected, [[8 / 17, 0.64], [0.64, 1.0], [0.0, 0.0]], rtol=0, atol=1e-15)
+
+
+def test_expected_posterior_variance_matches_the_posteriors_of_both_responses_scored_anew() -> None:
+  """It matches each response appended to the examinee's responses, scored anew, weighted by its predicted probability.
+
+  The reference scores the longer response pattern from the start, and predicts each response by the ratio of the
+  marginal likelihoods of the longer and the shorter pattern, on a grid of unequal weights under a normal prior. The
+  examinees answered three items of the 2PL to 4PL, one with a missing response, and one answered none; the candidates
+  are 1PL to 4PL items. Fails if a response's posterior or predicted probability is wrong, or if the incorrect
+  response's probability is not 1 minus the correct one's.
+  """
+  administered = np.array([[1.2, -0.5, 0.0, 1.0], [0.8, 0.3, 0.2, 1.0], [1.6, 1.0, 0.1, 0.95]])
+  responses = np.array([[1.0, 0.0, 1.0], [0.0, 0.0, 0.0], [1.0, 1.0, np.nan], [np.nan, np.nan, np.nan]])
+  candidates = np.array([[1.0, 0.0, 0.0, 1.0], [2.0, -1.0, 0.0, 1.0], [0.7, 1.5, 0.25, 1.0], [1.4, 0.5, 0.15, 0.9]])
+  joint = _masses() * np.exp(_log_likelihood(responses, administered, _NODES))
+
+  expected = expected_posterior_variance(joint / joint.sum(axis=1, keepdims=True), _NODES, _icc(candidates, _NODES).T)
+
+  reference = np.zeros((len(responses), len(candidates)))
+  for item, candidate in enumerate(candidates):
+    for response in (0.0, 1.0):
+      longer = np.column_stack([responses, np.full(len(responses), response)])
+      longer_joint = _masses() * np.exp(_log_likelihood(longer, np.vstack([administered, candidate]), _NODES))
+      updated = longer_joint / longer_joint.sum(axis=1, keepdims=True)
+      variance = (updated * (_NODES - (updated @ _NODES)[:, np.newaxis]) ** 2).sum(axis=1)
+      reference[:, item] += longer_joint.sum(axis=1) / joint.sum(axis=1) * variance
+  np.testing.assert_allclose(expected, reference, rtol=1e-12)
+
+
+def test_expected_posterior_variance_skips_a_response_predicted_with_probability_0() -> None:
+  """A response with no predicted probability adds nothing, rather than NaN from dividing by its probability.
+
+  The posterior has mass only at 0 and 1, where the first item is never answered correctly and the second always is,
+  so each item leaves the posterior, and its variance of 0.25, unchanged. Dividing by the probability 0 returns NaN and
+  warns, which the test suite turns into an error.
+  """
+  nodes = np.array([-1.0, 0.0, 1.0])
+  post = np.array([[0.0, 0.5, 0.5]])
+  probabilities = np.array([[0.3, 0.6], [0.0, 1.0], [0.0, 1.0]])
+
+  expected = expected_posterior_variance(post, nodes, probabilities)
+
+  np.testing.assert_allclose(expected, [[0.25, 0.25]], rtol=0, atol=1e-15)
+
+
+def test_identical_items_have_identical_expected_posterior_variances() -> None:
+  """Copies of one item, in the middle and at the end of 300 items, get the same value for one examinee, bit for bit.
+
+  A caller that picks the item of the smallest value can then find the tied items by equality. The probabilities are
+  the table :py:func:`irtlib.irt.icc` gives at the nodes. Fails if the sums over the nodes are matrix products, which
+  can round one column of that table differently from an identical one.
+  """
+  rng = np.random.default_rng(20261202)
+  n_items = 300
+  items = np.column_stack([
+    rng.uniform(0.5, 2.0, n_items),
+    rng.normal(0.0, 1.0, n_items),
+    rng.uniform(0.0, 0.25, n_items),
+    np.ones(n_items),
+  ])
+  items[[150, 299]] = items[3]
+  grid = QuadratureGrid.uniform()
+  post = posterior(_log_likelihood(np.array([[1.0, 0.0, 1.0]]), items[:3], grid.nodes), grid, normal_log_prior())
+
+  expected = expected_posterior_variance(post, grid.nodes, irt.icc(grid.nodes, items))
+
+  assert expected[0, 3] == expected[0, 150] == expected[0, 299]
+  assert expected[0, 3] < posterior_variance(post, grid.nodes)[0]
+
+
+@pytest.mark.parametrize(
+  ("post", "nodes", "probabilities"),
+  [
+    pytest.param(np.full(3, 1 / 3), np.zeros(3), np.full((3, 2), 0.5), id="one posterior, not a row"),
+    pytest.param(np.full((1, 3), 1 / 3), np.zeros(3), np.full((2, 3), 0.5), id="items by nodes"),
+    pytest.param(np.full((1, 3), 1 / 3), np.zeros(3), np.full(3, 0.5), id="one item, not a column"),
+    pytest.param(np.full((1, 3), 1 / 3), np.zeros(4), np.full((4, 2), 0.5), id="posterior on other nodes"),
+    pytest.param(np.full((1, 3), 1 / 3), np.zeros((3, 1)), np.full((3, 2), 0.5), id="nodes as a column"),
+  ],
+)
+def test_expected_posterior_variance_rejects_arrays_of_the_wrong_shape(
+  post: FloatArray, nodes: FloatArray, probabilities: FloatArray
+) -> None:
+  """A posterior, nodes or probabilities whose shapes do not match are an error, not a broadcast or an IndexError."""
+  with pytest.raises(ValueError, match="one row per examinee and one column per node"):
+    expected_posterior_variance(post, nodes, probabilities)
 
 
 @pytest.mark.parametrize(
