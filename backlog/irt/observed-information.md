@@ -71,8 +71,12 @@ Investigate the points below, then write a feature card from the findings or del
    $$
 
    with $P_i'$ and $P_i''$ the derivatives of the characteristic curve. Its expectation over the
-   response, with $\Pr(u = 1) = P_i$, is Fisher's $P_i'^2 / (P_i(1 - P_i))$. Check the definition
-   against a source on the shelf, or add it to `discovery/sources-wanted.md`.
+   response, with $\Pr(u = 1) = P_i$, is Fisher's $P_i'^2 / (P_i(1 - P_i))$. catR 3.17's `OIi`
+   computes the same quantity for the four-parameter logistic model, in another arrangement of the
+   same terms (catR manual, pp. 68–69; `R/OIi.R`, lines 1–9), and its manual states the equality
+   with Fisher information under the two-parameter model, citing van der Linden (1998). No published
+   source on the shelf writes the per-item formula: add a row to `discovery/sources-wanted.md` if the
+   function is written.
 2. **The form.** A per-item function beside `irt.information`, such as
    `irt.observed_information(theta, responses, items)`, with the responses broadcast as
    `irt.log_likelihood` takes them, or only a test-level sum. The card assumes the per-item function,
@@ -91,7 +95,8 @@ Investigate the points below, then write a feature card from the findings or del
   $a^2 P (1 - P)$: the table's first row.
 - For any four-parameter item, its expectation over the response, with $\Pr(u = 1) = P$, equals
   `irt.information` (the identity under Proposal).
-- The table's three rows, which central finite differences reproduce.
+- The table's three rows, which central finite differences reproduce, and catR 3.17's `OIi` at the
+  same points.
 - It stays finite at abilities far from the difficulty, where $P$ or $1 - P$ underflows.
 
 ## Open Questions
@@ -102,6 +107,9 @@ Investigate the points below, then write a feature card from the findings or del
 
 ## References
 
+- Magis, D., Raîche, G., & Barrada, J. R. catR: Generation of IRT response patterns under
+  computerized adaptive testing, version 3.17. CRAN reference manual and source package.
+  https://CRAN.R-project.org/package=catR.
 - Magis, D., & Raîche, G. (2012). Random generation of response patterns under computerized adaptive
   testing with the R package catR. *Journal of Statistical Software*, 48(8), 1–31.
   https://doi.org/10.18637/jss.v048.i08. Open access.
