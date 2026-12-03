@@ -172,7 +172,7 @@ posterior
 expected posterior variance
 : The variance an examinee's posterior is expected to have after one more response to an item,
   averaged over a correct and an incorrect response, each weighted by the probability the posterior
-  predicts for it. Also called the *predictive posterior variance*. In the API:
+  predicts for it. In the API:
   {func}`~irtlib.quadrature.expected_posterior_variance`.
 
 ## Checking a Calibration
@@ -221,6 +221,7 @@ model comparison
 | $Q$ | number of nodes | |
 | $g_j(X_q)$ | examinee $j$'s posterior mass at node $X_q$ | {func}`~irtlib.quadrature.posterior` |
 | $\tilde{P}_{ij}$ | probability of a correct response to item $i$ that examinee $j$'s posterior predicts | |
+| $\mathrm{Var}_j(\theta \mid u_{ij} = u)$ | variance of examinee $j$'s posterior after a response $u$, not yet given, to item $i$ | |
 | $\beta$, $\beta_i$ | the item parameters drawn by Markov chain Monte Carlo, and those of item $i$ | |
 | $t$ | an iteration of a chain | |
 | $m$, $n$ | number of chains, and of draws each keeps | `chains`, `draws.shape[1]` |

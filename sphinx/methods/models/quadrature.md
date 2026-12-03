@@ -62,9 +62,7 @@ under a quadratic loss, a criterion that Owen proposed as an alternative item se
 {cite:p}`vanderLinden1996{pp. 8, 12}`. van der Linden's form of the criterion weights the two
 variances by the probabilities at the current ability estimate, $P_i(\hat{\theta}_j)$ and
 $Q_i(\hat{\theta}_j)$ {cite:p}`vanderLinden1996{p. 12, Equation 14}`, and names the predicted
-probabilities as a variant {cite:p}`vanderLinden1996{p. 13}`. irtlib takes the predicted
-probabilities, as Choi and Swartz do, so the expected posterior variance depends on the posterior
-alone.
+probabilities as a variant {cite:p}`vanderLinden1996{p. 13}`.
 
 ## Implementation
 
@@ -94,9 +92,12 @@ posterior's variance on the same nodes, as {func}`~irtlib.quadrature.posterior_v
 posterior's. A response that the posterior predicts with probability 0, where the item's probability
 is 0 or 1 at every node with mass, adds nothing to the average.
 
-**Departure from the source.** Bock and Mislevy apply Sheppard's correction to the posterior
+**Departures from the sources.** Bock and Mislevy apply Sheppard's correction to the posterior
 variance {cite:p}`Bock1982{p. 433}`; neither {func}`~irtlib.quadrature.posterior_variance` nor
-{func}`~irtlib.quadrature.expected_posterior_variance` does.
+{func}`~irtlib.quadrature.expected_posterior_variance` does. The expected posterior variance weights
+the two responses by the probabilities the posterior predicts, as Choi and Swartz do, rather than
+by the probabilities at the ability estimate of van der Linden's Equation 14, so it depends on the
+posterior alone.
 
 :::{dropdown} Comparison with mirt and catR
 

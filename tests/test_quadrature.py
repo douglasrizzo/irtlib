@@ -496,8 +496,8 @@ def test_identical_items_have_identical_expected_posterior_variances() -> None:
   """Copies of one item, in the middle and at the end of 300 items, get the same value for one examinee, bit for bit.
 
   A caller that picks the item of the smallest value can then find the tied items by equality. The probabilities are
-  the table :py:func:`irtlib.irt.icc` gives at the nodes. Fails if the sums over the nodes are matrix products: on
-  2026-12-02, NumPy's product of one row and that table rounded its last column differently from an identical one.
+  the table :py:func:`irtlib.irt.icc` gives at the nodes. Fails if the sums over the nodes are matrix products, which
+  can round one column of that table differently from an identical one.
   """
   rng = np.random.default_rng(20261202)
   n_items = 300

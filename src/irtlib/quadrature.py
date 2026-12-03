@@ -531,7 +531,7 @@ def expected_posterior_variance(post: FloatArray, nodes: FloatArray, probabiliti
   column = nodes[:, numpy.newaxis]
   responses = (probabilities, 1.0 - probabilities)
   expected = numpy.zeros((post.shape[0], probabilities.shape[1]))
-  # one examinee at a time, so that the arrays below are nodes by items, whatever the number of examinees
+  # one examinee at a time, so that memory stays at the nodes-by-items arrays below, whatever the number of examinees
   for examinee, masses in enumerate(post):
     for likelihood in responses:
       # The posterior times the probability of the response at each node: its sum over the nodes is the response's
