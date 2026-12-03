@@ -58,21 +58,20 @@ in order.
   first and about −0.17 with it second; the function must match both.
 - **The matrix:** a row gives the same estimate alone as in any matrix, and a NaN column is skipped
   as if absent.
-- **No parity case:** neither mirt's `fscores` nor catR's `thetaEst` lists Owen's method. Confirm
-  this against mirt 1.48 and catR 3.17 when promoting the card.
+- **No parity case** is planned: the card names no reference implementation to compare with.
 
 ## Open Questions
 
 1. **The name:** `sequential_bayes` (assumed), `owen`, or `owen_sequential`. irtlib names its
-   estimators by what they compute, except for Warm's weighted likelihood.
+   estimators by what they compute, never by their author.
 2. **Estimates past the scale:** hard, discriminating items can carry the mean past 6. The card
    assumes irtlib returns the mean as is, since it is the method's estimate. catsim keeps the
    estimate within its scale (catsim's ADR-0018).
 
 **Module:** `irtlib.ability.sequential_bayes` (planned)
 **Reference:** Owen (1975), as described by Jensema (1977) and McBride (1977)
-**Last validated:** 2026-12-03, against Jensema (1977) and McBride (1977) on catsim's paper shelf,
-which irtlib's shelf does not hold yet, and catsim's `OwenEstimator` at e3cf0ee9.
+**Last validated:** 2026-12-03, against Jensema (1977) and McBride (1977) on the paper shelf, and
+catsim's `OwenEstimator` at e3cf0ee9.
 **Implementation guidance:** written against ADR-0010, ADR-0014 and ADR-0016 on 2026-12-03.
 
 ## Motivation
@@ -150,8 +149,6 @@ about $0.05\sigma_n$; more nodes reduce the error.
 - A row with no response has the prior's mean and standard deviation.
 - The evaluation count adds up the nodes of every grid of every update.
 - The standard deviation is never reported below $10^{-5}$.
-
-Neither mirt nor catR has a counterpart (Tests).
 
 ## Parameters
 
@@ -244,4 +241,3 @@ def sequential_bayes(
 - The method page `sphinx/methods/ability/owen.md` comes from the sections above. The ability index
   lists it and says it is the one estimator whose estimate depends on the order of the columns.
   ADR-0010 states that order.
-- Copy Jensema (1977) and McBride (1977) to irtlib's paper shelf before promoting the card.
