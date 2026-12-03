@@ -74,9 +74,9 @@ Investigate the points below, then write a feature card from the findings or del
    response, with $\Pr(u = 1) = P_i$, is Fisher's $P_i'^2 / (P_i(1 - P_i))$. catR 3.17's `OIi`
    computes the same quantity for the four-parameter logistic model, in another arrangement of the
    same terms (catR manual, pp. 68–69; `R/OIi.R`, lines 1–9), and its manual states the equality
-   with Fisher information under the two-parameter model, citing van der Linden (1998). No published
-   source on the shelf writes the per-item formula: add a row to `discovery/sources-wanted.md` if the
-   function is written.
+   with Fisher information under the two-parameter model, citing van der Linden (1998). No journal
+   article or book on the shelf writes the per-item formula: add a row to
+   `discovery/sources-wanted.md` if the function is written.
 2. **The form.** A per-item function beside `irt.information`, such as
    `irt.observed_information(theta, responses, items)`, with the responses broadcast as
    `irt.log_likelihood` takes them, or only a test-level sum. The card assumes the per-item function,
