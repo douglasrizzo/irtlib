@@ -1,7 +1,7 @@
 # Quadrature and Ability Priors
 
 :API: {py:mod}`irtlib.quadrature`
-:Sources: {cite:t}`Bock1982`; {cite:t}`Bock1981`; {cite:t}`vanderLinden1998`; {cite:t}`Choi2009`; {cite:t}`vanderLinden1996`
+:Sources: {cite:t}`Bock1982`; {cite:t}`Bock1981`; {cite:t}`Choi2009`; {cite:t}`vanderLinden1998`; {cite:t}`vanderLinden1996`
 
 ## Motivation
 
