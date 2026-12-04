@@ -1,7 +1,7 @@
 # Quadrature and Ability Priors
 
 :API: {py:mod}`irtlib.quadrature`
-:Sources: {cite:t}`Bock1982`; {cite:t}`Bock1981`; {cite:t}`Choi2009`; {cite:t}`vanderLinden1996`
+:Sources: {cite:t}`Bock1982`; {cite:t}`Bock1981`; {cite:t}`Choi2009`; {cite:t}`vanderLinden1998`; {cite:t}`vanderLinden1996`
 
 ## Motivation
 
@@ -13,7 +13,7 @@ ability estimation.
 
 An adaptive test asks one more question of the posterior: how much would one more item narrow it?
 The expected posterior variance answers it for each item before the item is given, and the item that
-narrows the posterior most is a choice for the next item {cite:p}`vanderLinden1996{p. 12}`.
+narrows the posterior most is a choice for the next item {cite:p}`vanderLinden1998{p. 206}`.
 
 ## Definition
 
@@ -50,7 +50,7 @@ $$
 $$
 
 and the expected posterior variance of item $i$ averages the two variances over that prediction
-{cite:p}`Choi2009{Equation 4}`:
+{cite:p}`vanderLinden1998{p. 206, Equations 13 and 15}`; {cite:p}`Choi2009{Equation 4}`:
 
 $$
 \tilde{P}_{ij}\,\mathrm{Var}_j(\theta \mid u_{ij} = 1)
@@ -58,11 +58,12 @@ $$
 $$
 
 Selecting the item with the smallest expected posterior variance minimizes the preposterior risk
-under a quadratic loss, a criterion that Owen proposed as an alternative item selection rule
-{cite:p}`vanderLinden1996{pp. 8, 12}`. van der Linden's form of the criterion weights the two
-variances by the probabilities at the current ability estimate, $P_i(\hat{\theta}_j)$ and
-$Q_i(\hat{\theta}_j)$ {cite:p}`vanderLinden1996{p. 12, Equation 14}`, and names the predicted
-probabilities as a variant {cite:p}`vanderLinden1996{p. 13}`.
+under a quadratic loss, a criterion that Owen mentioned as an alternative item selection rule
+{cite:p}`vanderLinden1998{p. 203}`. The research report that preceded van der Linden's article
+weights the two variances by the probabilities at the current ability estimate instead,
+$P_i(\hat{\theta}_j)$ and $Q_i(\hat{\theta}_j)$ {cite:p}`vanderLinden1996{p. 12, Equation 14}`, and
+names the predicted probabilities as a variant {cite:p}`vanderLinden1996{p. 13}`. With the predicted
+probabilities, the expected posterior variance depends on the posterior alone.
 
 ## Implementation
 
@@ -94,10 +95,7 @@ is 0 or 1 at every node with mass, adds nothing to the average.
 
 **Departures from the sources.** Bock and Mislevy apply Sheppard's correction to the posterior
 variance {cite:p}`Bock1982{p. 433}`; neither {func}`~irtlib.quadrature.posterior_variance` nor
-{func}`~irtlib.quadrature.expected_posterior_variance` does. The expected posterior variance weights
-the two responses by the probabilities the posterior predicts, as Choi and Swartz do, rather than
-by the probabilities at the ability estimate of van der Linden's Equation 14, so it depends on the
-posterior alone.
+{func}`~irtlib.quadrature.expected_posterior_variance` does.
 
 :::{dropdown} Comparison with mirt and catR
 
@@ -106,7 +104,7 @@ posterior alone.
   deviation written out, on the same nodes and weights, within a relative $10^{-10}$, before irtlib
   is compared with them ({doc}`ADR-0003 </adr/0003-mirt-as-the-reference>`).
 - catR 3.17's `EPV` weights the two updated variances by the probabilities at the ability estimate
-  it is given, as van der Linden's Equation 14 does {cite:p}`Magis2022{p. 17}`, so its values differ
+  it is given, as van der Linden's report does {cite:p}`Magis2022{p. 17}`, so its values differ
   from those of {func}`~irtlib.quadrature.expected_posterior_variance`.
 :::
 
