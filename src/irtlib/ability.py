@@ -45,7 +45,7 @@ from ._search import (
   _Rows,
 )
 from ._text import Column, counted, listed, summary, table
-from .irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED, _curve
+from .irt import THETA_MAX_EXTENDED, THETA_MIN_EXTENDED, _curve, _log_response_probability
 from .quadrature import (
   GridPrior,
   LogPrior,
@@ -89,6 +89,7 @@ _MAX_GRIDS = 30
 _MAX_WIDTH_RATIO = 1.5
 # The most of an update of sequential_bayes's mass its grid may leave past either end.
 _TAIL_MASS = 1e-6
+_LOG_TAIL_MASS = math.log(_TAIL_MASS)
 # How finely, and in how many rounds, an update's grid searches how far its tails need it to reach: the bracket shrinks
 # to 32^-3, about 3e-5, of its first width.
 _TAIL_CANDIDATES = 32
@@ -504,17 +505,74 @@ def sequential_bayes(
     msg = f"half_width must be finite and at least 1, got {half_width}"
     raise ValueError(msg)
   matrix, items = responses_and_items(responses, items)
+  estimate = _estimate_row if matrix.shape[0] == 1 else _estimate_rows
+  mean, sd, evaluations = estimate(
+    matrix, items, prior=(float(prior_mean), float(prior_sd)), n_nodes=n_nodes, half_width=float(half_width)
+  )
   n_examinees = matrix.shape[0]
-  mean, sd = numpy.full(n_examinees, float(prior_mean)), numpy.full(n_examinees, float(prior_sd))
+  return AbilityEstimates(mean, sd, evaluations, numpy.zeros(n_examinees, dtype=bool), _no_warnings(n_examinees))
+
+
+def _estimate_rows(
+  matrix: FloatArray, items: FloatArray, *, prior: tuple[float, float], n_nodes: int, half_width: float
+) -> tuple[FloatArray, FloatArray, IntArray]:
+  """Return each row's last mean and SD of sequential_bayes and its evaluations, the rows updated together."""
+  n_examinees = matrix.shape[0]
+  mean, sd = numpy.full(n_examinees, prior[0]), numpy.full(n_examinees, prior[1])
   evaluations = numpy.zeros(n_examinees, dtype=int)
   for column, item in zip(matrix.T, items, strict=True):
     rows = numpy.flatnonzero(~numpy.isnan(column))
     if rows.size:
       mean[rows], sd[rows], used = _sequential_updates(
-        _Update(mean[rows], sd[rows], item, column[rows] == 1), n_nodes=n_nodes, half_width=float(half_width)
+        _Update(mean[rows], sd[rows], item, column[rows] == 1), n_nodes=n_nodes, half_width=half_width
       )
       evaluations[rows] += used
-  return AbilityEstimates(mean, sd, evaluations, numpy.zeros(n_examinees, dtype=bool), _no_warnings(n_examinees))
+  return mean, sd, evaluations
+
+
+def _estimate_row(
+  matrix: FloatArray, items: FloatArray, *, prior: tuple[float, float], n_nodes: int, half_width: float
+) -> tuple[FloatArray, FloatArray, IntArray]:
+  """Return what _estimate_rows returns for a matrix of one row, updated in floats by :class:`_Row`, to the bit."""
+  mean, sd = prior
+  evaluations = 0
+  for response, item in zip(matrix[0].tolist(), items, strict=True):
+    if not math.isnan(response):
+      mean, sd, used = _Row(mean, sd, item, correct=response == 1).update(n_nodes=n_nodes, half_width=half_width)
+      evaluations += used
+  return _one(mean), _one(sd), numpy.array([evaluations])
+
+
+@dataclass(frozen=True, slots=True)
+class _RowGrid:
+  """One row's grid of an update of sequential_bayes, in floats: :class:`_Grids`'s arithmetic for a single row."""
+
+  low: float
+  high: float
+  count: int
+
+  def ends(self) -> tuple[float, float]:
+    """Return :meth:`_Grids.ends` for this grid."""
+    slack = (self.high - self.low) / (self.count - 1) / 2
+    return self.low - slack, self.high + slack
+
+  def cover(self, mean: float, spread: float, *, n_nodes: int) -> bool:
+    """Return :meth:`_Grids.cover` for this grid."""
+    low, high = self.ends()
+    width = self.high - self.low
+    return (
+      low <= mean - spread
+      and mean + spread <= high
+      and width <= _MAX_WIDTH_RATIO * 2 * spread * ((self.count - 1) / (n_nodes - 1))
+    )
+
+  def around(self, mean: float, spread: float, below: float, above: float, *, n_nodes: int) -> Self:
+    """Return :meth:`_Grids.around` for this grid."""
+    width = self.high - self.low
+    half = max(spread + (below + above) / 2, width / 4)
+    centre = mean + (above - below) / 2
+    spacing = max(2 * spread / (n_nodes - 1), width / (self.count - 1) / 2)
+    return replace(self, low=centre - half, high=centre + half, count=n_nodes + math.ceil((below + above) / spacing))
 
 
 @dataclass(frozen=True, slots=True)
@@ -529,26 +587,28 @@ class _Grids:
     """Return the grids of the given rows."""
     return replace(self, low=self.low[rows], high=self.high[rows], counts=self.counts[rows])
 
-  def hold(
-    self, mean: FloatArray, spread: FloatArray, below: FloatArray, above: FloatArray, *, n_nodes: int
-  ) -> BoolArray:
-    """Return whether each grid holds its update, of ``mean`` +- ``spread``, whose tails reach ``below`` and ``above``.
+  def ends(self) -> tuple[FloatArray, FloatArray]:
+    """Return each grid's ends moved out by half its node spacing, as far as its end nodes stand for the update."""
+    slack = (self.high - self.low) / (self.counts - 1) / 2
+    return self.low - slack, self.high + slack
 
-    A grid holds the update when it reaches past its mean +- spread as far as its tails need, to within half a node
-    spacing, and its nodes are not so far apart that they miss the update's shape: at most _MAX_WIDTH_RATIO times the
-    spacing of ``n_nodes`` over the mean +- spread.
+  def cover(self, mean: FloatArray, spread: FloatArray, *, n_nodes: int) -> BoolArray:
+    """Return whether each grid covers its update's ``mean`` +- ``spread`` with nodes close enough to follow it.
+
+    A grid covers it when it reaches past ``mean`` +- ``spread`` to within half a node spacing, and its nodes are not
+    so far apart that they miss the update's shape: at most _MAX_WIDTH_RATIO times the spacing of ``n_nodes`` over the
+    mean +- spread.
 
     Returns
     -------
     numpy.ndarray
-        Whether each grid holds its update.
+        Whether each grid covers its update.
     """
-    width = self.high - self.low
-    slack = width / (self.counts - 1) / 2
+    low, high = self.ends()
     return (
-      (self.low - slack <= mean - spread - below)
-      & (mean + spread + above <= self.high + slack)
-      & (width <= _MAX_WIDTH_RATIO * 2 * spread * ((self.counts - 1) / (n_nodes - 1)))
+      (low <= mean - spread)
+      & (mean + spread <= high)
+      & (self.high - self.low <= _MAX_WIDTH_RATIO * 2 * spread * ((self.counts - 1) / (n_nodes - 1)))
     )
 
   def around(self, mean: FloatArray, spread: FloatArray, below: FloatArray, above: FloatArray, *, n_nodes: int) -> Self:
@@ -573,160 +633,35 @@ class _Grids:
 
 
 @dataclass(frozen=True, slots=True)
-class _Update:
-  """The updates of sequential_bayes by one item, one row per examinee who answered it.
+class _Tails[Value: (float, FloatArray)]:
+  """Bounds on the mass of each row's update of sequential_bayes past an ability: floats for one row, else arrays.
 
-  Each row carries the normal approximation N(mean, sd^2) and the response, correct or not, that updates it.
+  Each row's update is N(mean, sd^2) times the likelihood of its response. A correct response's likelihood
+  c + (d - c) / (1 + e^{-a (theta - b)}) rises from c to d, so below an ability it is at most its value there, and above
+  it at most d; and it is at most c + (d - c) e^{a (theta - b)}, whose integral against the normal density is a closed
+  form. Each bound is the smaller of the two, as a log. An incorrect response's likelihood is a correct one's mirrored
+  about 0, with b, c and d taken to -b, 1 - d and 1 - c, so each row is bounded as a correct response, in coordinates
+  multiplied by ``sign``; ``mean`` and ``b`` are in those coordinates.
   """
 
-  mean: FloatArray
-  sd: FloatArray
-  item: FloatArray
-  correct: BoolArray
-
-  def of_rows(self, rows: IntArray) -> Self:
-    """Return the updates of the given rows."""
-    return replace(self, mean=self.mean[rows], sd=self.sd[rows], correct=self.correct[rows])
-
-  def first_grids(self, half_width: float, n_nodes: int) -> _Grids:
-    """Return each row's first grid, of ``n_nodes`` nodes, which reaches as far as the response can move the mean."""
-    a, b = float(self.item[0]), float(self.item[1])
-    mean, sd, correct = self.mean, self.sd, self.correct
-    # The log-likelihood's slope lies between 0 and the discrimination, so the response moves the posterior by at most
-    # a * sd**2 its way; and the likelihood levels off past the difficulty, so the posterior's mode lies within about
-    # one sd past it. The first grid reaches half_width standard deviations past the mean, and past the nearer of the
-    # two on the response's side.
-    reach = numpy.minimum(a * sd * sd, numpy.maximum(numpy.where(correct, b - mean, mean - b), 0.0) + sd)
-    low = mean - half_width * sd - numpy.where(correct, 0.0, reach)
-    high = mean + half_width * sd + numpy.where(correct, reach, 0.0)
-    return _Grids(low, high, numpy.full(mean.size, n_nodes))
-
-  def moments(self, grids: _Grids) -> tuple[FloatArray, FloatArray, FloatArray]:
-    """Return each row's mean, SD and log-mass of N(mean, sd^2) times its likelihood, over the nodes of its grid.
-
-    Returns
-    -------
-    tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
-        Each row's mean and SD over its grid, and the log of the grid's sum of the normal density times the
-        likelihood, the integral it approximates.
-    """
-    counts = grids.counts
-    if counts.min() == counts.max():
-      return self.moments_on(grids.low, grids.high, int(counts[0]))
-    found = numpy.empty((3, self.mean.size))
-    # the rows whose grids have as many nodes are summed together, each with the arithmetic of a row alone
-    for count in numpy.unique(counts).tolist():
-      group = numpy.flatnonzero(counts == count)
-      found[:, group] = self.of_rows(group).moments_on(grids.low[group], grids.high[group], count)
-    return found[0], found[1], found[2]
-
-  def moments_on(self, low: FloatArray, high: FloatArray, n_nodes: int) -> tuple[FloatArray, FloatArray, FloatArray]:
-    """Return what :meth:`moments` returns, every row's grid with ``n_nodes`` nodes."""
-    # each row's nodes contiguous, so that its sums add them in the order of a row alone
-    nodes = numpy.ascontiguousarray(numpy.linspace(low, high, n_nodes, axis=-1))
-    log_p, log_q = irt.log_response_probabilities(nodes, self.item)
-    # the normal prior's log-density, up to its constant, which the normalization removes
-    deviation = (nodes - self.mean[:, numpy.newaxis]) / self.sd[:, numpy.newaxis]
-    post, log_sums = _normalized_and_log_sums(
-      numpy.where(self.correct[:, numpy.newaxis], log_p, log_q) - 0.5 * deviation * deviation
-    )
-    spacing = (high - low) / (n_nodes - 1)
-    return (
-      posterior_mean(post, nodes),
-      numpy.sqrt(posterior_variance(post, nodes)),
-      log_sums + numpy.log(spacing / self.sd) - _LOG_ROOT_TWO_PI,
-    )
-
-  def tail_reach(self, low: FloatArray, high: FloatArray, log_mass: FloatArray) -> tuple[FloatArray, FloatArray]:
-    """Return how far below ``low`` and above ``high`` a grid must reach to leave at most _TAIL_MASS past its ends.
-
-    Each row's update is N(mean, sd^2) times the likelihood of its response, of mass ``exp(log_mass)``. An incorrect
-    response's likelihood is a correct one's mirrored about 0, with b, c and d taken to -b, 1 - d and 1 - c, so each
-    row is bounded as a correct response, in mirrored coordinates where its response is incorrect.
-
-    Returns
-    -------
-    tuple[numpy.ndarray, numpy.ndarray]
-        Each row's distance below ``low`` and above ``high``, 0 where the mass past it is already small enough.
-    """
-    a, b, c, d = (float(value) for value in self.item)
-    correct = self.correct
-    sign = numpy.where(correct, 1.0, -1.0)
-    # a floor of 0 gives log(0) = -inf, which logaddexp handles exactly
-    with numpy.errstate(divide="ignore"):
-      log_floor = numpy.log(numpy.where(correct, c, 1.0 - d))
-    tails = _CorrectTails(
-      mean=sign * self.mean,
-      sd=self.sd,
-      a=a,
-      b=sign * b,
-      log_floor=log_floor,
-      log_ceiling=numpy.log(numpy.where(correct, d, 1.0 - c)),
-      log_rise=math.log(d - c),
-    )
-    target = log_mass + math.log(_TAIL_MASS)
-    lower = tails.reach(numpy.where(correct, low, -high), -1.0, target)
-    upper = tails.reach(numpy.where(correct, high, -low), 1.0, target)
-    return numpy.where(correct, lower, upper), numpy.where(correct, upper, lower)
-
-
-def _sequential_updates(update: _Update, *, n_nodes: int, half_width: float) -> tuple[FloatArray, FloatArray, IntArray]:
-  """Return the mean and SD of each row's N(mean, sd^2) times the likelihood of its response to one item.
-
-  Each row's update is the EAP estimate of its one response on a grid: the first of ``n_nodes`` nodes, placed by where
-  the response can move the mean, the next ones recentred on the update until one holds its mean, ``half_width`` of
-  its SDs either side, and past them as far as its tails need, or until _MAX_GRIDS grids, the last of which gives the
-  update. Every row is updated at once, with the arithmetic of a row alone.
-
-  Returns
-  -------
-  tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
-      Each row's updated mean, its SD, at least 1e-5, and the nodes of every grid it took.
-  """
-  grids = update.first_grids(half_width, n_nodes)
-  updated = numpy.empty((2, update.mean.size))
-  evaluations = numpy.zeros(update.mean.size, dtype=int)
-  rows = numpy.arange(update.mean.size)
-  for _ in range(_MAX_GRIDS):
-    pending = update.of_rows(rows)
-    mean, sd, log_mass = pending.moments(grids)
-    updated[:, rows] = mean, sd
-    evaluations[rows] += grids.counts
-    spread = half_width * sd
-    below, above = pending.tail_reach(mean - spread, mean + spread, log_mass)
-    holds = grids.hold(mean, spread, below, above, n_nodes=n_nodes)
-    if holds.all():
-      break
-    keep = numpy.flatnonzero(~holds)
-    rows = rows[keep]
-    grids = grids.of_rows(keep).around(mean[keep], spread[keep], below[keep], above[keep], n_nodes=n_nodes)
-  return updated[0], numpy.maximum(updated[1], _MIN_SD), evaluations
-
-
-@dataclass(frozen=True, slots=True)
-class _CorrectTails:
-  """Bounds on the mass of N(mean, sd^2) times a correct response's likelihood past an ability, one row per update.
-
-  The likelihood c + (d - c) / (1 + e^{-a (theta - b)}) rises from c to d, so below an ability it is at most its value
-  there, and above it at most d; and it is at most c + (d - c) e^{a (theta - b)}, whose integral against the normal
-  density is a closed form. Each bound is the smaller of the two, as a log.
-  """
-
-  mean: FloatArray
-  sd: FloatArray
+  sign: Value
+  """1 where the response is correct, -1 where it is not."""
+  mean: Value
+  sd: Value
   a: float
-  b: FloatArray
-  log_floor: FloatArray
-  """log c, -inf for c = 0."""
-  log_ceiling: FloatArray
-  """log d."""
+  b: Value
+  log_floor: Value
+  """log c, or log(1 - d) where the response is incorrect; -inf where that is 0."""
+  log_ceiling: Value
+  """log d, or log(1 - c) where the response is incorrect."""
   log_rise: float
   """log(d - c)."""
 
-  def of_rows(self, rows: IntArray) -> Self:
+  def of_rows(self: "_Tails[FloatArray]", rows: IntArray) -> "_Tails[FloatArray]":
     """Return the bounds of the given rows."""
     return replace(
       self,
+      sign=self.sign[rows],
       mean=self.mean[rows],
       sd=self.sd[rows],
       b=self.b[rows],
@@ -734,7 +669,37 @@ class _CorrectTails:
       log_ceiling=self.log_ceiling[rows],
     )
 
-  def past(self, theta: FloatArray, direction: float) -> FloatArray:
+  def mirrored(self: "_Tails[FloatArray]", low: FloatArray, high: FloatArray) -> tuple[FloatArray, FloatArray]:
+    """Return each row's ``low`` and ``high`` in its coordinates, the end below first: mirrored, they swap."""
+    correct = self.sign > 0
+    return numpy.where(correct, low, -high), numpy.where(correct, high, -low)
+
+  def past_ends(self: "_Tails[FloatArray]", low: FloatArray, high: FloatArray) -> FloatArray:
+    """Return the log of the larger of the bounds on each row's mass below its ``low`` and above its ``high``."""
+    lower, upper = self.mirrored(low, high)
+    return numpy.maximum(self.past(lower, -1.0), self.past(upper, 1.0))
+
+  def past_row_ends(self: "_Tails[float]", low: float, high: float) -> float:
+    """Return :meth:`past_ends` for one row, in floats."""
+    lower, upper = (low, high) if self.sign > 0 else (-high, -low)
+    return max(self.past(lower, -1.0), self.past(upper, 1.0))
+
+  def reach(
+    self: "_Tails[FloatArray]", low: FloatArray, high: FloatArray, target: FloatArray
+  ) -> tuple[FloatArray, FloatArray]:
+    """Return how far below ``low`` and above ``high`` each row's bound falls to its ``target``, as a log-mass.
+
+    Returns
+    -------
+    tuple[numpy.ndarray, numpy.ndarray]
+        Each row's distance below ``low`` and above ``high``, 0 where the bound past it is already at most ``target``.
+    """
+    lower, upper = self.mirrored(low, high)
+    below, above = self.search(lower, -1.0, target), self.search(upper, 1.0, target)
+    correct = self.sign > 0
+    return numpy.where(correct, below, above), numpy.where(correct, above, below)
+
+  def past(self, theta: Value, direction: float) -> Value:
     """Return the log of a bound on each row's mass below its ``theta`` for ``direction`` -1, above it for 1."""
     z = (theta - self.mean) / self.sd
     a_sd = self.a * self.sd
@@ -747,7 +712,7 @@ class _CorrectTails:
     envelope = numpy.logaddexp(self.log_floor + log_ndtr(-z), self.log_rise + log_envelope + log_ndtr(a_sd - z))
     return numpy.minimum(self.log_ceiling + log_ndtr(-z), envelope)
 
-  def reach(self, end: FloatArray, direction: float, target: FloatArray) -> FloatArray:
+  def search(self: "_Tails[FloatArray]", end: FloatArray, direction: float, target: FloatArray) -> FloatArray:
     """Return how far past each row's ``end``, in ``direction``, the bound past it falls to the row's ``target``.
 
     The search starts from a bracket between the end and a point far enough that the normal density alone leaves at
@@ -779,6 +744,199 @@ class _CorrectTails:
       failed = numpy.where(first > 0, candidates[first - 1, columns], failed)
     distance[short] = numpy.abs(held - end[short])
     return distance
+
+
+@dataclass(frozen=True, slots=True)
+class _Update:
+  """The updates of sequential_bayes by one item, one row per examinee who answered it.
+
+  Each row carries the normal approximation N(mean, sd^2) and the response, correct or not, that updates it.
+  """
+
+  mean: FloatArray
+  sd: FloatArray
+  item: FloatArray
+  correct: BoolArray
+
+  def of_rows(self, rows: IntArray) -> Self:
+    """Return the updates of the given rows."""
+    return replace(self, mean=self.mean[rows], sd=self.sd[rows], correct=self.correct[rows])
+
+  def first_grids(self, half_width: float, n_nodes: int) -> _Grids:
+    """Return each row's first grid, of ``n_nodes`` nodes, which reaches as far as the response can move the mean."""
+    a, b = float(self.item[0]), float(self.item[1])
+    mean, sd, correct = self.mean, self.sd, self.correct
+    # The log-likelihood's slope lies between 0 and the discrimination, so the response moves the posterior by at most
+    # a * sd**2 its way; and the likelihood levels off past the difficulty, so the posterior's mode lies within about
+    # one sd past it. The first grid reaches half_width standard deviations past the mean, and past the nearer of the
+    # two on the response's side.
+    reach = numpy.minimum(a * sd * sd, numpy.maximum(numpy.where(correct, b - mean, mean - b), 0.0) + sd)
+    low = mean - half_width * sd - numpy.where(correct, 0.0, reach)
+    high = mean + half_width * sd + numpy.where(correct, reach, 0.0)
+    return _Grids(low, high, numpy.full(mean.size, n_nodes))
+
+  def tails(self) -> _Tails[FloatArray]:
+    """Return the bounds on each row's mass of N(mean, sd^2) times its likelihood past an ability."""
+    a, b, c, d = (float(value) for value in self.item)
+    correct = self.correct
+    sign = numpy.where(correct, 1.0, -1.0)
+    # a floor of 0 gives log(0) = -inf, which logaddexp handles exactly
+    with numpy.errstate(divide="ignore"):
+      log_floor = numpy.log(numpy.where(correct, c, 1.0 - d))
+    return _Tails(
+      sign=sign,
+      mean=sign * self.mean,
+      sd=self.sd,
+      a=a,
+      b=sign * b,
+      log_floor=log_floor,
+      log_ceiling=numpy.log(numpy.where(correct, d, 1.0 - c)),
+      log_rise=math.log(d - c),
+    )
+
+  def moments(self, grids: _Grids) -> tuple[FloatArray, FloatArray, FloatArray]:
+    """Return each row's mean, SD and log-mass of N(mean, sd^2) times its likelihood, over the nodes of its grid.
+
+    Returns
+    -------
+    tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
+        Each row's mean and SD over its grid, and the log of the grid's sum of the normal density times the
+        likelihood, the integral it approximates.
+    """
+    counts = grids.counts
+    if counts.min() == counts.max():
+      return self.moments_on(grids.low, grids.high, int(counts[0]))
+    found = numpy.empty((3, self.mean.size))
+    # the rows whose grids have as many nodes are summed together, each with the arithmetic of a row alone
+    for count in numpy.unique(counts).tolist():
+      group = numpy.flatnonzero(counts == count)
+      found[:, group] = self.of_rows(group).moments_on(grids.low[group], grids.high[group], count)
+    return found[0], found[1], found[2]
+
+  def moments_on(self, low: FloatArray, high: FloatArray, n_nodes: int) -> tuple[FloatArray, FloatArray, FloatArray]:
+    """Return what :meth:`moments` returns, every row's grid with ``n_nodes`` nodes."""
+    spacing = (high - low) / (n_nodes - 1)
+    # numpy.linspace's nodes, without its overhead; each row's are contiguous, so its sums add them as a row alone's
+    nodes = numpy.arange(n_nodes) * spacing[:, numpy.newaxis] + low[:, numpy.newaxis]
+    nodes[:, -1] = high
+    correct = self.correct
+    if correct.min() == correct.max():
+      log_likelihood = _log_response_probability(nodes, self.item, correct=bool(correct[0]))
+    else:
+      log_p, log_q = irt.log_response_probabilities(nodes, self.item)
+      log_likelihood = numpy.where(correct[:, numpy.newaxis], log_p, log_q)
+    # the normal prior's log-density, up to its constant, which the normalization removes
+    deviation = (nodes - self.mean[:, numpy.newaxis]) / self.sd[:, numpy.newaxis]
+    post, log_sums = _normalized_and_log_sums(log_likelihood - 0.5 * deviation * deviation)
+    return (
+      posterior_mean(post, nodes),
+      numpy.sqrt(posterior_variance(post, nodes)),
+      log_sums + numpy.log(spacing / self.sd) - _LOG_ROOT_TWO_PI,
+    )
+
+
+def _sequential_updates(update: _Update, *, n_nodes: int, half_width: float) -> tuple[FloatArray, FloatArray, IntArray]:
+  """Return the mean and SD of each row's N(mean, sd^2) times the likelihood of its response to one item.
+
+  Each row's update is the EAP estimate of its one response on a grid: the first of ``n_nodes`` nodes, placed by where
+  the response can move the mean, the next ones recentred on the update until one covers its mean, ``half_width`` of
+  its SDs either side, and leaves at most _TAIL_MASS of its mass past either end, or until _MAX_GRIDS grids, the last
+  of which gives the update. Every row is updated at once, with the arithmetic of a row alone.
+
+  Returns
+  -------
+  tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
+      Each row's updated mean, its SD, at least 1e-5, and the nodes of every grid it took.
+  """
+  grids, tails = update.first_grids(half_width, n_nodes), update.tails()
+  updated = numpy.empty((2, update.mean.size))
+  evaluations = numpy.zeros(update.mean.size, dtype=int)
+  rows = numpy.arange(update.mean.size)
+  for _ in range(_MAX_GRIDS):
+    mean, sd, log_mass = update.moments(grids)
+    updated[:, rows] = mean, sd
+    evaluations[rows] += grids.counts
+    spread, target = half_width * sd, log_mass + _LOG_TAIL_MASS
+    holds = grids.cover(mean, spread, n_nodes=n_nodes) & (tails.past_ends(*grids.ends()) <= target)
+    if holds.all():
+      break
+    # the search for how far the tails reach runs only for the grids that do not hold, to place the next ones
+    keep = numpy.flatnonzero(~holds)
+    rows, update, tails = rows[keep], update.of_rows(keep), tails.of_rows(keep)
+    mean, spread = mean[keep], spread[keep]
+    below, above = tails.reach(mean - spread, mean + spread, target[keep])
+    grids = grids.of_rows(keep).around(mean, spread, below, above, n_nodes=n_nodes)
+  return updated[0], numpy.maximum(updated[1], _MIN_SD), evaluations
+
+
+@dataclass(frozen=True, slots=True)
+class _Row:
+  """One row's update of sequential_bayes by one item, in floats: the arithmetic of :class:`_Update` for a single row.
+
+  A matrix of one row is estimated this way, its grids placed and its tails checked in floats and its sums taken on
+  arrays of one row, and gets the estimate a row gets in a matrix of many, to the bit.
+  """
+
+  mean: float
+  sd: float
+  item: FloatArray
+  correct: bool
+
+  def first_grid(self, half_width: float, n_nodes: int) -> _RowGrid:
+    """Return :meth:`_Update.first_grids` for this row."""
+    a, b = float(self.item[0]), float(self.item[1])
+    mean, sd, correct = self.mean, self.sd, self.correct
+    reach = min(a * sd * sd, max(b - mean if correct else mean - b, 0.0) + sd)
+    low = mean - half_width * sd - (0.0 if correct else reach)
+    high = mean + half_width * sd + (reach if correct else 0.0)
+    return _RowGrid(low, high, n_nodes)
+
+  def tails(self) -> _Tails[float]:
+    """Return :meth:`_Update.tails` for this row."""
+    a, b, c, d = (float(value) for value in self.item)
+    sign = 1.0 if self.correct else -1.0
+    # the logs of an array, as _Update.tails takes them, whose bits a scalar's log need not share
+    with numpy.errstate(divide="ignore"):
+      log_floor, log_ceiling = numpy.log(numpy.array([c, d] if self.correct else [1.0 - d, 1.0 - c])).tolist()
+    return _Tails(
+      sign=sign,
+      mean=sign * self.mean,
+      sd=self.sd,
+      a=a,
+      b=sign * b,
+      log_floor=log_floor,
+      log_ceiling=log_ceiling,
+      log_rise=math.log(d - c),
+    )
+
+  def update(self, *, n_nodes: int, half_width: float) -> tuple[float, float, int]:
+    """Return what :func:`_sequential_updates` returns for this row, in floats.
+
+    The grids are placed and tested by :class:`_RowGrid`, and the sums over each grid are :meth:`_Update.moments_on`'s
+    on arrays of one row.
+
+    Returns
+    -------
+    tuple[float, float, int]
+        The updated mean, its SD, at least 1e-5, and the nodes of every grid the update took.
+    """
+    rows = _Update(_one(self.mean), _one(self.sd), self.item, numpy.array([self.correct]))
+    grid, tails = self.first_grid(half_width, n_nodes), self.tails()
+    evaluations = 0
+    for _ in range(_MAX_GRIDS):
+      mean, sd, log_mass = (float(value[0]) for value in rows.moments_on(_one(grid.low), _one(grid.high), grid.count))
+      evaluations += grid.count
+      spread, target = half_width * sd, log_mass + _LOG_TAIL_MASS
+      if grid.cover(mean, spread, n_nodes=n_nodes) and tails.past_row_ends(*grid.ends()) <= target:
+        break
+      below, above = rows.tails().reach(_one(mean - spread), _one(mean + spread), _one(target))
+      grid = grid.around(mean, spread, float(below[0]), float(above[0]), n_nodes=n_nodes)
+    return mean, max(sd, _MIN_SD), evaluations
+
+
+def _one(value: float) -> FloatArray:
+  """Return an array of the one value."""
+  return numpy.array([value])
 
 
 def maximum_a_posteriori(
