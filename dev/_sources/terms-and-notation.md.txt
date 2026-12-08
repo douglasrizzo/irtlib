@@ -160,8 +160,8 @@ ability estimation
 
 estimator
 : A method of ability estimation: maximum likelihood (ML), maximum a posteriori (MAP, also called
-  *Bayes modal*), expected a posteriori (EAP) or Warm's weighted likelihood (WLE). In the API: the
-  functions of {mod}`irtlib.ability`.
+  *Bayes modal*), expected a posteriori (EAP), Warm's weighted likelihood (WLE) or Owen's sequential
+  Bayesian estimate. In the API: the functions of {mod}`irtlib.ability`.
 
 posterior
 : An examinee's distribution of ability given its responses: proportional to the prior times the
@@ -222,6 +222,7 @@ model comparison
 | $g_j(X_q)$ | examinee $j$'s posterior mass at node $X_q$ | {func}`~irtlib.quadrature.posterior` |
 | $\tilde{P}_{ij}$ | probability of a correct response to item $i$ that examinee $j$'s posterior predicts | |
 | $\mathrm{Var}_j(\theta \mid u_{ij} = u)$ | variance of examinee $j$'s posterior after a response $u$, not yet given, to item $i$ | |
+| $\mu_n$, $\sigma_n$ | mean and standard deviation of the sequential Bayesian estimate's normal approximation after $n$ responses | `theta`, `standard_errors` after the last |
 | $\beta$, $\beta_i$ | the item parameters drawn by Markov chain Monte Carlo, and those of item $i$ | |
 | $t$ | an iteration of a chain | |
 | $m$, $n$ | number of chains, and of draws each keeps | `chains`, `draws.shape[1]` |
@@ -230,4 +231,5 @@ model comparison
 | $\sqrt{\hat R}$ | potential scale reduction | {func}`~irtlib.mcmc.potential_scale_reduction` |
 
 $Q$ alone is the number of nodes, and $Q_i(\theta)$, with its subscript, the probability of an
-incorrect response. $I$ always denotes information, never a set of items.
+incorrect response. $n$ is the number of draws of a chain, and in $\mu_n$ and $\sigma_n$ the number
+of responses taken. $I$ always denotes information, never a set of items.

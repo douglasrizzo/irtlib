@@ -580,8 +580,8 @@ stopping rule was met, or its chains agree.</p>
 <dt>ability estimation</dt><dd><p>Estimating each examinee’s ability from its responses to items of known parameters.</p>
 </dd>
 <dt>estimator</dt><dd><p>A method of ability estimation: maximum likelihood (ML), maximum a posteriori (MAP, also called
-<em>Bayes modal</em>), expected a posteriori (EAP) or Warm’s weighted likelihood (WLE). In the API: the
-functions of <a class="reference internal" href="methods/ability/index.html#module-irtlib.ability" title="irtlib.ability"><code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.ability</span></code></a>.</p>
+<em>Bayes modal</em>), expected a posteriori (EAP), Warm’s weighted likelihood (WLE) or Owen’s sequential
+Bayesian estimate. In the API: the functions of <a class="reference internal" href="methods/ability/index.html#module-irtlib.ability" title="irtlib.ability"><code class="xref py py-mod docutils literal notranslate"><span class="pre">irtlib.ability</span></code></a>.</p>
 </dd>
 <dt>posterior</dt><dd><p>An examinee’s distribution of ability given its responses: proportional to the prior times the
 likelihood. In the API: <a class="reference internal" href="methods/models/quadrature.html#irtlib.quadrature.posterior" title="irtlib.quadrature.posterior"><code class="xref py py-func docutils literal notranslate"><span class="pre">posterior()</span></code></a>, over the nodes of a grid. The
@@ -735,27 +735,31 @@ functions of <a class="reference internal" href="methods/comparison.html#module-
 <td><p>variance of examinee <span class="math notranslate nohighlight">\(j\)</span>’s posterior after a response <span class="math notranslate nohighlight">\(u\)</span>, not yet given, to item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(\beta_i\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mu_n\)</span>, <span class="math notranslate nohighlight">\(\sigma_n\)</span></p></td>
+<td><p>mean and standard deviation of the sequential Bayesian estimate’s normal approximation after <span class="math notranslate nohighlight">\(n\)</span> responses</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">theta</span></code>, <code class="docutils literal notranslate"><span class="pre">standard_errors</span></code> after the last</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(\beta_i\)</span></p></td>
 <td><p>the item parameters drawn by Markov chain Monte Carlo, and those of item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(t\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(t\)</span></p></td>
 <td><p>an iteration of a chain</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(m\)</span>, <span class="math notranslate nohighlight">\(n\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m\)</span>, <span class="math notranslate nohighlight">\(n\)</span></p></td>
 <td><p>number of chains, and of draws each keeps</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">chains</span></code>, <code class="docutils literal notranslate"><span class="pre">draws.shape[1]</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(B/n\)</span>, <span class="math notranslate nohighlight">\(W\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(B/n\)</span>, <span class="math notranslate nohighlight">\(W\)</span></p></td>
 <td><p>variance between the chains’ means, and mean variance within the chains</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\hat V\)</span>, <span class="math notranslate nohighlight">\(df\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\hat V\)</span>, <span class="math notranslate nohighlight">\(df\)</span></p></td>
 <td><p>pooled variance of the draws, and its degrees of freedom</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sqrt{\hat R}\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\sqrt{\hat R}\)</span></p></td>
 <td><p>potential scale reduction</p></td>
 <td><p><a class="reference internal" href="methods/calibration/mcmc.html#irtlib.mcmc.potential_scale_reduction" title="irtlib.mcmc.potential_scale_reduction"><code class="xref py py-func docutils literal notranslate"><span class="pre">potential_scale_reduction()</span></code></a></p></td>
 </tr>
@@ -763,7 +767,8 @@ functions of <a class="reference internal" href="methods/comparison.html#module-
 </table>
 </div>
 <p><span class="math notranslate nohighlight">\(Q\)</span> alone is the number of nodes, and <span class="math notranslate nohighlight">\(Q_i(\theta)\)</span>, with its subscript, the probability of an
-incorrect response. <span class="math notranslate nohighlight">\(I\)</span> always denotes information, never a set of items.</p>
+incorrect response. <span class="math notranslate nohighlight">\(n\)</span> is the number of draws of a chain, and in <span class="math notranslate nohighlight">\(\mu_n\)</span> and <span class="math notranslate nohighlight">\(\sigma_n\)</span> the number
+of responses taken. <span class="math notranslate nohighlight">\(I\)</span> always denotes information, never a set of items.</p>
 </section>
 </section>
 

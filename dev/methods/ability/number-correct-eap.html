@@ -51,7 +51,7 @@
     <link rel="icon" href="../../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Item and Person Fit" href="../fit/index.html" />
+    <link rel="next" title="Sequential Bayesian Estimate" href="sequential-bayes.html" />
     <link rel="prev" title="Weighted Likelihood" href="wle.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -387,6 +387,7 @@
 <li class="toctree-l2"><a class="reference internal" href="eap.html">Expected A Posteriori</a></li>
 <li class="toctree-l2"><a class="reference internal" href="wle.html">Weighted Likelihood</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">EAP by Number Correct</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequential-bayes.html">Sequential Bayesian Estimate</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../fit/index.html">Item and Person Fit</a></li>
@@ -462,7 +463,7 @@
 <dd class="field-odd"><p><a class="reference internal" href="#irtlib.ability.number_correct_eap" title="irtlib.ability.number_correct_eap"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.ability.number_correct_eap()</span></code></a>; <a class="reference internal" href="#irtlib.ability.NumberCorrectEstimates" title="irtlib.ability.NumberCorrectEstimates"><code class="xref py py-class docutils literal notranslate"><span class="pre">irtlib.ability.NumberCorrectEstimates</span></code></a></p>
 </dd>
 <dt class="field-even">Sources<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="bibtex-citation" id="id1">Thissen <em>et al.</em> [<a class="reference internal" href="#id67" title="David Thissen, Mary Pommerich, Kathleen Billeaud, and Valerie S. L. Williams. Item response theory for scores on tests including polytomous items with ordered responses. Applied Psychological Measurement, 19(1):39–49, 1995. Open copy: https://hdl.handle.net/11299/117418. doi:10.1177/014662169501900105.">1995</a>]</span>; <span class="bibtex-citation" id="id2">Bock and Mislevy [<a class="reference internal" href="#id20" title="R. Darrell Bock and Robert J. Mislevy. Adaptive EAP estimation of ability in a microcomputer environment. Applied Psychological Measurement, 6(4):431–444, 1982. Open copy: http://purl.umn.edu/93227. doi:10.1177/014662168200600405.">1982</a>]</span></p>
+<dd class="field-even"><p><span class="bibtex-citation" id="id1">Thissen <em>et al.</em> [<a class="reference internal" href="#id69" title="David Thissen, Mary Pommerich, Kathleen Billeaud, and Valerie S. L. Williams. Item response theory for scores on tests including polytomous items with ordered responses. Applied Psychological Measurement, 19(1):39–49, 1995. Open copy: https://hdl.handle.net/11299/117418. doi:10.1177/014662169501900105.">1995</a>]</span>; <span class="bibtex-citation" id="id2">Bock and Mislevy [<a class="reference internal" href="#id20" title="R. Darrell Bock and Robert J. Mislevy. Adaptive EAP estimation of ability in a microcomputer environment. Applied Psychological Measurement, 6(4):431–444, 1982. Open copy: http://purl.umn.edu/93227. doi:10.1177/014662168200600405.">1982</a>]</span></p>
 </dd>
 </dl>
 <section id="motivation">
@@ -471,7 +472,7 @@
 conversion table that every examinee with the same number correct shares, whichever items they
 answered correctly. The EAP by number correct is the mean of the ability’s posterior given the
 number correct alone, with the posterior standard deviation as its standard error
-<span class="bibtex-citation" id="id3">[<a class="reference internal" href="#id67" title="David Thissen, Mary Pommerich, Kathleen Billeaud, and Valerie S. L. Williams. Item response theory for scores on tests including polytomous items with ordered responses. Applied Psychological Measurement, 19(1):39–49, 1995. Open copy: https://hdl.handle.net/11299/117418. doi:10.1177/014662169501900105.">Thissen <em>et al.</em>, 1995</a>, p. 40]</span>. It gives up a little precision against the <a class="reference internal" href="eap.html"><span class="doc">Expected A Posteriori</span></a> of each response
+<span class="bibtex-citation" id="id3">[<a class="reference internal" href="#id69" title="David Thissen, Mary Pommerich, Kathleen Billeaud, and Valerie S. L. Williams. Item response theory for scores on tests including polytomous items with ordered responses. Applied Psychological Measurement, 19(1):39–49, 1995. Open copy: https://hdl.handle.net/11299/117418. doi:10.1177/014662169501900105.">Thissen <em>et al.</em>, 1995</a>, p. 40]</span>. It gives up a little precision against the <a class="reference internal" href="eap.html"><span class="doc">Expected A Posteriori</span></a> of each response
 pattern: Thissen et al. report the posterior standard deviation given a number correct as
 generally about 10% above the smallest given a response pattern with that number (p. 45).</p>
 <p>The same computation gives the probability of each number correct, the distribution of number
@@ -485,7 +486,7 @@ it checks the fit of the model (p. 41).</p>
 ability. The probability of a number correct of <span class="math notranslate nohighlight">\(k\)</span> is</p>
 <div class="math notranslate nohighlight">
 \[\bar S_k = \int S_k(\theta)\, \pi(\theta)\, d\theta\]</div>
-<p><span class="bibtex-citation" id="id4">[<a class="reference internal" href="#id67" title="David Thissen, Mary Pommerich, Kathleen Billeaud, and Valerie S. L. Williams. Item response theory for scores on tests including polytomous items with ordered responses. Applied Psychological Measurement, 19(1):39–49, 1995. Open copy: https://hdl.handle.net/11299/117418. doi:10.1177/014662169501900105.">Thissen <em>et al.</em>, 1995</a>, p. 40, Equations 4-6]</span>, and its EAP estimate and posterior standard deviation are</p>
+<p><span class="bibtex-citation" id="id4">[<a class="reference internal" href="#id69" title="David Thissen, Mary Pommerich, Kathleen Billeaud, and Valerie S. L. Williams. Item response theory for scores on tests including polytomous items with ordered responses. Applied Psychological Measurement, 19(1):39–49, 1995. Open copy: https://hdl.handle.net/11299/117418. doi:10.1177/014662169501900105.">Thissen <em>et al.</em>, 1995</a>, p. 40, Equations 4-6]</span>, and its EAP estimate and posterior standard deviation are</p>
 <div class="math notranslate nohighlight">
 \[\mathrm{EAP}(\theta \mid k) = \frac{1}{\bar S_k} \int \theta\, S_k(\theta)\, \pi(\theta)\, d\theta,
 \qquad
@@ -495,7 +496,7 @@ S_k(\theta)\, \pi(\theta)\, d\theta \right\}^{1/2}\]</div>
 the prior density: it is <span class="math notranslate nohighlight">\(S_k(\theta) \pi(\theta)\)</span> (p. 43, Equation 17). These are the EAP estimate
 and posterior standard deviation of <span class="bibtex-citation" id="id5">Bock and Mislevy [<a class="reference internal" href="#id20" title="R. Darrell Bock and Robert J. Mislevy. Adaptive EAP estimation of ability in a microcomputer environment. Applied Psychological Measurement, 6(4):431–444, 1982. Open copy: http://purl.umn.edu/93227. doi:10.1177/014662168200600405.">1982</a>, p. 433, Equations 4 and 5]</span>, with the
 probability of the number correct in place of the likelihood of the response pattern
-<span class="bibtex-citation" id="id6">[<a class="reference internal" href="#id67" title="David Thissen, Mary Pommerich, Kathleen Billeaud, and Valerie S. L. Williams. Item response theory for scores on tests including polytomous items with ordered responses. Applied Psychological Measurement, 19(1):39–49, 1995. Open copy: https://hdl.handle.net/11299/117418. doi:10.1177/014662169501900105.">Thissen <em>et al.</em>, 1995</a>, p. 40]</span>.</p>
+<span class="bibtex-citation" id="id6">[<a class="reference internal" href="#id69" title="David Thissen, Mary Pommerich, Kathleen Billeaud, and Valerie S. L. Williams. Item response theory for scores on tests including polytomous items with ordered responses. Applied Psychological Measurement, 19(1):39–49, 1995. Open copy: https://hdl.handle.net/11299/117418. doi:10.1177/014662169501900105.">Thissen <em>et al.</em>, 1995</a>, p. 40]</span>.</p>
 </section>
 <section id="implementation">
 <h2>Implementation<a class="headerlink" href="#implementation" title="Link to this heading">#</a></h2>
@@ -579,7 +580,7 @@ share, within the grid’s accuracy.</p></li>
 <span class="backrefs">(<a role="doc-backlink" href="#id2">1</a>,<a role="doc-backlink" href="#id5">2</a>)</span>
 <p>R. Darrell Bock and Robert J. Mislevy. Adaptive EAP estimation of ability in a microcomputer environment. <em>Applied Psychological Measurement</em>, 6(4):431–444, 1982. Open copy: <a class="reference external" href="http://purl.umn.edu/93227">http://purl.umn.edu/93227</a>. <a class="reference external" href="https://doi.org/10.1177/014662168200600405">doi:10.1177/014662168200600405</a>.</p>
 </div>
-<div class="citation" id="id67" role="doc-biblioentry">
+<div class="citation" id="id69" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span>TPBW95<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id3">2</a>,<a role="doc-backlink" href="#id4">3</a>,<a role="doc-backlink" href="#id6">4</a>)</span>
 <p>David Thissen, Mary Pommerich, Kathleen Billeaud, and Valerie S. L. Williams. Item response theory for scores on tests including polytomous items with ordered responses. <em>Applied Psychological Measurement</em>, 19(1):39–49, 1995. Open copy: <a class="reference external" href="https://hdl.handle.net/11299/117418">https://hdl.handle.net/11299/117418</a>. <a class="reference external" href="https://doi.org/10.1177/014662169501900105">doi:10.1177/014662169501900105</a>.</p>
@@ -677,11 +678,11 @@ table of each number correct’s values.</p>
       </div>
     </a>
     <a class="right-next"
-       href="../fit/index.html"
+       href="sequential-bayes.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Item and Person Fit</p>
+        <p class="prev-next-title">Sequential Bayesian Estimate</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

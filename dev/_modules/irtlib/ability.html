@@ -418,8 +418,10 @@
 
 <span class="sd">Each estimator takes a response matrix with one row per examinee and one column per item, holding 1, 0 or NaN where the</span>
 <span class="sd">examinee did not answer the item, and the items, one row ``[a, b, c, d]`` per column, and returns an</span>
-<span class="sd">:py:class:`AbilityEstimates`. :py:func:`number_correct_eap`, whose estimate depends on the number correct alone, takes</span>
-<span class="sd">the items only and returns a :py:class:`NumberCorrectEstimates`, one entry per number correct.</span>
+<span class="sd">:py:class:`AbilityEstimates`. :py:func:`sequential_bayes` takes the answered items in column order, the order they were</span>
+<span class="sd">given; the other estimators ignore the order of the columns. :py:func:`number_correct_eap`, whose estimate depends on</span>
+<span class="sd">the number correct alone, takes the items only and returns a :py:class:`NumberCorrectEstimates`, one entry per number</span>
+<span class="sd">correct.</span>
 
 <span class="sd">A warning about one examinee's estimate comes from the line that called the estimator and names the examinee's row</span>
 <span class="sd">when the matrix has more than one; the result's ``warnings`` keep it, without the row.</span>
@@ -441,6 +443,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.integrate</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegrationWarning</span><span class="p">,</span> <span class="n">quad</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">log_expit</span><span class="p">,</span> <span class="n">log_ndtr</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">irt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">responses_and_items</span>
@@ -463,6 +466,7 @@
   <span class="n">GridPrior</span><span class="p">,</span>
   <span class="n">LogPrior</span><span class="p">,</span>
   <span class="n">QuadratureGrid</span><span class="p">,</span>
+  <span class="n">_normalized_and_log_sums</span><span class="p">,</span>
   <span class="n">_NormalLogPrior</span><span class="p">,</span>
   <span class="n">normal_log_prior</span><span class="p">,</span>
   <span class="n">posterior</span><span class="p">,</span>
@@ -489,6 +493,24 @@
 <span class="n">_QUIET</span><span class="p">:</span> <span class="n">ContextVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="n">ContextVar</span><span class="p">(</span><span class="s2">"_QUIET"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="c1"># Log-likelihoods closer than this, relative to their size, count as equal: the rounding of a sum over the items.</span>
 <span class="n">_RELATIVE_SLACK</span> <span class="o">=</span> <span class="mf">1e-12</span>
+<span class="c1"># The fewest nodes of a grid of an update of sequential_bayes, catsim's.</span>
+<span class="n">_MIN_UPDATE_NODES</span> <span class="o">=</span> <span class="mi">5</span>
+<span class="c1"># The smallest standard deviation of sequential_bayes's prior and of the approximation it carries to its next update. A</span>
+<span class="c1"># grid a few such SDs wide still has width at the extremes of the ability scale, where floating-point spacing is ~1e-15.</span>
+<span class="n">_MIN_SD</span> <span class="o">=</span> <span class="mf">1e-5</span>
+<span class="c1"># The most grids one update of sequential_bayes sums over; the last one gives the update when none passes its check.</span>
+<span class="n">_MAX_GRIDS</span> <span class="o">=</span> <span class="mi">30</span>
+<span class="c1"># How many times wider than half_width standard deviations either side of the update's mean a grid of an update of</span>
+<span class="c1"># sequential_bayes may be, so that its nodes resolve the update.</span>
+<span class="n">_MAX_WIDTH_RATIO</span> <span class="o">=</span> <span class="mf">1.5</span>
+<span class="c1"># The most of an update of sequential_bayes's mass its grid may leave past either end.</span>
+<span class="n">_TAIL_MASS</span> <span class="o">=</span> <span class="mf">1e-6</span>
+<span class="c1"># How finely, and in how many rounds, an update's grid searches how far its tails need it to reach: the bracket shrinks</span>
+<span class="c1"># to 32^-3, about 3e-5, of its first width.</span>
+<span class="n">_TAIL_CANDIDATES</span> <span class="o">=</span> <span class="mi">32</span>
+<span class="n">_TAIL_ROUNDS</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="c1"># log(2 pi) / 2, the log of the normal density's constant.</span>
+<span class="n">_LOG_ROOT_TWO_PI</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
 
 
 <span class="nd">@functools</span><span class="o">.</span><span class="n">cache</span>
@@ -829,6 +851,365 @@
     <span class="n">probability</span><span class="o">=</span><span class="n">probability</span><span class="p">,</span>
   <span class="p">)</span></div>
 
+
+
+<div class="viewcode-block" id="sequential_bayes">
+<a class="viewcode-back" href="../../methods/ability/sequential-bayes.html#irtlib.ability.sequential_bayes">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sequential_bayes</span><span class="p">(</span>
+  <span class="n">responses</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span>
+  <span class="n">items</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span>
+  <span class="o">*</span><span class="p">,</span>
+  <span class="n">prior_mean</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+  <span class="n">prior_sd</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+  <span class="n">n_nodes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">21</span><span class="p">,</span>
+  <span class="n">half_width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AbilityEstimates</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return each examinee's estimate by Owen's sequential Bayesian procedure, the answered items taken in column order.</span>
+
+<span class="sd">  A normal approximation of the posterior, at first the normal prior, is updated by each answered item in column</span>
+<span class="sd">  order, so the order of the columns can change an estimate. The estimate is the last approximation's mean, which can</span>
+<span class="sd">  lie beyond [-6, 6], and its standard error is that approximation's standard deviation, at least 1e-5. An examinee who</span>
+<span class="sd">  answered no item gets the prior's mean and standard deviation. The evaluation count adds up the nodes of every grid</span>
+<span class="sd">  of every update.</span>
+
+<span class="sd">  The :doc:`/methods/ability/sequential-bayes` page gives the method, its sources and the origin of each default.</span>
+
+<span class="sd">  Parameters</span>
+<span class="sd">  ----------</span>
+<span class="sd">  responses : array_like</span>
+<span class="sd">      The response matrix, one row per examinee and one column per item, the columns in the order the items were</span>
+<span class="sd">      given: 1 or True for a correct response, 0 or False for an incorrect one, and NaN for a missing one.</span>
+<span class="sd">  items : numpy.ndarray</span>
+<span class="sd">      The items ``[a, b, c, d]``, a matrix of shape ``(n, 4)``, one row per column of ``responses``, with ``a &gt; 0``</span>
+<span class="sd">      and ``0 &lt;= c &lt; d &lt;= 1``.</span>
+<span class="sd">  prior_mean : float, optional</span>
+<span class="sd">      Mean of the normal prior, finite. Default is 0.</span>
+<span class="sd">  prior_sd : float, optional</span>
+<span class="sd">      Standard deviation of the normal prior, finite and at least 1e-5. Default is 1.</span>
+<span class="sd">  n_nodes : int, optional</span>
+<span class="sd">      Number of nodes of a grid over an update's mean plus or minus ``half_width`` of its standard deviations, both</span>
+<span class="sd">      ends included, at least 5; a grid that reaches further for the update's tails has more. Default is 21.</span>
+<span class="sd">  half_width : float, optional</span>
+<span class="sd">      How many standard deviations a grid reaches at least either side of an update's mean, finite and at least 1.</span>
+<span class="sd">      Default is 5.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  AbilityEstimates</span>
+<span class="sd">      The means of the last approximations, their standard deviations and the evaluation counts, one of each per</span>
+<span class="sd">      examinee.</span>
+
+<span class="sd">  Raises</span>
+<span class="sd">  ------</span>
+<span class="sd">  TypeError</span>
+<span class="sd">      If the responses are neither Booleans, integers nor floats.</span>
+<span class="sd">  ValueError</span>
+<span class="sd">      If ``prior_mean`` is not finite, ``prior_sd`` is not finite and at least 1e-5, ``n_nodes`` is below 5,</span>
+<span class="sd">      ``half_width`` is not finite and at least 1, ``items`` is not an ``(n, 4)`` matrix of finite numbers,</span>
+<span class="sd">      ``responses`` is not a matrix with one column per item, or a response is not 0, 1 or NaN.</span>
+
+<span class="sd">  Examples</span>
+<span class="sd">  --------</span>
+<span class="sd">  &gt;&gt;&gt; import numpy</span>
+<span class="sd">  &gt;&gt;&gt; items = numpy.array([[1.0, -1.0, 0.0, 1.0], [1.5, 0.0, 0.2, 1.0], [0.8, 1.0, 0.0, 0.95]])</span>
+<span class="sd">  &gt;&gt;&gt; estimates = sequential_bayes(numpy.array([[1, 0, numpy.nan], [1, 1, 1]]), items)</span>
+<span class="sd">  &gt;&gt;&gt; estimates.theta.round(4), estimates.standard_errors.round(4)</span>
+<span class="sd">  (array([-0.2835,  0.8533]), array([0.7932, 0.8212]))</span>
+
+<span class="sd">  The first examinee's responses, the columns in the other order, give another estimate:</span>
+
+<span class="sd">  &gt;&gt;&gt; sequential_bayes(numpy.array([[0, 1]]), items[[1, 0]]).theta.round(4)</span>
+<span class="sd">  array([-0.2808])</span>
+<span class="sd">  """</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">prior_mean</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"prior_mean must be finite, got </span><span class="si">{</span><span class="n">prior_mean</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">prior_sd</span><span class="p">)</span> <span class="ow">and</span> <span class="n">prior_sd</span> <span class="o">&gt;=</span> <span class="n">_MIN_SD</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"prior_sd must be finite and at least </span><span class="si">{</span><span class="n">_MIN_SD</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">prior_sd</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">n_nodes</span> <span class="o">&gt;=</span> <span class="n">_MIN_UPDATE_NODES</span><span class="p">:</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"n_nodes must be at least </span><span class="si">{</span><span class="n">_MIN_UPDATE_NODES</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">n_nodes</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">half_width</span><span class="p">)</span> <span class="ow">and</span> <span class="n">half_width</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"half_width must be finite and at least 1, got </span><span class="si">{</span><span class="n">half_width</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+  <span class="n">matrix</span><span class="p">,</span> <span class="n">items</span> <span class="o">=</span> <span class="n">responses_and_items</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
+  <span class="n">n_examinees</span> <span class="o">=</span> <span class="n">matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+  <span class="n">mean</span><span class="p">,</span> <span class="n">sd</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">prior_mean</span><span class="p">)),</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">prior_sd</span><span class="p">))</span>
+  <span class="n">evaluations</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">matrix</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">items</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="n">numpy</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">column</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">rows</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+      <span class="n">mean</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">sd</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">used</span> <span class="o">=</span> <span class="n">_sequential_updates</span><span class="p">(</span>
+        <span class="n">_Update</span><span class="p">(</span><span class="n">mean</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">sd</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">item</span><span class="p">,</span> <span class="n">column</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">),</span> <span class="n">n_nodes</span><span class="o">=</span><span class="n">n_nodes</span><span class="p">,</span> <span class="n">half_width</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">half_width</span><span class="p">)</span>
+      <span class="p">)</span>
+      <span class="n">evaluations</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">+=</span> <span class="n">used</span>
+  <span class="k">return</span> <span class="n">AbilityEstimates</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">sd</span><span class="p">,</span> <span class="n">evaluations</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="n">_no_warnings</span><span class="p">(</span><span class="n">n_examinees</span><span class="p">))</span></div>
+
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_Grids</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Each row's grid of an update of sequential_bayes: its ends and its number of equally spaced nodes."""</span>
+
+  <span class="n">low</span><span class="p">:</span> <span class="n">FloatArray</span>
+  <span class="n">high</span><span class="p">:</span> <span class="n">FloatArray</span>
+  <span class="n">counts</span><span class="p">:</span> <span class="n">IntArray</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">of_rows</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="n">IntArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the grids of the given rows."""</span>
+    <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">low</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">high</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">high</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">counts</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">counts</span><span class="p">[</span><span class="n">rows</span><span class="p">])</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">hold</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span> <span class="n">mean</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">spread</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">below</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">above</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_nodes</span><span class="p">:</span> <span class="nb">int</span>
+  <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BoolArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return whether each grid holds its update, of ``mean`` +- ``spread``, whose tails reach ``below`` and ``above``.</span>
+
+<span class="sd">    A grid holds the update when it reaches past its mean +- spread as far as its tails need, to within half a node</span>
+<span class="sd">    spacing, and its nodes are not so far apart that they miss the update's shape: at most _MAX_WIDTH_RATIO times the</span>
+<span class="sd">    spacing of ``n_nodes`` over the mean +- spread.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    numpy.ndarray</span>
+<span class="sd">        Whether each grid holds its update.</span>
+<span class="sd">    """</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">high</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">low</span>
+    <span class="n">slack</span> <span class="o">=</span> <span class="n">width</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">counts</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="k">return</span> <span class="p">(</span>
+      <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">low</span> <span class="o">-</span> <span class="n">slack</span> <span class="o">&lt;=</span> <span class="n">mean</span> <span class="o">-</span> <span class="n">spread</span> <span class="o">-</span> <span class="n">below</span><span class="p">)</span>
+      <span class="o">&amp;</span> <span class="p">(</span><span class="n">mean</span> <span class="o">+</span> <span class="n">spread</span> <span class="o">+</span> <span class="n">above</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">high</span> <span class="o">+</span> <span class="n">slack</span><span class="p">)</span>
+      <span class="o">&amp;</span> <span class="p">(</span><span class="n">width</span> <span class="o">&lt;=</span> <span class="n">_MAX_WIDTH_RATIO</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">spread</span> <span class="o">*</span> <span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">counts</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_nodes</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)))</span>
+    <span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">around</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mean</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">spread</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">below</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">above</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_nodes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return grids that reach ``below`` and ``above`` past each ``mean`` +- ``spread``.</span>
+
+<span class="sd">    Each is at least half as wide as this one, and has ``n_nodes`` nodes and as many more as cover ``below`` and</span>
+<span class="sd">    ``above`` at the spacing of ``n_nodes`` over the mean +- spread, or at half this grid's spacing if that is wider:</span>
+<span class="sd">    a grid too coarse for its update gives it an SD no finer than its spacing.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    _Grids</span>
+<span class="sd">        One grid per row.</span>
+<span class="sd">    """</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">high</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">low</span>
+    <span class="n">half</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">spread</span> <span class="o">+</span> <span class="p">(</span><span class="n">below</span> <span class="o">+</span> <span class="n">above</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">width</span> <span class="o">/</span> <span class="mi">4</span><span class="p">)</span>
+    <span class="n">centre</span> <span class="o">=</span> <span class="n">mean</span> <span class="o">+</span> <span class="p">(</span><span class="n">above</span> <span class="o">-</span> <span class="n">below</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+    <span class="n">spacing</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">spread</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_nodes</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="n">width</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">counts</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">replace</span><span class="p">(</span>
+      <span class="bp">self</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="n">centre</span> <span class="o">-</span> <span class="n">half</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="n">centre</span> <span class="o">+</span> <span class="n">half</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="n">n_nodes</span> <span class="o">+</span> <span class="n">numpy</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">below</span> <span class="o">+</span> <span class="n">above</span><span class="p">)</span> <span class="o">/</span> <span class="n">spacing</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_Update</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""The updates of sequential_bayes by one item, one row per examinee who answered it.</span>
+
+<span class="sd">  Each row carries the normal approximation N(mean, sd^2) and the response, correct or not, that updates it.</span>
+<span class="sd">  """</span>
+
+  <span class="n">mean</span><span class="p">:</span> <span class="n">FloatArray</span>
+  <span class="n">sd</span><span class="p">:</span> <span class="n">FloatArray</span>
+  <span class="n">item</span><span class="p">:</span> <span class="n">FloatArray</span>
+  <span class="n">correct</span><span class="p">:</span> <span class="n">BoolArray</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">of_rows</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="n">IntArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the updates of the given rows."""</span>
+    <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mean</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">sd</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">sd</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span> <span class="n">correct</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">correct</span><span class="p">[</span><span class="n">rows</span><span class="p">])</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">first_grids</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">half_width</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">n_nodes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Grids</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return each row's first grid, of ``n_nodes`` nodes, which reaches as far as the response can move the mean."""</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">item</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">mean</span><span class="p">,</span> <span class="n">sd</span><span class="p">,</span> <span class="n">correct</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sd</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">correct</span>
+    <span class="c1"># The log-likelihood's slope lies between 0 and the discrimination, so the response moves the posterior by at most</span>
+    <span class="c1"># a * sd**2 its way; and the likelihood levels off past the difficulty, so the posterior's mode lies within about</span>
+    <span class="c1"># one sd past it. The first grid reaches half_width standard deviations past the mean, and past the nearer of the</span>
+    <span class="c1"># two on the response's side.</span>
+    <span class="n">reach</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">sd</span> <span class="o">*</span> <span class="n">sd</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="n">b</span> <span class="o">-</span> <span class="n">mean</span><span class="p">,</span> <span class="n">mean</span> <span class="o">-</span> <span class="n">b</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">+</span> <span class="n">sd</span><span class="p">)</span>
+    <span class="n">low</span> <span class="o">=</span> <span class="n">mean</span> <span class="o">-</span> <span class="n">half_width</span> <span class="o">*</span> <span class="n">sd</span> <span class="o">-</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">reach</span><span class="p">)</span>
+    <span class="n">high</span> <span class="o">=</span> <span class="n">mean</span> <span class="o">+</span> <span class="n">half_width</span> <span class="o">*</span> <span class="n">sd</span> <span class="o">+</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="n">reach</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_Grids</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">mean</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">n_nodes</span><span class="p">))</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">moments</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">grids</span><span class="p">:</span> <span class="n">_Grids</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return each row's mean, SD and log-mass of N(mean, sd^2) times its likelihood, over the nodes of its grid.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]</span>
+<span class="sd">        Each row's mean and SD over its grid, and the log of the grid's sum of the normal density times the</span>
+<span class="sd">        likelihood, the integral it approximates.</span>
+<span class="sd">    """</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">grids</span><span class="o">.</span><span class="n">counts</span>
+    <span class="k">if</span> <span class="n">counts</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">==</span> <span class="n">counts</span><span class="o">.</span><span class="n">max</span><span class="p">():</span>
+      <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">moments_on</span><span class="p">(</span><span class="n">grids</span><span class="o">.</span><span class="n">low</span><span class="p">,</span> <span class="n">grids</span><span class="o">.</span><span class="n">high</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="o">.</span><span class="n">size</span><span class="p">))</span>
+    <span class="c1"># the rows whose grids have as many nodes are summed together, each with the arithmetic of a row alone</span>
+    <span class="k">for</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">numpy</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">():</span>
+      <span class="n">group</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">counts</span> <span class="o">==</span> <span class="n">count</span><span class="p">)</span>
+      <span class="n">found</span><span class="p">[:,</span> <span class="n">group</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">of_rows</span><span class="p">(</span><span class="n">group</span><span class="p">)</span><span class="o">.</span><span class="n">moments_on</span><span class="p">(</span><span class="n">grids</span><span class="o">.</span><span class="n">low</span><span class="p">[</span><span class="n">group</span><span class="p">],</span> <span class="n">grids</span><span class="o">.</span><span class="n">high</span><span class="p">[</span><span class="n">group</span><span class="p">],</span> <span class="n">count</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">found</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">found</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">found</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">moments_on</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">low</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">n_nodes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return what :meth:`moments` returns, every row's grid with ``n_nodes`` nodes."""</span>
+    <span class="c1"># each row's nodes contiguous, so that its sums add them in the order of a row alone</span>
+    <span class="n">nodes</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">n_nodes</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">log_p</span><span class="p">,</span> <span class="n">log_q</span> <span class="o">=</span> <span class="n">irt</span><span class="o">.</span><span class="n">log_response_probabilities</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">item</span><span class="p">)</span>
+    <span class="c1"># the normal prior's log-density, up to its constant, which the normalization removes</span>
+    <span class="n">deviation</span> <span class="o">=</span> <span class="p">(</span><span class="n">nodes</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">[:,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">])</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">sd</span><span class="p">[:,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
+    <span class="n">post</span><span class="p">,</span> <span class="n">log_sums</span> <span class="o">=</span> <span class="n">_normalized_and_log_sums</span><span class="p">(</span>
+      <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">correct</span><span class="p">[:,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">],</span> <span class="n">log_p</span><span class="p">,</span> <span class="n">log_q</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">deviation</span> <span class="o">*</span> <span class="n">deviation</span>
+    <span class="p">)</span>
+    <span class="n">spacing</span> <span class="o">=</span> <span class="p">(</span><span class="n">high</span> <span class="o">-</span> <span class="n">low</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_nodes</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+      <span class="n">posterior_mean</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">nodes</span><span class="p">),</span>
+      <span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">posterior_variance</span><span class="p">(</span><span class="n">post</span><span class="p">,</span> <span class="n">nodes</span><span class="p">)),</span>
+      <span class="n">log_sums</span> <span class="o">+</span> <span class="n">numpy</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">spacing</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">sd</span><span class="p">)</span> <span class="o">-</span> <span class="n">_LOG_ROOT_TWO_PI</span><span class="p">,</span>
+    <span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">tail_reach</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">low</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">high</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">log_mass</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return how far below ``low`` and above ``high`` a grid must reach to leave at most _TAIL_MASS past its ends.</span>
+
+<span class="sd">    Each row's update is N(mean, sd^2) times the likelihood of its response, of mass ``exp(log_mass)``. An incorrect</span>
+<span class="sd">    response's likelihood is a correct one's mirrored about 0, with b, c and d taken to -b, 1 - d and 1 - c, so each</span>
+<span class="sd">    row is bounded as a correct response, in mirrored coordinates where its response is incorrect.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    tuple[numpy.ndarray, numpy.ndarray]</span>
+<span class="sd">        Each row's distance below ``low`` and above ``high``, 0 where the mass past it is already small enough.</span>
+<span class="sd">    """</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">item</span><span class="p">)</span>
+    <span class="n">correct</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">correct</span>
+    <span class="n">sign</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+    <span class="c1"># a floor of 0 gives log(0) = -inf, which logaddexp handles exactly</span>
+    <span class="k">with</span> <span class="n">numpy</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+      <span class="n">log_floor</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">d</span><span class="p">))</span>
+    <span class="n">tails</span> <span class="o">=</span> <span class="n">_CorrectTails</span><span class="p">(</span>
+      <span class="n">mean</span><span class="o">=</span><span class="n">sign</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">,</span>
+      <span class="n">sd</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">sd</span><span class="p">,</span>
+      <span class="n">a</span><span class="o">=</span><span class="n">a</span><span class="p">,</span>
+      <span class="n">b</span><span class="o">=</span><span class="n">sign</span> <span class="o">*</span> <span class="n">b</span><span class="p">,</span>
+      <span class="n">log_floor</span><span class="o">=</span><span class="n">log_floor</span><span class="p">,</span>
+      <span class="n">log_ceiling</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">c</span><span class="p">)),</span>
+      <span class="n">log_rise</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">d</span> <span class="o">-</span> <span class="n">c</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">log_mass</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">_TAIL_MASS</span><span class="p">)</span>
+    <span class="n">lower</span> <span class="o">=</span> <span class="n">tails</span><span class="o">.</span><span class="n">reach</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="o">-</span><span class="n">high</span><span class="p">),</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+    <span class="n">upper</span> <span class="o">=</span> <span class="n">tails</span><span class="o">.</span><span class="n">reach</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="o">-</span><span class="n">low</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="n">lower</span><span class="p">,</span> <span class="n">upper</span><span class="p">),</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">correct</span><span class="p">,</span> <span class="n">upper</span><span class="p">,</span> <span class="n">lower</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sequential_updates</span><span class="p">(</span><span class="n">update</span><span class="p">:</span> <span class="n">_Update</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_nodes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">half_width</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FloatArray</span><span class="p">,</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">IntArray</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Return the mean and SD of each row's N(mean, sd^2) times the likelihood of its response to one item.</span>
+
+<span class="sd">  Each row's update is the EAP estimate of its one response on a grid: the first of ``n_nodes`` nodes, placed by where</span>
+<span class="sd">  the response can move the mean, the next ones recentred on the update until one holds its mean, ``half_width`` of</span>
+<span class="sd">  its SDs either side, and past them as far as its tails need, or until _MAX_GRIDS grids, the last of which gives the</span>
+<span class="sd">  update. Every row is updated at once, with the arithmetic of a row alone.</span>
+
+<span class="sd">  Returns</span>
+<span class="sd">  -------</span>
+<span class="sd">  tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]</span>
+<span class="sd">      Each row's updated mean, its SD, at least 1e-5, and the nodes of every grid it took.</span>
+<span class="sd">  """</span>
+  <span class="n">grids</span> <span class="o">=</span> <span class="n">update</span><span class="o">.</span><span class="n">first_grids</span><span class="p">(</span><span class="n">half_width</span><span class="p">,</span> <span class="n">n_nodes</span><span class="p">)</span>
+  <span class="n">updated</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="n">update</span><span class="o">.</span><span class="n">mean</span><span class="o">.</span><span class="n">size</span><span class="p">))</span>
+  <span class="n">evaluations</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">update</span><span class="o">.</span><span class="n">mean</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+  <span class="n">rows</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">update</span><span class="o">.</span><span class="n">mean</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_MAX_GRIDS</span><span class="p">):</span>
+    <span class="n">pending</span> <span class="o">=</span> <span class="n">update</span><span class="o">.</span><span class="n">of_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="n">mean</span><span class="p">,</span> <span class="n">sd</span><span class="p">,</span> <span class="n">log_mass</span> <span class="o">=</span> <span class="n">pending</span><span class="o">.</span><span class="n">moments</span><span class="p">(</span><span class="n">grids</span><span class="p">)</span>
+    <span class="n">updated</span><span class="p">[:,</span> <span class="n">rows</span><span class="p">]</span> <span class="o">=</span> <span class="n">mean</span><span class="p">,</span> <span class="n">sd</span>
+    <span class="n">evaluations</span><span class="p">[</span><span class="n">rows</span><span class="p">]</span> <span class="o">+=</span> <span class="n">grids</span><span class="o">.</span><span class="n">counts</span>
+    <span class="n">spread</span> <span class="o">=</span> <span class="n">half_width</span> <span class="o">*</span> <span class="n">sd</span>
+    <span class="n">below</span><span class="p">,</span> <span class="n">above</span> <span class="o">=</span> <span class="n">pending</span><span class="o">.</span><span class="n">tail_reach</span><span class="p">(</span><span class="n">mean</span> <span class="o">-</span> <span class="n">spread</span><span class="p">,</span> <span class="n">mean</span> <span class="o">+</span> <span class="n">spread</span><span class="p">,</span> <span class="n">log_mass</span><span class="p">)</span>
+    <span class="n">holds</span> <span class="o">=</span> <span class="n">grids</span><span class="o">.</span><span class="n">hold</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">spread</span><span class="p">,</span> <span class="n">below</span><span class="p">,</span> <span class="n">above</span><span class="p">,</span> <span class="n">n_nodes</span><span class="o">=</span><span class="n">n_nodes</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">holds</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+      <span class="k">break</span>
+    <span class="n">keep</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="n">holds</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
+    <span class="n">grids</span> <span class="o">=</span> <span class="n">grids</span><span class="o">.</span><span class="n">of_rows</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span><span class="o">.</span><span class="n">around</span><span class="p">(</span><span class="n">mean</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">spread</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">below</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">above</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">n_nodes</span><span class="o">=</span><span class="n">n_nodes</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">updated</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">numpy</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">updated</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">_MIN_SD</span><span class="p">),</span> <span class="n">evaluations</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_CorrectTails</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Bounds on the mass of N(mean, sd^2) times a correct response's likelihood past an ability, one row per update.</span>
+
+<span class="sd">  The likelihood c + (d - c) / (1 + e^{-a (theta - b)}) rises from c to d, so below an ability it is at most its value</span>
+<span class="sd">  there, and above it at most d; and it is at most c + (d - c) e^{a (theta - b)}, whose integral against the normal</span>
+<span class="sd">  density is a closed form. Each bound is the smaller of the two, as a log.</span>
+<span class="sd">  """</span>
+
+  <span class="n">mean</span><span class="p">:</span> <span class="n">FloatArray</span>
+  <span class="n">sd</span><span class="p">:</span> <span class="n">FloatArray</span>
+  <span class="n">a</span><span class="p">:</span> <span class="nb">float</span>
+  <span class="n">b</span><span class="p">:</span> <span class="n">FloatArray</span>
+  <span class="n">log_floor</span><span class="p">:</span> <span class="n">FloatArray</span>
+<span class="w">  </span><span class="sd">"""log c, -inf for c = 0."""</span>
+  <span class="n">log_ceiling</span><span class="p">:</span> <span class="n">FloatArray</span>
+<span class="w">  </span><span class="sd">"""log d."""</span>
+  <span class="n">log_rise</span><span class="p">:</span> <span class="nb">float</span>
+<span class="w">  </span><span class="sd">"""log(d - c)."""</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">of_rows</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rows</span><span class="p">:</span> <span class="n">IntArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the bounds of the given rows."""</span>
+    <span class="k">return</span> <span class="n">replace</span><span class="p">(</span>
+      <span class="bp">self</span><span class="p">,</span>
+      <span class="n">mean</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span>
+      <span class="n">sd</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">sd</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span>
+      <span class="n">b</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span>
+      <span class="n">log_floor</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">log_floor</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span>
+      <span class="n">log_ceiling</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">log_ceiling</span><span class="p">[</span><span class="n">rows</span><span class="p">],</span>
+    <span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">past</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the log of a bound on each row's mass below its ``theta`` for ``direction`` -1, above it for 1."""</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">theta</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">sd</span>
+    <span class="n">a_sd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">sd</span>
+    <span class="c1"># the log of the integral of the normal density times e^{a (theta - b)} over the whole line</span>
+    <span class="n">log_envelope</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mean</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">a_sd</span> <span class="o">*</span> <span class="n">a_sd</span>
+    <span class="k">if</span> <span class="n">direction</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+      <span class="n">at</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_floor</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">log_rise</span> <span class="o">+</span> <span class="n">log_expit</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="n">theta</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="p">)))</span>
+      <span class="n">envelope</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_floor</span> <span class="o">+</span> <span class="n">log_ndtr</span><span class="p">(</span><span class="n">z</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">log_rise</span> <span class="o">+</span> <span class="n">log_envelope</span> <span class="o">+</span> <span class="n">log_ndtr</span><span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="n">a_sd</span><span class="p">))</span>
+      <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">at</span> <span class="o">+</span> <span class="n">log_ndtr</span><span class="p">(</span><span class="n">z</span><span class="p">),</span> <span class="n">envelope</span><span class="p">)</span>
+    <span class="n">envelope</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_floor</span> <span class="o">+</span> <span class="n">log_ndtr</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">log_rise</span> <span class="o">+</span> <span class="n">log_envelope</span> <span class="o">+</span> <span class="n">log_ndtr</span><span class="p">(</span><span class="n">a_sd</span> <span class="o">-</span> <span class="n">z</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_ceiling</span> <span class="o">+</span> <span class="n">log_ndtr</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">),</span> <span class="n">envelope</span><span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">reach</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="n">FloatArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FloatArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return how far past each row's ``end``, in ``direction``, the bound past it falls to the row's ``target``.</span>
+
+<span class="sd">    The search starts from a bracket between the end and a point far enough that the normal density alone leaves at</span>
+<span class="sd">    most the target past it: ``z^2 / 2`` at least the target's magnitude, and ``|z|`` at least 1, where the normal tail</span>
+<span class="sd">    is below ``e^{-z^2 / 2}``. Each round splits the bracket into _TAIL_CANDIDATES equal steps, all evaluated at once,</span>
+<span class="sd">    and keeps the step where the bound first holds; the bound only falls with the distance.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    numpy.ndarray</span>
+<span class="sd">        Each row's distance past ``end`` to a point where the bound holds, within _TAIL_CANDIDATES^-_TAIL_ROUNDS of the</span>
+<span class="sd">        first bracket of the nearest; 0 where it holds at the end.</span>
+<span class="sd">    """</span>
+    <span class="n">short</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">past</span><span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">direction</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">target</span><span class="p">)</span>
+    <span class="n">distance</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">end</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">short</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">distance</span>
+    <span class="n">rows</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">of_rows</span><span class="p">(</span><span class="n">short</span><span class="p">),</span> <span class="n">target</span><span class="p">[</span><span class="n">short</span><span class="p">]</span>
+    <span class="n">failed</span> <span class="o">=</span> <span class="n">end</span><span class="p">[</span><span class="n">short</span><span class="p">]</span>
+    <span class="n">held</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">mean</span> <span class="o">+</span> <span class="n">direction</span> <span class="o">*</span> <span class="n">rows</span><span class="o">.</span><span class="n">sd</span> <span class="o">*</span> <span class="n">numpy</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="o">-</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">target</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">_TAIL_CANDIDATES</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)[:,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span> <span class="o">/</span> <span class="n">_TAIL_CANDIDATES</span>
+    <span class="n">columns</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">short</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_TAIL_ROUNDS</span><span class="p">):</span>
+      <span class="c1"># one candidate per step and row, the last of them the point that holds</span>
+      <span class="n">candidates</span> <span class="o">=</span> <span class="n">failed</span> <span class="o">+</span> <span class="p">(</span><span class="n">held</span> <span class="o">-</span> <span class="n">failed</span><span class="p">)</span> <span class="o">*</span> <span class="n">steps</span>
+      <span class="n">candidates</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">held</span>
+      <span class="n">first</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">rows</span><span class="o">.</span><span class="n">past</span><span class="p">(</span><span class="n">candidates</span><span class="p">,</span> <span class="n">direction</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">target</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+      <span class="n">held</span> <span class="o">=</span> <span class="n">candidates</span><span class="p">[</span><span class="n">first</span><span class="p">,</span> <span class="n">columns</span><span class="p">]</span>
+      <span class="n">failed</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">first</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">candidates</span><span class="p">[</span><span class="n">first</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">columns</span><span class="p">],</span> <span class="n">failed</span><span class="p">)</span>
+    <span class="n">distance</span><span class="p">[</span><span class="n">short</span><span class="p">]</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">held</span> <span class="o">-</span> <span class="n">end</span><span class="p">[</span><span class="n">short</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">distance</span>
 
 
 <div class="viewcode-block" id="maximum_a_posteriori">

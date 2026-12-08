@@ -462,14 +462,15 @@
 <h1>ADR-0010: The Ability Estimation Contract<a class="headerlink" href="#adr-0010-the-ability-estimation-contract" title="Link to this heading">#</a></h1>
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
-<p>Accepted 2026-11-27; revised 2026-12-02</p>
+<p>Accepted 2026-11-27; revised 2026-12-08</p>
 </section>
 <section id="context">
 <h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
 <p>ADR-0001 makes ability estimation irtlib’s, and ADR-0004 moves catsim’s estimators here: EAP, the
 Bayes modal (MAP) estimate, maximum likelihood (ML) and Warm’s weighted likelihood (WLE). catsim
 runs them as strategy objects, one examinee per adaptive step. Calibration studies, item fit and
-fixed-form scoring estimate many examinees at once, with missing responses.</p>
+fixed-form scoring estimate many examinees at once, with missing responses. catsim also runs Owen’s
+sequential Bayesian procedure, whose estimate depends on the order of the responses.</p>
 <p>Maximum likelihood has no finite estimate for a constant pattern, all correct or all incorrect.
 Under the 3PL and 4PL a mixed pattern can lack one too, since the likelihood tends to a positive
 limit at either end of the ability scale. The reference implementations differ there: mirt 1.48
@@ -495,6 +496,8 @@ an examinee who answers every item reads its entry.</p></li>
 wherever the likelihood’s supremum is reached only in the limit, with a standard error of
 <span class="math notranslate nohighlight">\(+\infty\)</span>, since the information tends to 0 there. An examinee who answered nothing has no
 maximizer, a NaN estimate, and an infinite standard error; so under WLE.</p></li>
+<li><p><strong>Column order</strong> is the order the items were given. The sequential Bayesian estimate takes the
+answered items in it, and is its last mean, past <span class="math notranslate nohighlight">\(\pm 6\)</span> or not; the other estimators ignore it.</p></li>
 <li><p><strong>Mitigation, at the caller’s choice:</strong> either <code class="docutils literal notranslate"><span class="pre">bounds</span></code>, which gives the maximizer within them, so
 every estimate is finite and a constant pattern gets the bound it points to; or <code class="docutils literal notranslate"><span class="pre">fallback</span></code>,
 another estimator, with its own settings, applied to the examinees without a finite estimate.
@@ -523,6 +526,8 @@ every item, and there is no search to count.</p></li>
 <li><p>A finite default, as catR’s search range: an arbitrary bound enters every result.</p></li>
 <li><p>A missing standard error for an infinite estimate, as mirt’s: inconsistent with the inverse
 square root of the information, which grows without bound.</p></li>
+<li><p>An argument with each examinee’s order of the items: a fixed form is given in one order, which the
+columns carry; examinees who saw other orders take one call per order.</p></li>
 <li><p>A fallback chosen by name, as catR’s <code class="docutils literal notranslate"><span class="pre">constantPatt</span></code>: the fallback’s prior and grid change its
 estimates, and a name cannot carry them.</p></li>
 </ul>
