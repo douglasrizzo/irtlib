@@ -533,6 +533,13 @@ def log_response_probabilities(theta: float | FloatArray, items: FloatArray) -> 
   return _log_probability(z, log_c, log_dmc), _log_probability(-z, log_1md, log_dmc)
 
 
+def _log_response_probability(theta: float | FloatArray, items: FloatArray, *, correct: bool) -> FloatArray:
+  """Return the first of :py:func:`log_response_probabilities`'s two if ``correct``, else the second."""
+  z = _logit(theta, items)
+  log_c, log_1md, log_dmc = _log_asymptotes(items)
+  return _log_probability(z, log_c, log_dmc) if correct else _log_probability(-z, log_1md, log_dmc)
+
+
 def _log_asymptotes(items: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray]:
   """Return log c, log(1 - d) and log(d - c) of every item, which do not depend on the ability."""
   _, _, c, d = _split(items)

@@ -1510,6 +1510,24 @@ class TestSequentialBayes:
     assert reference == pytest.approx((0.4132, 0.9106), abs=1e-4)
     assert (estimates.theta[0], estimates.standard_errors[0]) == pytest.approx(reference, abs=1e-4)
 
+  @pytest.mark.parametrize("n_examinees", [1, 2])
+  def test_a_grid_that_holds_the_update_but_not_its_tails_is_not_the_last(self, n_examinees: int) -> None:
+    """With half_width 2, a correct answer to an item of a = 1 at b = -3 gives SciPy's moments from N(0, 1), to 1e-4.
+
+    SciPy's integrals give 0.0643 and 0.9734. The first grid, from -2 to 3, holds the update's mean +- 2 of its SDs and
+    is narrow enough for them, but leaves 1.6% of the update's mass below -2: taken as the last, it gives 0.0894 and
+    0.936. One examinee and a matrix of two are updated by separate code, so both are checked. A grid accepted without
+    its tails fails.
+    """
+    item = np.array([1.0, -3.0, 0.0, 1.0])
+    reference = _normal_times_response_moments(0.0, 1.0, item, True)
+
+    estimates = sequential_bayes(np.ones((n_examinees, 1)), item[np.newaxis], half_width=2.0)
+
+    assert reference == pytest.approx((0.0643, 0.9734), abs=1e-4)
+    np.testing.assert_allclose(estimates.theta, reference[0], rtol=0, atol=1e-4)
+    np.testing.assert_allclose(estimates.standard_errors, reference[1], rtol=0, atol=1e-4)
+
   def test_a_grid_too_coarse_for_its_update_does_not_space_the_tails_by_it(self) -> None:
     """An update on 5 nodes over 8 SDs either side takes fewer than 1,000 evaluations.
 
@@ -1542,6 +1560,44 @@ class TestSequentialBayes:
     np.testing.assert_array_equal(together.theta, [estimates.theta[0] for estimates in alone])
     np.testing.assert_array_equal(together.standard_errors, [estimates.standard_errors[0] for estimates in alone])
     np.testing.assert_array_equal(together.evaluations, [estimates.evaluations[0] for estimates in alone])
+
+  def test_each_row_gets_its_estimate_alone_in_random_sessions_that_take_several_grids(self) -> None:
+    """Across random sessions, each row of a matrix gets, to the bit, the estimate, SE and evaluations it gets alone.
+
+    A matrix of one row is updated in floats and a matrix of many in arrays, with the same arithmetic. The 150
+    sessions of 4 examinees and up to 12 items, some responses missing, mix steep and far items, floors from 0 to 0.3
+    and ceilings from 0.8 to 1, prior SDs from 0.03 to 3, 5 to 21 nodes and half widths of 1, 2 and 5, so that grids are
+    recentred and reach for the tails: 480 of the 600 rows take more than one grid for some update. A grid placed,
+    tested or recentred otherwise by one of the two, or tails bounded with another response's asymptotes, gives a row
+    alone another estimate, SE or evaluation count, and fails.
+    """
+    rng = np.random.default_rng(20261209)
+    recentred = 0
+    for _ in range(150):
+      n_items = int(rng.integers(1, 13))
+      items = np.column_stack([
+        10 ** rng.uniform(-1.0, 1.5, n_items),
+        rng.normal(0.0, 2.5, n_items),
+        rng.choice([0.0, 0.002, 0.1, 0.3], n_items),
+        rng.choice([1.0, 0.998, 0.9, 0.8], n_items),
+      ])
+      matrix = (rng.random((4, n_items)) < 0.5).astype(float)
+      matrix[rng.random((4, n_items)) < 0.2] = _NAN
+      prior_mean, prior_sd = rng.uniform(-2.0, 2.0), 10 ** rng.uniform(-1.5, 0.5)
+      n_nodes, half_width = int(rng.choice([5, 9, 21])), float(rng.choice([1.0, 2.0, 5.0]))
+
+      estimate = functools.partial(
+        sequential_bayes, items=items, prior_mean=prior_mean, prior_sd=prior_sd, n_nodes=n_nodes, half_width=half_width
+      )
+
+      together = estimate(matrix)
+      alone = [estimate(matrix[[row]]) for row in range(len(matrix))]
+
+      np.testing.assert_array_equal(together.theta, [estimates.theta[0] for estimates in alone])
+      np.testing.assert_array_equal(together.standard_errors, [estimates.standard_errors[0] for estimates in alone])
+      np.testing.assert_array_equal(together.evaluations, [estimates.evaluations[0] for estimates in alone])
+      recentred += int(np.sum(together.evaluations > n_nodes * np.sum(~np.isnan(matrix), axis=1)))
+    assert recentred > 400
 
   def test_the_estimate_stays_close_to_eap_on_a_short_test(self) -> None:
     """On every pattern of a 5-item test, the estimate is within 0.1 standard errors of EAP's under the same prior.

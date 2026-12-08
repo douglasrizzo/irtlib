@@ -61,8 +61,9 @@ calibration methods follow the build order of `backlog/discovery/literature-revi
   state, no stdlib `random`.
 - Performance is not a requirement. When a change makes irtlib slower, say so to the maintainer
   when it happens, with measurements. A function that catsim also has is timed against catsim's by
-  the benchmarks (`CONTRIBUTING.md`); slower than catsim's by more than 1.2 times on catsim's shapes,
-  it gets a card for a faster version (ADR-0004).
+  the benchmarks, or in catsim's own environment when catsim has it only after their pin
+  (`CONTRIBUTING.md`); slower than catsim's by more than 1.2 times on catsim's shapes, it gets a card
+  for a faster version (ADR-0004).
 
 ## Choosing Techniques
 
