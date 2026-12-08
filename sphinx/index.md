@@ -25,8 +25,8 @@ the calibration and the ability estimates for later.
 
 Researchers estimate each examinee's ability, with its standard error, from responses to items of
 known parameters: by {doc}`methods/ability/ml`, {doc}`methods/ability/map`,
-{doc}`methods/ability/eap` or {doc}`methods/ability/wle`; or by the number correct, with
-{doc}`methods/ability/number-correct-eap`.
+{doc}`methods/ability/eap`, {doc}`methods/ability/wle` or {doc}`methods/ability/sequential-bayes`;
+or by the number correct, with {doc}`methods/ability/number-correct-eap`.
 
 ## Build on irtlib
 
