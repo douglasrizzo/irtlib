@@ -460,7 +460,7 @@
 <h1>ADR-0004: catsim Builds on irtlib’s Item Response Theory<a class="headerlink" href="#adr-0004-catsim-builds-on-irtlib-s-item-response-theory" title="Link to this heading">#</a></h1>
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
-<p>Accepted 2026-11-26; inverted 2026-11-27</p>
+<p>Accepted 2026-11-26; inverted 2026-11-27; revised 2026-12-08</p>
 </section>
 <section id="context">
 <h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
@@ -492,8 +492,11 @@ release, catsim’s development takes irtlib from a commit of its GitHub reposit
 next release waits for irtlib’s.</p></li>
 <li><p>catsim at its last commit with its own copies, <code class="docutils literal notranslate"><span class="pre">97b89f5</span></code>, is a development dependency of
 irtlib’s benchmarks, which time each moved function against catsim’s original and compare their
-values. A moved function that takes more than 1.2 times catsim’s time, on the shapes catsim calls
-it with, gets a card for a faster version in irtlib.</p></li>
+values. A function that catsim has only after <code class="docutils literal notranslate"><span class="pre">97b89f5</span></code> is timed against catsim in catsim’s own
+environment: catsim’s later commits depend on irtlib at a commit of their own, which cannot be
+installed beside the irtlib being measured, and their estimators call irtlib’s. A function that
+takes more than 1.2 times catsim’s time, on the shapes catsim calls it with, gets a card for a
+faster version in irtlib.</p></li>
 </ul>
 </section>
 <section id="consequences">
