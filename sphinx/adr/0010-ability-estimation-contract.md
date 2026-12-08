@@ -2,14 +2,15 @@
 
 ## Status
 
-Accepted 2026-11-27; revised 2026-12-02
+Accepted 2026-11-27; revised 2026-12-08
 
 ## Context
 
 ADR-0001 makes ability estimation irtlib's, and ADR-0004 moves catsim's estimators here: EAP, the
 Bayes modal (MAP) estimate, maximum likelihood (ML) and Warm's weighted likelihood (WLE). catsim
 runs them as strategy objects, one examinee per adaptive step. Calibration studies, item fit and
-fixed-form scoring estimate many examinees at once, with missing responses.
+fixed-form scoring estimate many examinees at once, with missing responses. catsim also runs Owen's
+sequential Bayesian procedure, whose estimate depends on the order of the responses.
 
 Maximum likelihood has no finite estimate for a constant pattern, all correct or all incorrect.
 Under the 3PL and 4PL a mixed pattern can lack one too, since the likelihood tends to a positive
@@ -35,6 +36,8 @@ estimate.
   wherever the likelihood's supremum is reached only in the limit, with a standard error of
   $+\infty$, since the information tends to 0 there. An examinee who answered nothing has no
   maximizer, a NaN estimate, and an infinite standard error; so under WLE.
+- **Column order** is the order the items were given. The sequential Bayesian estimate takes the
+  answered items in it, and is its last mean, past $\pm 6$ or not; the other estimators ignore it.
 - **Mitigation, at the caller's choice:** either `bounds`, which gives the maximizer within them, so
   every estimate is finite and a constant pattern gets the bound it points to; or `fallback`,
   another estimator, with its own settings, applied to the examinees without a finite estimate.
@@ -59,5 +62,7 @@ estimate.
 - A finite default, as catR's search range: an arbitrary bound enters every result.
 - A missing standard error for an infinite estimate, as mirt's: inconsistent with the inverse
   square root of the information, which grows without bound.
+- An argument with each examinee's order of the items: a fixed form is given in one order, which the
+  columns carry; examinees who saw other orders take one call per order.
 - A fallback chosen by name, as catR's `constantPatt`: the fallback's prior and grid change its
   estimates, and a name cannot carry them.

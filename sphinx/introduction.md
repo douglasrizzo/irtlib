@@ -110,7 +110,7 @@ calibrates the 1PL to the 3PL this way, and also takes missing responses ({mod}`
 ## Ability Estimation
 
 With the items calibrated, each examinee's ability is estimated from its responses, with a standard
-error. irtlib has four estimators ({mod}`irtlib.ability`):
+error. irtlib has five estimators ({mod}`irtlib.ability`):
 
 - the *maximum likelihood* (ML) estimate maximizes the likelihood of the responses, and its standard
   error is the inverse square root of the test information {cite:p}`Magis2012{p. 4, Equations 2 and
@@ -121,7 +121,11 @@ error. irtlib has four estimators ({mod}`irtlib.ability`):
 - the *expected a posteriori* (EAP) estimate is the mean of the posterior, and its standard error is
   the posterior standard deviation {cite:p}`Bock1982{p. 433}`;
 - Warm's *weighted likelihood* (WLE) estimate removes the first-order bias of the maximum likelihood
-  estimate {cite:p}`Warm1989{p. 427}`.
+  estimate {cite:p}`Warm1989{p. 427}`;
+- Owen's *sequential Bayesian* estimate takes the responses one at a time, in the order they were
+  given, and after each replaces the posterior by the normal distribution with its mean and variance,
+  the prior of the next response {cite:p}`vanderLinden1998{p. 203}`. Its estimate is the last mean, and
+  its standard error the last standard deviation {cite:p}`Jensema1977{p. 113}`.
 
 A test scored by its number correct reports one estimate per number correct, the mean of the
 posterior given the number correct alone, which every examinee with that number shares

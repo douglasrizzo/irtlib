@@ -16,6 +16,11 @@ has more than one; the result keeps it without the row
 {doc}`number-correct-eap` takes the items alone and returns one estimate per number correct, which
 every examinee who answered every item reads by its number correct.
 
+The {doc}`sequential-bayes` is the one estimator whose estimate depends on the order of the columns:
+it takes each examinee's answered items in column order, the order in which they were given
+({doc}`ADR-0010 </adr/0010-ability-estimation-contract>`). The other estimators give the same
+estimates whatever the order of the columns.
+
 An examinee's estimate depends only on the items it answered, so its row gives the same estimate
 alone as in any matrix: exactly where it answered every item, and otherwise to the rounding of a sum
 over more terms, which can also move a search's last step and change its evaluation count by one,
@@ -39,6 +44,7 @@ estimate may then be NaN or differ between a matrix and a row alone
 | {doc}`eap` | the posterior standard deviation | finite | the prior's mean |
 | {doc}`wle` | $1/\sqrt{I(\hat\theta)}$, or one of two other formulas | finite, within the bounds | NaN |
 | {doc}`number-correct-eap` | the posterior standard deviation given the number correct | finite | the prior's mean |
+| {doc}`sequential-bayes` | the standard deviation of the last normal approximation | finite | the prior's mean |
 
 ```{eval-rst}
 .. autoclass:: irtlib.ability.AbilityEstimates
@@ -52,4 +58,5 @@ map
 eap
 wle
 number-correct-eap
+sequential-bayes
 ```
