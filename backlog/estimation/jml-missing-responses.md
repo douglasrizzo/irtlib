@@ -15,7 +15,7 @@ raised_by: [joint maximum likelihood PR on 2026-11-27, maintainer on 2026-12-07]
 The joint maximum likelihood PR (#33) refused missing responses, because its sources write JML for
 complete ones. Both of its steps already handle missing responses. On 2026-12-07 the maintainer
 chose how the Rasch correction counts items when responses are missing (Proposal). What is still
-missing is research: which examinees and items to leave out.
+missing is research: which examinees and items to leave out (Open Questions).
 
 ## Problem
 
@@ -38,20 +38,21 @@ three. Sources read on 2026-11-28, manuals on 2026-12-07:
 - **TAM 4.3-25**, `tam.jml`. The indicator is `resp.ind` (source
   `R/tam_jml_version2.R:85-88`). The factor is $(M - 1)/M$, with $M$ the test's number of items
   (`R/tam_jml_version2.R:30, 276-278`), applied by default (`bias = TRUE`). The line that applies it
-  carries the comment "Check this for more complex models" (line 278). The manual cites Linacre (1994)
-  for JML in general, and says nothing of the correction with missing responses
+  carries the comment "Check this for more complex models" (line 278). The manual cites Linacre
+  (1994) for JML in general, and says nothing of the correction with missing responses
   (`man/tam.jml.Rd:14-17, 52-56, 179-182`).
 - **sirt 4.2-133**, `rasch.jml`. The indicator is `dat.resp`, in the gradient and the standard
   errors (source `R/rasch.jml.R:280, 296, 308-309`). The factor is $(M - 1)/M$, with $M$ the test's
   number of items, reported as `itemdiff.correction` beside the uncorrected difficulties
   (`R/rasch.jml.R:241, 247`). The manual says "In literature (Lincare, 1994), a simple bias
-  correction formula is proposed", and points to a jackknife correction, `rasch.jml.jackknife1`,
-  instead (`man/rasch.jml.Rd:114-118, 163`).
+  correction formula is proposed", and suggests a jackknife correction, `rasch.jml.jackknife1`, too
+  (`man/rasch.jml.Rd:114-118, 163`).
 - **immer 1.5-13**, `immer_jml`. The indicator is `dat_resp` (source `R/immer_jml.R:40-41`). With
   `est_method = "jml_bc"`, the factor is $(\bar M - 1)/\bar M$, with $\bar M$ the mean number of
   items the examinees answered (`R/immer_jml.R:43-44, 272-276`). The default, `"eps_adj"`, does not
-  apply it. The manual describes `"jml_bc"` only as "JML with bias correction", its one reference is
-  for the ε-adjustment (`man/immer_jml.Rd:62-66, 136-142`), and its NEWS has no entry on the factor.
+  apply it. The manual describes `"jml_bc"` only as "JML with bias correction", its one reference
+  is for the ε-adjustment (`man/immer_jml.Rd:62-66, 136-142`), and its NEWS has no entry on the
+  factor.
 
 **The shelf.** Its sources give the factor for complete responses only:
 
@@ -66,11 +67,12 @@ three. Sources read on 2026-11-28, manuals on 2026-12-07:
   no passage that applies the correction to missing responses, in Wright and Douglas (1977), Wright
   and Stone (1979), Wright and Masters (1982), Haberman (2004) or Robitzsch (2021).
 
-**The Winsteps manual.** Linacre's manual for Winsteps, read on 2026-12-07, is the only document
-found that discusses the factor with missing responses:
+**The Winsteps manual.** Linacre's manual for Winsteps, read on 2026-12-07 and on the shelf since
+2026-12-10, is the only document found that discusses the factor with missing responses:
 
-- it takes L as "the smaller of the average person or item response count", and, on short
-  dichotomous tests, as "the number of non-extreme items" ("Estimation bias correction - warnings");
+- with large samples, it takes L as "the smaller of the average person or item response count", and,
+  on short dichotomous tests, as "the number of non-extreme items" ("Estimation bias correction -
+  warnings");
 - it warns that "Correcting for bias may be misleading, or may be suppressed by Winsteps, in the
   presence of missing data", and that the correction "will not correct for bias accurately with
   missing data" and "may over- or under- correct for estimation bias" (same page);
@@ -84,7 +86,8 @@ TAM and sirt cite Linacre (1994), which is not on the shelf.
 - `src/irtlib/jml.py`: `JMLCalibrator.calibrate` refuses NaN; `_Groups.of` groups the examinees by
   number correct for the Rasch model and by response pattern for the 2PL. The `correct` setting
   multiplies the Rasch difficulties by $(M - 1)/M$, for $M$ the items kept after editing (line 254),
-  and `correct_errors` their covariances by the same factor.
+  and `correct_errors` the difficulty's row and column of each item's covariances (lines 256-258),
+  so the difficulties' standard errors, by the same factor.
 - The steps it alternates already take missing responses: `irtlib.ability.maximum_likelihood` sums
   the log-likelihood over the items an examinee answered, and the item step of `irtlib._m_step`
   takes a count of responses per item and ability.
@@ -96,12 +99,6 @@ TAM and sirt cite Linacre (1994), which is not on the shelf.
 ## Proposal
 
 Sum the joint likelihood over the answered responses, as the steps already do.
-
-### Still to research
-
-Which examinees and items have no finite estimate when responses are missing: an examinee with every
-answered item right or wrong, an item answered correctly by every examinee who answered it or by
-none, and whether a split like Haberman's (2004, p. 11, Theorem 1) has a counterpart.
 
 ### The Rasch model's groups
 
@@ -120,19 +117,23 @@ $$
 with $N$ the number of examinees kept and $M_j$ the number of items kept that examinee $j$ answered.
 The Rasch difficulties are multiplied by $(\bar M - 1)/\bar M$, and with `correct_errors` their
 covariances too. The rule follows immer 1.5-13's behaviour (`R/immer_jml.R:43-44`; ADR-0013), a
-reference implementation the maintainer accepted, pending a published source (`backlog/README.md`,
-"Citation convention"). immer averages over every examinee; irtlib averages over the examinees kept,
-as its $M$ counts the items kept.
+reference implementation the maintainer accepted, pending a published source, which
+`discovery/sources-wanted.md` asks for (`backlog/README.md`, "Citation convention"). immer averages
+over every examinee; irtlib averages over the examinees kept, as its $M$ counts the items kept.
 
 The rationale:
 
 1. With complete responses, $M_j = M$ for every examinee, so $\bar M = M$: the factor, and every
    calibration of complete responses, stay as they are.
 2. The bias comes from "person estimates based on responses to L items" (Wright & Masters, 1982,
-   p. 61), and Wright and Douglas's factor averages the relative bias over scores and items (1977,
-   p. 288). With missing responses, examinee $j$'s estimate rests on $M_j$ responses. The
-   counterpart of their $L$ is therefore the number of items the examinees answered, averaged, and
-   not the test's number of items, which no longer bounds any examinee's estimate.
+   p. 61). With missing responses, examinee $j$'s estimate rests on $M_j$ responses, and the test's
+   number of items no longer bounds any examinee's estimate. The shelf does not say what takes its
+   place, and $\bar M$ is a choice, not a result. Wright and Douglas correct by $1/(1 + c)$, for $c$
+   the relative bias (1977, p. 286, Equation 27), whose mean over scores and items is close to
+   $1/(L - 1)$ (p. 287), which gives the factor $(L - 1)/L$ (p. 288). Carried over to examinees who
+   answer $M_j$ items, averaging the relative bias gives the mean of $1/(M_j - 1)$, which exceeds
+   $1/(\bar M - 1)$ whenever the $M_j$ differ, since $1/(x - 1)$ is convex: with half the examinees
+   answering 4 items and half 6, a factor of 0.789 against $\bar M$'s 0.8.
 3. The test's number of items, as TAM and sirt take it, gives a factor closer to 1 than $\bar M$
    does, the weaker correction, though each examinee's estimate rests on fewer responses. Whether
    that under-corrects is for the measurement (Tests).
@@ -152,12 +153,10 @@ The implementing PR moves the decision out of this card:
   correction" gives the rule, rationale points 1 and 2 cited to the shelf, and the measurement with
   its date. "Complete responses" becomes a paragraph on missing responses. The Parameters row of
   `correct` gives the rule, and its "Default from" column links the row of
-  `discovery/sources-wanted.md`. The page names no other package (`sphinx/AGENTS.md`, "mirt and other
-  packages").
-- **`discovery/sources-wanted.md`,** a row for the correction with missing responses. It wants a
-  published source for the correction with missing responses, Linacre (1994) first. It records this
-  card's searches, and the stand-in: immer 1.5-13's $\bar M$, with points 3 and 4 and Winsteps'
-  warning, the maintainer's choice of 2026-12-07.
+  `discovery/sources-wanted.md`. The page names no other package (`sphinx/AGENTS.md`, "mirt and
+  other packages").
+- **`discovery/sources-wanted.md`,** whose row for the correction with missing responses, added with
+  this card, then names `irtlib.jml.JMLCalibrator` where irtlib uses it.
 - **The docstrings** of `correct` and `correct_errors`: the factor $(\bar M - 1)/\bar M$ and what
   $\bar M$ counts, as the call contract, without the rationale.
 - **ADR-0006,** whose list of methods that refuse missing responses loses joint maximum likelihood.
@@ -175,9 +174,22 @@ The implementing PR moves the decision out of this card:
   responses in `tests/test_jml.py` pass unchanged.
 - **A measurement,** recorded on the method page with its date: Rasch data with responses missing
   completely at random at several rates, such as 0%, 30% and 60%, and several test lengths,
-  calibrated with no correction, with the test's number of items kept and with $\bar M$. For each,
-  the bias and root mean squared error of the difficulties against the generating ones. If $\bar M$
-  does worse than another option, the PR reports it to the maintainer before it merges.
+  calibrated with no correction, with the test's number of items kept, with $\bar M$, and with
+  $1/(1 + \bar c)$ for $\bar c$ the mean of $1/(M_j - 1)$ (rationale point 2). For each, the bias
+  and root mean squared error of the difficulties against the generating ones. If $\bar M$ does
+  worse than another option, the PR reports it to the maintainer before it merges.
+
+## Open Questions
+
+1. Which examinees and items have no finite estimate when responses are missing: an examinee with
+   every answered item right or wrong, an item answered correctly by every examinee who answered it
+   or by none, and whether a split like Haberman's (2004, p. 11, Theorem 1) has a counterpart. Until
+   the research answers it, the card assumes the editing of complete responses applied to the
+   answered ones: such examinees and items are left out, repeatedly, as `irtlib.calibration._edited`
+   does now.
+2. Does Linacre (1994), which TAM and sirt cite, give the correction with missing responses? The
+   author's site offers it free: put it on the shelf and read its passage on JML's bias. The card
+   assumes $\bar M$, the maintainer's choice, until a source says otherwise.
 
 ## References
 
@@ -188,7 +200,7 @@ The implementing PR moves the decision out of this card:
   the shelf; the author's site offers a free PDF: https://winsteps.com/manuals.htm
 - Linacre, J. M. *Winsteps help*: "Estimation bias correction - warnings",
   https://www.winsteps.com/winman/ebiascorrection.htm, and "STBIAS= correct for estimation bias",
-  https://www.winsteps.com/winman/stbias.htm. Read on 2026-12-07.
+  https://www.winsteps.com/winman/stbias.htm. Read on 2026-12-07; on the shelf since 2026-12-10.
 - Mislevy, R. J., & Stocking, M. L. (1989). A consumer's guide to LOGIST and BILOG. *Applied
   Psychological Measurement, 13*(1), 57-75. doi:10.1177/014662168901300106. Open copy:
   https://hdl.handle.net/11299/107035
