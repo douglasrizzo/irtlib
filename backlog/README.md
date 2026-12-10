@@ -185,7 +185,7 @@ Green: ready. Yellow: waiting for the maintainer. Blue: needs research. Grey, da
 | Card | Area | Kind | Status | Effort | Blocked by | Raised by |
 |---|---|---|---|---|---|---|
 | [Keep the 2PL's joint maximum likelihood slopes finite on short tests](estimation/jml-slope-limits.md) | estimation | feature | blocked | S |  | maintainer on 2026-11-28 after the joint maximum likelihood PR |
-| [Let joint maximum likelihood calibrate responses with missing entries](estimation/jml-missing-responses.md) | estimation | feature | needs-research | S |  | joint maximum likelihood PR on 2026-11-27 |
+| [Let joint maximum likelihood calibrate responses with missing entries](estimation/jml-missing-responses.md) | estimation | feature | needs-research | S |  | joint maximum likelihood PR on 2026-11-27; maintainer on 2026-12-07 |
 | [Should Markov chain Monte Carlo tune its proposals during the burn-in?](estimation/mcmc-proposal-tuning.md) | estimation | decision | needs-decision | S |  | Markov chain Monte Carlo PR on 2026-11-28; maintainer on 2026-12-02 |
 | [Should irtlib.jml offer penalized JML, JML with Warm abilities and JMLε?](estimation/jml-variants.md) | estimation | decision | blocked | S |  | joint maximum likelihood PR on 2026-11-27 |
 | [Should weighted_likelihood offer a standard error from the observed information?](estimation/wle-observed-standard-error.md) | estimation | decision | needs-research | S |  | observed information investigation on 2026-12-10 |
