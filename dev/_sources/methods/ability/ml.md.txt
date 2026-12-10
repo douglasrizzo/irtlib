@@ -1,8 +1,8 @@
 # Maximum Likelihood
 
 :API: {py:func}`irtlib.ability.maximum_likelihood`
-:Sources: {cite:t}`Magis2012`; {cite:t}`Warm1989`; {cite:t}`vanderLinden1998`; {cite:t}`Chang1996`;
-  {cite:t}`Veerkamp1994`
+:Sources: {cite:t}`Magis2012`; {cite:t}`Warm1989`; {cite:t}`vanderLinden1998`; {cite:t}`Efron1978`;
+  {cite:t}`Chang1996`; {cite:t}`Veerkamp1994`
 
 ## Motivation
 
@@ -27,9 +27,16 @@ $$
 the curvature of the log-likelihood {cite:p}`vanderLinden1998{p. 205, Equation 10}`, which depends
 on the responses. Where every answered item has $c_i = 0$ and $d_i = 1$ the second derivative does
 not depend on the responses and the two are equal {cite:p}`vanderLinden1998{p. 205, Equation 11}`;
-with guessing or slipping they differ. The likelihood of responses all correct rises with the
-ability and that of responses all incorrect falls, so their estimates are $+\infty$ and $-\infty$
-{cite:p}`Warm1989{p. 442}`. As $\theta \to -\infty$ each $P_i$ tends to $c_i$, and as
+with guessing or slipping they differ. {cite:t}`Efron1978{p. 457}` give a frequentist
+justification for preferring the inverse of the observed information to that of the Fisher
+information: the second approximates the estimate's variance over all samples, and the first its
+variance conditional on an ancillary statistic, which to a first approximation is the observed
+information itself {cite:p}`Efron1978{pp. 458-459, Equations 1.2, 1.3 and 1.5}`. Their theory
+concerns independent and identically distributed observations
+{cite:p}`Efron1978{pp. 461, 471, 477}`; the responses to different items are independent given the
+ability, but each follows its own $P_i(\theta)$. The likelihood of responses all correct rises with
+the ability and that of responses all incorrect falls, so their estimates are $+\infty$ and
+$-\infty$ {cite:p}`Warm1989{p. 442}`. As $\theta \to -\infty$ each $P_i$ tends to $c_i$, and as
 $\theta \to +\infty$ to $d_i$, so the likelihood tends to $\prod_i c_i^{u_{ij}} (1 - c_i)^{1 - u_{ij}}$
 and to $\prod_i d_i^{u_{ij}} (1 - d_i)^{1 - u_{ij}}$: under the 3PL and 4PL, responses that are
 neither all correct nor all incorrect can also have their supremum at an infinity.
@@ -59,10 +66,10 @@ in a form that stays finite where $P_i$ or $1 - P_i$ underflows. At a maximum in
 log-likelihood curves downward, so $\mathcal{J}_j$ is not negative there; at a bound it can be, as
 for a correct answer to an item with $c_i > 0$ far above the bound, where the log-likelihood curves
 upward, and the standard error is then $\infty$, as it is wherever the information is 0. The
-argument `se` chooses $1 / \sqrt{I(\hat\theta)}$ instead. The standard error from $\mathcal{J}_j$
-has no published source yet; the
+argument `se` chooses $1 / \sqrt{I(\hat\theta)}$ instead. A source for responses that are not
+identically distributed is on the
 [sources wanted](https://github.com/douglasrizzo/irtlib/blob/dev/backlog/discovery/sources-wanted.md)
-list it, and the measurement below is the reason for the default.
+list; the measurement below checks the default on item response tests.
 
 On random 3PL and 4PL tests of 10, 20 and 40 items, slopes from 0.5 to 2.5, difficulties from the
 standard normal distribution, guessing parameters from 0.1 to 0.3 and, on the 4PL, upper asymptotes
@@ -73,7 +80,9 @@ the time among the finite estimates. They differ pattern by pattern.
 Where $\mathcal{J}_j$ fell below 0.8 times $I$, a likelihood flatter than the items predict, on 4%
 to 12% of the estimates, the intervals from $I$ covered 90% to 95% and those from $\mathcal{J}_j$
 95% to 97%; where it exceeded 1.25 times $I$, on 6% to 44%, they covered 98% to 99% and 96% to
-98.5% (measured 2026-12-10).
+98.5% (measured 2026-12-10). Intervals from the Fisher information covered too little where the
+observed information was small and too much where it was large, as
+{cite:t}`Efron1978{p. 460}` find for the location of a Cauchy distribution.
 
 **The search.** Where an item answered has $c_i > 0$ or $d_i < 1$, the likelihood can have several
 maxima: under the 3PL the likelihood equation may have several roots {cite:p}`Chang1996{p. 223}`, and
@@ -158,7 +167,7 @@ discrimination need, the search stops at the best ability found and warns.
 * - `se`
   - `"observed"`
   - The information the standard error comes from, an {class}`~irtlib.ability.Information`.
-  - mirt's, with the measurement under Implementation; no source yet
+  - {cite:t}`Efron1978{p. 457}` and mirt's, with the measurement under Implementation
     ({doc}`ADR-0020 </adr/0020-observed-information>`)
 ```
 

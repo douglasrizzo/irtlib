@@ -10,7 +10,11 @@ The maximum likelihood and MAP estimators took their standard errors from the te
 Fisher's, the expectation of the log-likelihood's negative second derivative over the responses
 (van der Linden, 1998, p. 202, Equation 4). The observed information is that second derivative at
 the responses given (p. 205, Equation 10). The two are equal on items with $c = 0$ and $d = 1$
-(Equation 11), and differ with guessing or slipping.
+(Equation 11), and differ with guessing or slipping. Efron and Hinkley (1978, p. 457) give a
+frequentist justification for preferring the inverse of the observed information as the maximum
+likelihood estimate's variance: for independent and identically distributed observations, it
+approximates the variance conditional on an ancillary statistic (p. 459, Equation 1.5), verified for
+translation families and supported mostly by numerical evidence otherwise (pp. 459, 481).
 
 mirt 1.48 takes both standard errors from `nlm`'s numerical Hessian, the observed information
 (source `R/fscores.internal.R:1064-1068, 1083-1101`); catR 3.17 takes them from the Fisher information

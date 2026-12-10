@@ -71,7 +71,8 @@ test information $I(\theta)$
 observed information $\mathcal{J}_j(\theta)$
 : The negative second derivative of the log-likelihood of examinee $j$'s responses at $\theta$. Unlike
   the test information, it depends on the responses; the two are equal when every item answered has
-  $c_i = 0$ and $d_i = 1$. {class}`irtlib.ability.Information`.
+  $c_i = 0$ and $d_i = 1$. Also called the *observed Fisher information*.
+  {class}`irtlib.ability.Information`.
 
 standard error $SE(\hat{\theta})$
 : The uncertainty of an ability estimate, on the scale of $\theta$. Also called the *standard error

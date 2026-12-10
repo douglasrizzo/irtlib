@@ -471,7 +471,11 @@
 Fisher’s, the expectation of the log-likelihood’s negative second derivative over the responses
 (van der Linden, 1998, p. 202, Equation 4). The observed information is that second derivative at
 the responses given (p. 205, Equation 10). The two are equal on items with <span class="math notranslate nohighlight">\(c = 0\)</span> and <span class="math notranslate nohighlight">\(d = 1\)</span>
-(Equation 11), and differ with guessing or slipping.</p>
+(Equation 11), and differ with guessing or slipping. Efron and Hinkley (1978, p. 457) give a
+frequentist justification for preferring the inverse of the observed information as the maximum
+likelihood estimate’s variance: for independent and identically distributed observations, it
+approximates the variance conditional on an ancillary statistic (p. 459, Equation 1.5), verified for
+translation families and supported mostly by numerical evidence otherwise (pp. 459, 481).</p>
 <p>mirt 1.48 takes both standard errors from <code class="docutils literal notranslate"><span class="pre">nlm</span></code>’s numerical Hessian, the observed information
 (source <code class="docutils literal notranslate"><span class="pre">R/fscores.internal.R:1064-1068,</span> <span class="pre">1083-1101</span></code>); catR 3.17 takes them from the Fisher information
 (source <code class="docutils literal notranslate"><span class="pre">R/semTheta.R:42,</span> <span class="pre">78-81</span></code>). On the 4PL bank of the parity tests, of six items, irtlib’s
