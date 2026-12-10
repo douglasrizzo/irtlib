@@ -120,6 +120,11 @@ uv run --group benchmarks python benchmarks/catsim_baseline.py
 ```
 
 The `benchmarks` dependency group installs catsim from GitHub, at the commit `pyproject.toml` pins.
+The script cannot time a function that catsim has only after that commit (ADR-0004). Time such a
+function on the script's shapes, with `timeit` as the script does, from a short script run with
+`uv run python` twice: in this repository for irtlib's function, and in a catsim checkout, whose
+environment holds catsim's own pinned irtlib, for catsim's. Check that the two give the same values,
+and give both times in the pull request.
 The script prints each function's time in both packages and their ratio, flags a ratio above 1.2,
 and exits with status 1 if a function's values disagree. A function more than 1.2 times slower than
 catsim's gets a card in the backlog for a faster version, with the ratio and the shape it was

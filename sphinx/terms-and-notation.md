@@ -68,11 +68,18 @@ item information $I_i(\theta)$
 test information $I(\theta)$
 : The sum of the information of a set of items. {func}`irtlib.irt.total_information`.
 
+observed information $\mathcal{J}_j(\theta)$
+: The negative second derivative of the log-likelihood of examinee $j$'s responses at $\theta$. Unlike
+  the test information, it depends on the responses; the two are equal when every item answered has
+  $c_i = 0$ and $d_i = 1$. Also called the *observed Fisher information*.
+  {class}`irtlib.ability.Information`.
+
 standard error $SE(\hat{\theta})$
 : The uncertainty of an ability estimate, on the scale of $\theta$. Also called the *standard error
   of estimation* (SEE) or *standard error of measurement* (SEM). Each estimator computes it by its
-  own formula; for maximum likelihood it is $1/\sqrt{I(\hat{\theta})}$. In the API: the
-  `standard_errors` of an {class}`~irtlib.ability.AbilityEstimates`, and {func}`irtlib.irt.see`.
+  own formula; for maximum likelihood it is $1/\sqrt{\mathcal{J}_j(\hat{\theta})}$ by default. In
+  the API: the `standard_errors` of an {class}`~irtlib.ability.AbilityEstimates`, and
+  {func}`irtlib.irt.see`, from the test information.
 
 ## Responses
 
@@ -160,8 +167,8 @@ ability estimation
 
 estimator
 : A method of ability estimation: maximum likelihood (ML), maximum a posteriori (MAP, also called
-  *Bayes modal*), expected a posteriori (EAP) or Warm's weighted likelihood (WLE). In the API: the
-  functions of {mod}`irtlib.ability`.
+  *Bayes modal*), expected a posteriori (EAP), Warm's weighted likelihood (WLE) or Owen's sequential
+  Bayesian estimate. In the API: the functions of {mod}`irtlib.ability`.
 
 posterior
 : An examinee's distribution of ability given its responses: proportional to the prior times the
@@ -206,6 +213,7 @@ model comparison
 | $Q_i(\theta)$ | $1 - P_i(\theta)$, probability of an incorrect response | |
 | $I_i(\theta)$ | information of item $i$ | {func}`irtlib.irt.information` |
 | $I(\theta)$ | test information, $\sum_i I_i(\theta)$ | {func}`irtlib.irt.total_information` |
+| $\mathcal{J}_j(\theta)$ | observed information of examinee $j$'s responses, $-\partial^2 \log L_j(\theta) / \partial \theta^2$ | `se="observed"` |
 | $SE(\hat{\theta})$ | standard error of the ability estimate | `standard_errors` |
 | $u_{ij}$ | examinee $j$'s response to item $i$: 1 if correct, 0 if not | an entry of `responses` |
 | $N_i$, $s_i$ | number of examinees who answered item $i$, and number who answered it correctly | |
@@ -222,6 +230,7 @@ model comparison
 | $g_j(X_q)$ | examinee $j$'s posterior mass at node $X_q$ | {func}`~irtlib.quadrature.posterior` |
 | $\tilde{P}_{ij}$ | probability of a correct response to item $i$ that examinee $j$'s posterior predicts | |
 | $\mathrm{Var}_j(\theta \mid u_{ij} = u)$ | variance of examinee $j$'s posterior after a response $u$, not yet given, to item $i$ | |
+| $\mu_n$, $\sigma_n$ | mean and standard deviation of the sequential Bayesian estimate's normal approximation after $n$ responses | `theta`, `standard_errors` after the last |
 | $\beta$, $\beta_i$ | the item parameters drawn by Markov chain Monte Carlo, and those of item $i$ | |
 | $t$ | an iteration of a chain | |
 | $m$, $n$ | number of chains, and of draws each keeps | `chains`, `draws.shape[1]` |
@@ -230,4 +239,5 @@ model comparison
 | $\sqrt{\hat R}$ | potential scale reduction | {func}`~irtlib.mcmc.potential_scale_reduction` |
 
 $Q$ alone is the number of nodes, and $Q_i(\theta)$, with its subscript, the probability of an
-incorrect response. $I$ always denotes information, never a set of items.
+incorrect response. $n$ is the number of draws of a chain, and in $\mu_n$ and $\sigma_n$ the number
+of responses taken. $I$ always denotes information, never a set of items.

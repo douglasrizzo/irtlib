@@ -9,9 +9,11 @@ raised_by: []
 ---
 
 % CARD TEMPLATE. Copy this file into the folder of the card's area, name it with a slug
-% (lowercase words joined by hyphens, no number prefix), fill in the frontmatter and the sections, and
-% remove these comments. The README defines every frontmatter value; backlog/_index.py checks them and
-% rewrites the README's index (a pre-commit hook), so commit the regenerated README with the card.
+% (lowercase words joined by hyphens, no number prefix outside a project), fill in the frontmatter and
+% the sections, and remove these comments. A card of a project goes into its milestone folder, with an
+% `id` field, `<milestone>.<position>`, and a file name that starts with the id (README, "Projects").
+% The README defines every frontmatter value; backlog/_index.py checks them and rewrites the README's
+% index (a pre-commit hook), so commit the regenerated README with the card.
 %
 % Every card has the sections from Problem to Open Questions; leave out a section with nothing to say.
 % A technique card (kind: technique) also has the sections from Motivation to Implementation Guidance

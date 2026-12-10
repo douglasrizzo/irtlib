@@ -41,6 +41,8 @@ import numpy
 from ._text import Column, counted, summary, table
 from .ability import (
   AbilityEstimates,
+  Information,
+  WleStandardError,
   expected_a_posteriori,
   maximum_a_posteriori,
   maximum_likelihood,
@@ -196,11 +198,13 @@ def _add_score(parser: argparse.ArgumentParser) -> None:
   map_ = _method(estimators, "map", "irtlib.ability.maximum_a_posteriori", _score(maximum_a_posteriori))
   _prior(map_)
   _bounds(map_)
+  map_.add_argument("--se", choices=tuple(Information), help="the information the standard errors come from")
   ml = _method(estimators, "ml", "irtlib.ability.maximum_likelihood", _score(maximum_likelihood))
   _bounds(ml)
+  ml.add_argument("--se", choices=tuple(Information), help="the information the standard errors come from")
   wle = _method(estimators, "wle", "irtlib.ability.weighted_likelihood", _score(weighted_likelihood))
   _bounds(wle)
-  wle.add_argument("--se", choices=("fisher", "corrected", "sandwich"), help="the standard errors' formula")
+  wle.add_argument("--se", choices=tuple(WleStandardError), help="the standard errors' formula")
   for estimator in (eap, map_, ml, wle):
     estimator.add_argument("responses", metavar="RESPONSES", help="the response file")
     estimator.add_argument("--out", metavar="ABILITIES", help="write the estimates (irtlib.files.write_abilities)")
