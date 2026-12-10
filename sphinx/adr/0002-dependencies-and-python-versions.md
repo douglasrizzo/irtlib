@@ -3,7 +3,7 @@
 ## Status
 
 Accepted 2026-11-26; catsim removed 2026-11-27; plot extra added 2026-11-28; license check added
-2026-11-29; files linked 2026-12-02
+2026-11-29; files linked 2026-12-02; free threading reassessed 2026-12-10
 
 ## Context
 
@@ -57,8 +57,8 @@ development lock file:
   users of a Python version that reaches its end of life in October 2027.
 - Python 3.13, SPEC 0's floor: little beyond 3.12 for this package's code, at the cost of the largest
   group of users.
-- Python 3.14, for free threading: a thread-parallel M-step gains on free-threaded builds under any
-  floor (`backlog/estimation/free-threaded-m-step.md`), so the floor need not exclude 3.12 and 3.13.
+- Python 3.14, for free threading: threads gain on free-threaded builds whatever the floor, so free
+  threading does not set it; the M-step has no item loop (ADR-0007).
 - An optional dependency for data frames: no feature needs one yet.
 - catsim as an optional extra for the benchmarks: it would be part of the published package's
   metadata, offered to users, for code that only contributors run.
