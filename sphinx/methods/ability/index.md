@@ -28,7 +28,9 @@ since the maximum likelihood and weighted likelihood searches, and MAP's under a
 every row of a matrix at once with the arithmetic of one row. On these pages, $L_j(\theta)$ is the
 likelihood of examinee $j$'s responses $u_{ij}$, the product of $P_i^{u_{ij}} Q_i^{1 - u_{ij}}$ over
 the items $i$ it answered, and $I(\theta)$ the test information of those items, both as
-{doc}`/methods/models/item-response-functions` defines them.
+{doc}`/methods/models/item-response-functions` defines them; $\mathcal{J}_j(\theta)$, the negative
+second derivative of $\log L_j(\theta)$, is the observed information, which depends on the responses
+too ({doc}`ml`).
 
 An item with a parameter that is NaN or infinite is an error that names the item. The guarantees on
 these pages hold for the parameters and priors a calibration gives. Values whose arithmetic can
@@ -39,8 +41,8 @@ estimate may then be NaN or differ between a matrix and a row alone
 
 | Estimator | Standard error | Responses all correct or all incorrect | No item answered |
 |---|---|---|---|
-| {doc}`ml` | $1/\sqrt{I(\hat\theta)}$ | $\pm\infty$, or the bound they point to | NaN |
-| {doc}`map` | $1/\sqrt{I(\hat\theta) - (\log\pi)''(\hat\theta)}$ | finite, within the bounds | the prior's mode |
+| {doc}`ml` | $1/\sqrt{\mathcal{J}_j(\hat\theta)}$, or $1/\sqrt{I(\hat\theta)}$ | $\pm\infty$, or the bound they point to | NaN |
+| {doc}`map` | $1/\sqrt{I(\hat\theta) - (\log\pi)''(\hat\theta)}$, or with $\mathcal{J}_j$ in place of $I$ | finite, within the bounds | the prior's mode |
 | {doc}`eap` | the posterior standard deviation | finite | the prior's mean |
 | {doc}`wle` | $1/\sqrt{I(\hat\theta)}$, or one of two other formulas | finite, within the bounds | NaN |
 | {doc}`number-correct-eap` | the posterior standard deviation given the number correct | finite | the prior's mean |

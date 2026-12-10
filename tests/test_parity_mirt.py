@@ -715,9 +715,9 @@ _NO_RESPONSE_STANDARD_ERROR = (
   "likelihood and weighted likelihood estimates are NaN with standard error inf, the information being 0"
 )
 _OBSERVED_INFORMATION = (
-  "mirt 1.48 takes the standard error from nlm's numerical Hessian, the observed information, plus the prior's "
-  "precision for MAP (R/fscores.internal.R:1064-1068, 1083-1101); irtlib's is the expected information, which equals "
-  "the observed only when every answered item has c = 0 and d = 1"
+  "mirt 1.48 takes MAP's standard error from nlm's numerical Hessian, the observed information plus the prior's "
+  "precision (R/fscores.internal.R:1064-1068); irtlib's default adds the precision to the Fisher information, which "
+  "equals the observed only when every answered item has c = 0 and d = 1"
 )
 _INFINITE_STANDARD_ERROR = (
   "mirt 1.48 gives an infinite estimate no standard error, NA (R/fscores.internal.R:397-405); irtlib's is inf, since "
@@ -811,7 +811,6 @@ def test_ability_estimates(case: dict[str, Any]) -> None:
     ("eap_unanswered/2pl", _NO_RESPONSE),
     ("map_unanswered/2pl", _NO_RESPONSE),
     ("map/4pl", _OBSERVED_INFORMATION),
-    ("ml/4pl", _OBSERVED_INFORMATION),
     ("ml_constant/2pl", _INFINITE_STANDARD_ERROR),
     ("ml_constant/4pl", _INFINITE_STANDARD_ERROR),
     ("ml_supremum/4pl", _SUPREMUM),
@@ -822,14 +821,27 @@ def test_ability_estimates(case: dict[str, Any]) -> None:
   ),
 )
 def test_ability_standard_errors(case: dict[str, Any]) -> None:
-  """irtlib's standard errors match mirt's: the posterior standard deviation for EAP, 1 / sqrt(I) for 2PL items.
+  """irtlib's default standard errors match mirt's: EAP's posterior standard deviation and ML's observed information.
 
-  On 2PL items the observed information of mirt's numerical Hessian is the expected information irtlib uses, plus the
-  prior's precision for MAP, so the two agree within the Hessian's accuracy.
+  mirt inverts nlm's numerical Hessian, the observed information, plus the prior's precision for MAP
+  (R/fscores.internal.R:1064-1068, 1083-1101). irtlib's ML takes the observed information by default, and its MAP the
+  Fisher information, which is the observed on 2PL items; both agree with mirt's within the Hessian's accuracy.
   """
   estimates = _ability_estimates(case)
   rtol = _CLOSED_FORM_RTOL if case["method"] == "EAP" else _STANDARD_ERROR_RTOL
   np.testing.assert_allclose(estimates.standard_errors, _floats(case["se"]), rtol=rtol)
+
+
+@pytest.mark.parametrize("case", [case for case in _ABILITY["cases"] if case["id"] in {"map/2pl", "map/4pl"}])
+def test_observed_map_standard_errors_are_mirts(case: dict[str, Any]) -> None:
+  """MAP's standard error from the observed information plus the prior's precision is mirt's, on 3PL and 4PL items too.
+
+  mirt inverts nlm's numerical Hessian of the log-posterior (R/fscores.internal.R:1064-1068). The Fisher information's
+  standard error, the default, is up to 16% away on the 4PL bank (measured 2026-12-10).
+  """
+  items = np.array(_ABILITY["banks"][case["bank"]])
+  estimates = maximum_a_posteriori(responses(case), items, se="observed")
+  np.testing.assert_allclose(estimates.standard_errors, _floats(case["se"]), rtol=_STANDARD_ERROR_RTOL)
 
 
 def test_corrected_wle_standard_errors_are_mirts_on_2pl_items() -> None:

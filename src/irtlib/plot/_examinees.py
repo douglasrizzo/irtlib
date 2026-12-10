@@ -406,9 +406,10 @@ def precision(
   r"""Plot each examinee's standard error against their estimate, with the standard error of the test.
 
   Each examinee with a finite estimate and a finite standard error is an open circle; the others are left out. The
-  line is the standard error at each ability of an examinee who answered every item: the :doc:`/methods/ability/ml`
-  standard error or, with ``prior_sd``, the :doc:`/methods/ability/map` standard error under a normal prior of that
-  standard deviation. It spans the estimates and half a unit of ability past them on each side.
+  line is the standard error from the test information at each ability, for an examinee who answered every item: the
+  :doc:`/methods/ability/ml` standard error with ``se="fisher"`` or, with ``prior_sd``, the
+  :doc:`/methods/ability/map` standard error under a normal prior of that standard deviation. It spans the estimates
+  and half a unit of ability past them on each side.
 
   .. plot::
       :filename-prefix: precision

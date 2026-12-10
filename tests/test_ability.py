@@ -91,6 +91,26 @@ def _information(theta: float, items: FloatArray) -> float:
   return float(np.sum(derivative**2 / (p * (1.0 - p))))
 
 
+def _observed_information(theta: float, items: FloatArray, responses: npt.ArrayLike) -> float:
+  """Return the observed information of one examinee's responses, -(log L)'', written out, over the items it answered.
+
+  Each item's term is (P'^2 - P P'') / P^2 for a correct response and (P'' Q + P'^2) / Q^2 for an incorrect one, with
+  P' = a (d - c) L (1 - L), P'' = a P' (1 - 2L) and Q = 1 - P, the second derivatives of -log P and -log Q. L and
+  1 - L, and P and Q, each come from the logistic of their own sign of the logit, so none is 1 - (a number close to 1).
+  """
+  answered = ~np.isnan(np.asarray(responses, dtype=float))
+  u = np.asarray(responses, dtype=float)[answered]
+  a, b, c, d = items[answered].T
+  rising, falling = expit(a * (theta - b)), expit(-a * (theta - b))
+  p, q = c + (d - c) * rising, (1.0 - d) + (d - c) * falling
+  first = a * (d - c) * rising * falling
+  second = a * first * (falling - rising)
+  # each response takes one of the two terms; the other may divide 0 by an underflowed P^2 or Q^2
+  with np.errstate(divide="ignore", invalid="ignore"):
+    terms = np.where(u == 1, (first**2 - p * second) / p**2, (second * q + first**2) / q**2)
+  return float(np.sum(terms))
+
+
 def _warm_modified_score(theta: float, items: FloatArray, responses: FloatArray) -> float:
   """Return Warm's (1989, p. 431, Equation 10) modified score, written out."""
   a, b, c, d = items.T
@@ -184,8 +204,11 @@ class TestEveryEstimator:
     [
       pytest.param(maximum_likelihood, {"bounds": (-6.0, 6.0)}, id="ml_bounded"),
       pytest.param(maximum_likelihood, {}, id="ml_unbounded"),
+      pytest.param(maximum_likelihood, {"bounds": (-6.0, 6.0), "se": "fisher"}, id="ml_bounded_fisher"),
+      pytest.param(maximum_likelihood, {"se": "fisher"}, id="ml_unbounded_fisher"),
       pytest.param(maximum_a_posteriori, {}, id="map_standard_normal"),
       pytest.param(maximum_a_posteriori, {"log_prior": normal_log_prior(0.5, 3.0)}, id="map_wide_normal"),
+      pytest.param(maximum_a_posteriori, {"se": "observed"}, id="map_standard_normal_observed"),
       pytest.param(weighted_likelihood, {}, id="wle"),
     ],
   )
@@ -196,7 +219,8 @@ class TestEveryEstimator:
     """Every row of a matrix gets its examinee's estimate, standard error and evaluation count alone.
 
     Many rows are searched at once with the arithmetic of one, so a row that answered every item gets exactly its
-    estimate alone, and one that left some out gets it to the rounding of a sum over more terms; at the default
+    estimate alone, and its standard error from either information, and one that left some out gets them to the
+    rounding of a sum over more terms; at the default
     tolerance that rounding moves no search's last step in these rows, whose counts are equal too. MAP's standard error
     takes the prior's curvature from a central difference of step 1e-4, which turns that rounding into up to a
     relative 1e-7, for the prior's log-density near the bounds.
@@ -349,6 +373,15 @@ class TestEveryEstimator:
     """Bounds that are not a finite interval with low < high fail before the search, not inside SciPy."""
     with pytest.raises(ValueError, match="bounds must be finite with low < high"):
       estimator(_RESPONSES, _ITEMS, bounds=bounds)
+
+  @pytest.mark.parametrize("estimator", [maximum_likelihood, maximum_a_posteriori], ids=["ml", "map"])
+  def test_an_unknown_information_is_refused(self, estimator: Callable[..., AbilityEstimates]) -> None:
+    """An information that is not an Information raises a ValueError naming it, before the search.
+
+    Unchecked, a WLE formula such as "corrected" reached the standard error's match and failed there, after the search.
+    """
+    with pytest.raises(ValueError, match="'corrected' is not a valid Information"):
+      estimator(_RESPONSES, _ITEMS, se="corrected")
 
   @pytest.mark.parametrize("estimator", _ESTIMATORS.values(), ids=_ESTIMATORS.keys())
   def test_items_of_the_wrong_shape_or_count_are_rejected(self, estimator: Callable[..., AbilityEstimates]) -> None:
@@ -536,7 +569,8 @@ class TestMaximumLikelihood:
     3PL and 4PL patterns. A search that stopped at the end of [-6, 6] when the likelihood was below the limit there
     returned -inf for the second case, whose maximum at -8.39 is above the limit by 6e-6, and +inf for the third, whose
     maximum at 7.01 is above it by 3e-4; one that kept an interior maximum below a limit returned it for the fifth;
-    Brent's search alone on [-6, 6] missed the maximum at 4.61 of the last.
+    Brent's search alone on [-6, 6] missed the maximum at 4.61 of the last. A finite estimate's standard error is the
+    inverse root of the observed information there, written out; the Fisher information's differs on these items.
     """
     item_matrix, pattern = np.array(items), np.array(responses)
     grid = np.linspace(-120.0, 120.0, 240_001)
@@ -552,7 +586,9 @@ class TestMaximumLikelihood:
     assert (max(low, high) >= values.max()) == infinite
     assert estimate.theta[0] == pytest.approx(expected, abs=1e-3)
     assert estimate.standard_errors[0] == (
-      math.inf if infinite else pytest.approx(_information(estimate.theta[0], item_matrix) ** -0.5, rel=1e-12)
+      math.inf
+      if infinite
+      else pytest.approx(_observed_information(estimate.theta[0], item_matrix, pattern) ** -0.5, rel=1e-9)
     )
 
   def test_a_search_that_cannot_settle_warns_from_the_callers_line(self) -> None:
@@ -602,37 +638,79 @@ class TestMaximumLikelihood:
 
     assert (estimates.theta[0], estimates.standard_errors[0], estimates.evaluations[0]) == (expected, math.inf, 0)
 
+  @pytest.mark.parametrize("se", ["observed", "fisher"])
   @pytest.mark.parametrize(("correct", "expected"), [(1.0, 2.5), (0.0, -1.5)], ids=["correct", "incorrect"])
-  def test_bounds_give_a_constant_pattern_the_bound_it_points_to(self, correct: float, expected: float) -> None:
-    """With bounds, responses all correct get the upper bound and all incorrect the lower, with the Fisher SE.
+  def test_bounds_give_a_constant_pattern_the_bound_it_points_to(
+    self, correct: float, expected: float, se: str
+  ) -> None:
+    """With bounds, responses all correct get the upper bound and all incorrect the lower, with the SE at the bound.
 
-    The standard error is 1 / sqrt(I) at the bound, I written out. A search would return a point within its
-    tolerance of the bound, and an estimate without bounds the infinity.
+    The standard error is the inverse root of the observed information or of the Fisher information at the bound, each
+    written out; on these items, which guess and slip, the two differ. A search would return a point within its
+    tolerance of the bound, an estimate without bounds the infinity, and a standard error from the other information,
+    or from the information of every item rather than the answered ones, another value.
     """
-    estimates = maximum_likelihood(np.array([[correct, correct, _NAN, correct]]), _ITEMS, bounds=(-1.5, 2.5))
+    responses = np.array([correct, correct, _NAN, correct])
+    information = {
+      "observed": _observed_information(expected, _ITEMS, responses),
+      "fisher": _information(expected, _ITEMS[[0, 1, 3]]),
+    }
+
+    estimates = maximum_likelihood(_rows(responses), _ITEMS, bounds=(-1.5, 2.5), se=se)
 
     assert estimates.theta[0] == expected
-    assert estimates.standard_errors[0] == pytest.approx(_information(expected, _ITEMS[[0, 1, 3]]) ** -0.5, rel=1e-12)
+    assert estimates.standard_errors[0] == pytest.approx(information[se] ** -0.5, rel=1e-12)
     assert estimates.evaluations[0] == 0
 
-  def test_a_subnormal_information_gives_an_infinite_standard_error_in_a_matrix_as_alone(self) -> None:
-    """Two rows estimated at the bounds -6 and 6 on a steep 3PL item get the standard errors each gets alone.
+  @pytest.mark.parametrize(
+    ("se", "item", "bound"),
+    [
+      pytest.param("fisher", [38.22909834976266, 3.6434910802221747, 0.23818743069639164, 1.0], -6.0, id="fisher"),
+      pytest.param("observed", [0.5, -1412.0, 0.0, 1.0], 6.0, id="observed"),
+    ],
+  )
+  def test_a_subnormal_information_gives_an_infinite_standard_error_in_a_matrix_as_alone(
+    self, se: str, item: list[float], bound: float
+  ) -> None:
+    """Two rows estimated at the bounds -6 and 6 get the standard errors each gets alone, one of them inf.
 
-    At -6 the logit is about -369 and the information, written out, is a subnormal float whose reciprocal overflows,
-    so the standard error there is inf; at 6 it is finite. A matrix that warned of the overflow, which a row alone does
-    not, fails under the suite's warnings as errors.
+    For the Fisher information, the incorrect answer to a steep 3PL item puts the logit at -6 near -369; for the
+    observed information, the correct answer to a 2PL item of slope 0.5 at -1412 puts it at 6 at 709, where the
+    information is a^2 L (1 - L), about 3e-309. Either information there, written out, is a subnormal float whose
+    reciprocal overflows, so the standard error is inf. A matrix that
+    warned of the overflow, which a row alone does not, fails under the suite's warnings as errors.
     """
-    item = np.array([[38.22909834976266, 3.6434910802221747, 0.23818743069639164, 1.0]])
-    matrix = np.array([[1.0], [0.0]])
+    items, matrix = np.array([item]), np.array([[1.0], [0.0]])
+    response = matrix[0] if bound > 0 else matrix[1]
+    information = _information(bound, items) if se == "fisher" else _observed_information(bound, items, response)
 
-    together = maximum_likelihood(matrix, item, bounds=(-6.0, 6.0))
+    together = maximum_likelihood(matrix, items, bounds=(-6.0, 6.0), se=se)
 
-    assert 0.0 < _information(-6.0, item) < 1.0 / np.finfo(float).max
+    assert 0.0 < information < 1.0 / np.finfo(float).max
     np.testing.assert_array_equal(together.theta, [6.0, -6.0])
-    assert together.standard_errors[1] == math.inf
+    assert together.standard_errors[together.theta == bound][0] == math.inf
     for row in range(2):
-      alone = maximum_likelihood(matrix[row : row + 1], item, bounds=(-6.0, 6.0))
+      alone = maximum_likelihood(matrix[row : row + 1], items, bounds=(-6.0, 6.0), se=se)
       assert together.standard_errors[row] == alone.standard_errors[0], row
+
+  @pytest.mark.parametrize("n_rows", [1, 2], ids=["alone", "in_a_matrix"])
+  def test_a_curvature_that_is_not_negative_leaves_an_infinite_standard_error(self, n_rows: int) -> None:
+    """A correct answer to a 3PL item far above the bound has a convex log-likelihood there: the observed SE is inf.
+
+    The item [1, 0, 0.2, 1] answered correctly at -3, the upper bound of [-6, -3], has P = 0.237941, P' = 0.036141 and
+    P'' = 0.032713, worked by hand, so its observed information (P'^2 - P P'') / P^2 is -0.114414, and its Fisher
+    information 0.007204, an SE of 11.78. A standard error from the absolute value of the curvature, 2.96, from the
+    square root of a negative number, NaN, or from the Fisher information fails.
+    """
+    items = np.array([[1.0, 0.0, 0.2, 1.0]])
+
+    observed = maximum_likelihood(np.ones((n_rows, 1)), items, bounds=(-6.0, -3.0))
+    fisher = maximum_likelihood(np.ones((n_rows, 1)), items, bounds=(-6.0, -3.0), se="fisher")
+
+    assert _observed_information(-3.0, items, [1.0]) == pytest.approx(-0.114414, abs=1e-6)
+    np.testing.assert_array_equal(observed.theta, [-3.0] * n_rows)
+    np.testing.assert_array_equal(observed.standard_errors, [math.inf] * n_rows)
+    np.testing.assert_allclose(fisher.standard_errors, [0.007204**-0.5] * n_rows, rtol=1e-4)
 
   @pytest.mark.parametrize("estimator", [maximum_likelihood, weighted_likelihood], ids=["ml", "wle"])
   def test_an_examinee_who_answered_nothing_has_no_estimate(self, estimator: Callable[..., AbilityEstimates]) -> None:
@@ -1054,18 +1132,23 @@ class TestMaximumAPosteriori:
     assert estimates.theta[0] == pytest.approx(0.0, abs=1e-12)
     assert (estimates.standard_errors[0], estimates.evaluations[0]) == (math.inf, 201)
 
-  def test_standard_error_adds_the_normal_priors_precision_to_the_information(self) -> None:
+  @pytest.mark.parametrize("se", ["fisher", "observed"])
+  @pytest.mark.parametrize("n_rows", [1, 2], ids=["alone", "in_a_matrix"])
+  def test_standard_error_adds_the_normal_priors_precision_to_the_information(self, se: str, n_rows: int) -> None:
     """With an N(0, 0.8^2) prior and one 4PL item, the SE is 1 / sqrt(I + 1 / 0.8^2) at the estimate.
 
-    I is the item's information, written out. An SE that left out the prior (the Fisher SE, 1.80 here), added its
-    variance instead of its precision, or subtracted the precision, fails.
+    I is the item's Fisher information, the default, or the observed information of the correct answer, each written
+    out; on this item, which guesses and slips, they differ. An SE that left out the prior (the Fisher SE, 1.80 here),
+    added its variance instead of its precision, subtracted the precision, or took the other information fails, for one
+    examinee and for a matrix, which is searched apart.
     """
     items = np.array([[1.5, 0.5, 0.2, 0.95]])
 
-    estimates = maximum_a_posteriori(_rows([1.0]), items, log_prior=normal_log_prior(mean=0.0, sd=0.8))
+    estimates = maximum_a_posteriori(np.ones((n_rows, 1)), items, log_prior=normal_log_prior(mean=0.0, sd=0.8), se=se)
 
-    expected = 1.0 / math.sqrt(_information(estimates.theta[0], items) + 1.0 / 0.8**2)
-    assert estimates.standard_errors[0] == pytest.approx(expected, rel=1e-6)
+    theta = estimates.theta[0]
+    information = _information(theta, items) if se == "fisher" else _observed_information(theta, items, [1.0])
+    np.testing.assert_allclose(estimates.standard_errors, 1.0 / math.sqrt(information + 1.0 / 0.8**2), rtol=1e-6)
 
   @pytest.mark.parametrize(
     ("low", "high", "responses", "edge"),

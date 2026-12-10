@@ -193,7 +193,8 @@ def _estimate(case: dict[str, Any]) -> AbilityEstimates:
       se = _WL_STANDARD_ERRORS[case.get("sem_type", "classic")]
       return weighted_likelihood(responses, items, bounds=tuple(case["range"]), se=se)
     case _:
-      return maximum_likelihood(responses, items, bounds=tuple(case["range"]))
+      # catR's semTheta takes ML's standard error from the Fisher information (R/semTheta.R:42, 78-81)
+      return maximum_likelihood(responses, items, bounds=tuple(case["range"]), se="fisher")
 
 
 def _estimating_equation(case: dict[str, Any]) -> Callable[[float], float]:
@@ -271,10 +272,10 @@ class TestEstimationData:
 class TestEstimators:
   """catR's thetaEst and semTheta, with ML, BM, EAP and WL, against the matching irtlib estimator.
 
-  ML is maximum_likelihood and BM maximum_a_posteriori, each with catR's range as its bounds, EAP is
-  expected_a_posteriori on catR's grid with its trapezoid weights, and WL is weighted_likelihood on catR's range. EAP is
-  a quadrature on the same nodes, so it is compared as a closed form; the others search, and are compared within the
-  estimates' tolerance.
+  ML is maximum_likelihood with the Fisher standard error and BM maximum_a_posteriori, each with catR's range as its
+  bounds, EAP is expected_a_posteriori on catR's grid with its trapezoid weights, and WL is weighted_likelihood on
+  catR's range. EAP is a quadrature on the same nodes, so it is compared as a closed form; the others search, and are
+  compared within the estimates' tolerance.
   """
 
   @pytest.mark.parametrize("case", _estimation_cases())
