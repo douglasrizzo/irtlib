@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted 2026-11-26; inverted 2026-11-27
+Accepted 2026-11-26; inverted 2026-11-27; revised 2026-12-08
 
 ## Context
 
@@ -34,8 +34,11 @@ released and requires Python 3.12 (ADR-0002). `catsim.irt` is part of catsim's p
   next release waits for irtlib's.
 - catsim at its last commit with its own copies, `97b89f5`, is a development dependency of
   irtlib's benchmarks, which time each moved function against catsim's original and compare their
-  values. A moved function that takes more than 1.2 times catsim's time, on the shapes catsim calls
-  it with, gets a card for a faster version in irtlib.
+  values. A function that catsim has only after `97b89f5` is timed against catsim in catsim's own
+  environment: catsim's later commits depend on irtlib at a commit of their own, which cannot be
+  installed beside the irtlib being measured, and their estimators call irtlib's. A function that
+  takes more than 1.2 times catsim's time, on the shapes catsim calls it with, gets a card for a
+  faster version in irtlib.
 
 ## Consequences
 
