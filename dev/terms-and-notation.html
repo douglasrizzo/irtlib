@@ -497,10 +497,15 @@ response function</em> (IRF). <a class="reference internal" href="methods/models
 </dd>
 <dt>test information <span class="math notranslate nohighlight">\(I(\theta)\)</span></dt><dd><p>The sum of the information of a set of items. <a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.total_information" title="irtlib.irt.total_information"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.total_information()</span></code></a>.</p>
 </dd>
+<dt>observed information <span class="math notranslate nohighlight">\(\mathcal{J}_j(\theta)\)</span></dt><dd><p>The negative second derivative of the log-likelihood of examinee <span class="math notranslate nohighlight">\(j\)</span>’s responses at <span class="math notranslate nohighlight">\(\theta\)</span>. Unlike
+the test information, it depends on the responses; the two are equal when every item answered has
+<span class="math notranslate nohighlight">\(c_i = 0\)</span> and <span class="math notranslate nohighlight">\(d_i = 1\)</span>. <a class="reference internal" href="methods/ability/ml.html#irtlib.ability.Information" title="irtlib.ability.Information"><code class="xref py py-class docutils literal notranslate"><span class="pre">irtlib.ability.Information</span></code></a>.</p>
+</dd>
 <dt>standard error <span class="math notranslate nohighlight">\(SE(\hat{\theta})\)</span></dt><dd><p>The uncertainty of an ability estimate, on the scale of <span class="math notranslate nohighlight">\(\theta\)</span>. Also called the <em>standard error
 of estimation</em> (SEE) or <em>standard error of measurement</em> (SEM). Each estimator computes it by its
-own formula; for maximum likelihood it is <span class="math notranslate nohighlight">\(1/\sqrt{I(\hat{\theta})}\)</span>. In the API: the
-<code class="docutils literal notranslate"><span class="pre">standard_errors</span></code> of an <a class="reference internal" href="methods/ability/index.html#irtlib.ability.AbilityEstimates" title="irtlib.ability.AbilityEstimates"><code class="xref py py-class docutils literal notranslate"><span class="pre">AbilityEstimates</span></code></a>, and <a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.see" title="irtlib.irt.see"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.see()</span></code></a>.</p>
+own formula; for maximum likelihood it is <span class="math notranslate nohighlight">\(1/\sqrt{\mathcal{J}_j(\hat{\theta})}\)</span> by default. In
+the API: the <code class="docutils literal notranslate"><span class="pre">standard_errors</span></code> of an <a class="reference internal" href="methods/ability/index.html#irtlib.ability.AbilityEstimates" title="irtlib.ability.AbilityEstimates"><code class="xref py py-class docutils literal notranslate"><span class="pre">AbilityEstimates</span></code></a>, and
+<a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.see" title="irtlib.irt.see"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.see()</span></code></a>, from the test information.</p>
 </dd>
 </dl>
 </section>
@@ -671,95 +676,99 @@ functions of <a class="reference internal" href="methods/comparison.html#module-
 <td><p>test information, <span class="math notranslate nohighlight">\(\sum_i I_i(\theta)\)</span></p></td>
 <td><p><a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.total_information" title="irtlib.irt.total_information"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.total_information()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(SE(\hat{\theta})\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathcal{J}_j(\theta)\)</span></p></td>
+<td><p>observed information of examinee <span class="math notranslate nohighlight">\(j\)</span>’s responses, <span class="math notranslate nohighlight">\(-\partial^2 \log L_j(\theta) / \partial \theta^2\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">se=&quot;observed&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(SE(\hat{\theta})\)</span></p></td>
 <td><p>standard error of the ability estimate</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">standard_errors</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(u_{ij}\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(u_{ij}\)</span></p></td>
 <td><p>examinee <span class="math notranslate nohighlight">\(j\)</span>’s response to item <span class="math notranslate nohighlight">\(i\)</span>: 1 if correct, 0 if not</p></td>
 <td><p>an entry of <code class="docutils literal notranslate"><span class="pre">responses</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(N_i\)</span>, <span class="math notranslate nohighlight">\(s_i\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(N_i\)</span>, <span class="math notranslate nohighlight">\(s_i\)</span></p></td>
 <td><p>number of examinees who answered item <span class="math notranslate nohighlight">\(i\)</span>, and number who answered it correctly</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(p_i\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(p_i\)</span></p></td>
 <td><p>proportion correct of item <span class="math notranslate nohighlight">\(i\)</span>, <span class="math notranslate nohighlight">\(s_i / N_i\)</span></p></td>
 <td><p><a class="reference internal" href="methods/classical.html#irtlib.classical.proportion_correct" title="irtlib.classical.proportion_correct"><code class="xref py py-func docutils literal notranslate"><span class="pre">proportion_correct()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(R_{ij}\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(R_{ij}\)</span></p></td>
 <td><p>examinee <span class="math notranslate nohighlight">\(j\)</span>’s rest score for item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(r_i\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(r_i\)</span></p></td>
 <td><p>item-rest correlation of item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p><a class="reference internal" href="methods/classical.html#irtlib.classical.item_rest_correlation" title="irtlib.classical.item_rest_correlation"><code class="xref py py-func docutils literal notranslate"><span class="pre">item_rest_correlation()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(L_j(\theta)\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(L_j(\theta)\)</span></p></td>
 <td><p>likelihood of examinee <span class="math notranslate nohighlight">\(j\)</span>’s responses at ability <span class="math notranslate nohighlight">\(\theta\)</span></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(S_k(\theta)\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(S_k(\theta)\)</span></p></td>
 <td><p>probability of a number correct of <span class="math notranslate nohighlight">\(k\)</span> at ability <span class="math notranslate nohighlight">\(\theta\)</span></p></td>
 <td><p><a class="reference internal" href="methods/models/item-response-functions.html#irtlib.irt.number_correct_probabilities" title="irtlib.irt.number_correct_probabilities"><code class="xref py py-func docutils literal notranslate"><span class="pre">irtlib.irt.number_correct_probabilities()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\bar S_k\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\bar S_k\)</span></p></td>
 <td><p>probability of a number correct of <span class="math notranslate nohighlight">\(k\)</span> over the prior</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">NumberCorrectEstimates.probability</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\pi(\theta)\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\pi(\theta)\)</span></p></td>
 <td><p>prior density of ability</p></td>
 <td><p>the <code class="docutils literal notranslate"><span class="pre">log_prior</span></code> argument</p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(X_q\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(X_q\)</span></p></td>
 <td><p>node <span class="math notranslate nohighlight">\(q\)</span> of the quadrature grid</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">QuadratureGrid.nodes</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(A_q\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(A_q\)</span></p></td>
 <td><p>prior mass at node <span class="math notranslate nohighlight">\(X_q\)</span></p></td>
 <td><p><a class="reference internal" href="methods/models/quadrature.html#irtlib.quadrature.prior_masses" title="irtlib.quadrature.prior_masses"><code class="xref py py-func docutils literal notranslate"><span class="pre">prior_masses()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(Q\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(Q\)</span></p></td>
 <td><p>number of nodes</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(g_j(X_q)\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(g_j(X_q)\)</span></p></td>
 <td><p>examinee <span class="math notranslate nohighlight">\(j\)</span>’s posterior mass at node <span class="math notranslate nohighlight">\(X_q\)</span></p></td>
 <td><p><a class="reference internal" href="methods/models/quadrature.html#irtlib.quadrature.posterior" title="irtlib.quadrature.posterior"><code class="xref py py-func docutils literal notranslate"><span class="pre">posterior()</span></code></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\tilde{P}_{ij}\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\tilde{P}_{ij}\)</span></p></td>
 <td><p>probability of a correct response to item <span class="math notranslate nohighlight">\(i\)</span> that examinee <span class="math notranslate nohighlight">\(j\)</span>’s posterior predicts</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathrm{Var}_j(\theta \mid u_{ij} = u)\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mathrm{Var}_j(\theta \mid u_{ij} = u)\)</span></p></td>
 <td><p>variance of examinee <span class="math notranslate nohighlight">\(j\)</span>’s posterior after a response <span class="math notranslate nohighlight">\(u\)</span>, not yet given, to item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\mu_n\)</span>, <span class="math notranslate nohighlight">\(\sigma_n\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mu_n\)</span>, <span class="math notranslate nohighlight">\(\sigma_n\)</span></p></td>
 <td><p>mean and standard deviation of the sequential Bayesian estimate’s normal approximation after <span class="math notranslate nohighlight">\(n\)</span> responses</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">theta</span></code>, <code class="docutils literal notranslate"><span class="pre">standard_errors</span></code> after the last</p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(\beta_i\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\beta\)</span>, <span class="math notranslate nohighlight">\(\beta_i\)</span></p></td>
 <td><p>the item parameters drawn by Markov chain Monte Carlo, and those of item <span class="math notranslate nohighlight">\(i\)</span></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(t\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(t\)</span></p></td>
 <td><p>an iteration of a chain</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m\)</span>, <span class="math notranslate nohighlight">\(n\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(m\)</span>, <span class="math notranslate nohighlight">\(n\)</span></p></td>
 <td><p>number of chains, and of draws each keeps</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">chains</span></code>, <code class="docutils literal notranslate"><span class="pre">draws.shape[1]</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(B/n\)</span>, <span class="math notranslate nohighlight">\(W\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(B/n\)</span>, <span class="math notranslate nohighlight">\(W\)</span></p></td>
 <td><p>variance between the chains’ means, and mean variance within the chains</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\hat V\)</span>, <span class="math notranslate nohighlight">\(df\)</span></p></td>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\hat V\)</span>, <span class="math notranslate nohighlight">\(df\)</span></p></td>
 <td><p>pooled variance of the draws, and its degrees of freedom</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(\sqrt{\hat R}\)</span></p></td>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\sqrt{\hat R}\)</span></p></td>
 <td><p>potential scale reduction</p></td>
 <td><p><a class="reference internal" href="methods/calibration/mcmc.html#irtlib.mcmc.potential_scale_reduction" title="irtlib.mcmc.potential_scale_reduction"><code class="xref py py-func docutils literal notranslate"><span class="pre">potential_scale_reduction()</span></code></a></p></td>
 </tr>

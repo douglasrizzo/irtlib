@@ -1,21 +1,33 @@
 # Maximum Likelihood
 
 :API: {py:func}`irtlib.ability.maximum_likelihood`
-:Sources: {cite:t}`Magis2012`; {cite:t}`Warm1989`; {cite:t}`Chang1996`; {cite:t}`Veerkamp1994`
+:Sources: {cite:t}`Magis2012`; {cite:t}`Warm1989`; {cite:t}`vanderLinden1998`; {cite:t}`Chang1996`;
+  {cite:t}`Veerkamp1994`
 
 ## Motivation
 
 The maximum likelihood (ML) estimate is the ability at which the examinee's responses are most
 likely. It needs no prior, so it adds nothing to what the responses say, and its standard error
-comes straight from the test information. Its weakness is responses all correct or all incorrect,
-which no finite ability explains best; irtlib reports them as they are, $+\infty$ or $-\infty$, and
-lets the caller choose bounds or a fallback estimator. {doc}`map` and {doc}`eap` add a prior, and
-{doc}`wle` removes the estimate's first-order bias.
+comes from the curvature of the log-likelihood at the estimate. Its weakness is responses all
+correct or all incorrect, which no finite ability explains best; irtlib reports them as they are,
+$+\infty$ or $-\infty$, and lets the caller choose bounds or a fallback estimator. {doc}`map` and
+{doc}`eap` add a prior, and {doc}`wle` removes the estimate's first-order bias.
 
 ## Definition
 
-The estimate maximizes $L_j(\theta)$, and its standard error is $1 / \sqrt{I(\hat\theta)}$
-{cite:p}`Magis2012{p. 4, Equations 2 and 3}`. The likelihood of responses all correct rises with the
+The estimate maximizes $L_j(\theta)$ {cite:p}`Magis2012{p. 4, Equation 2}`. Its standard error is
+the inverse square root of an information at the estimate: of the test information,
+$1 / \sqrt{I(\hat\theta)}$ {cite:p}`Magis2012{p. 4, Equations 3 and 4}`, or of the observed
+information
+
+$$
+\mathcal{J}_j(\theta) = -\frac{\partial^2}{\partial \theta^2} \log L_j(\theta),
+$$
+
+the curvature of the log-likelihood {cite:p}`vanderLinden1998{p. 205, Equation 10}`, which depends
+on the responses. Where every answered item has $c_i = 0$ and $d_i = 1$ the second derivative does
+not depend on the responses and the two are equal {cite:p}`vanderLinden1998{p. 205, Equation 11}`;
+with guessing or slipping they differ. The likelihood of responses all correct rises with the
 ability and that of responses all incorrect falls, so their estimates are $+\infty$ and $-\infty$
 {cite:p}`Warm1989{p. 442}`. As $\theta \to -\infty$ each $P_i$ tends to $c_i$, and as
 $\theta \to +\infty$ to $d_i$, so the likelihood tends to $\prod_i c_i^{u_{ij}} (1 - c_i)^{1 - u_{ij}}$
@@ -40,6 +52,28 @@ $\infty$, the information being 0.
   unanswered rows included, whose estimates, standard errors, evaluation counts and warnings replace
   theirs; the `from_fallback` field of {class}`~irtlib.ability.AbilityEstimates` marks those rows,
   and the fallback's warnings name the rows of the caller's matrix.
+
+**The standard error** is by default $1 / \sqrt{\mathcal{J}_j(\hat\theta)}$, the second derivative
+of each response's log-probability taken in closed form, as the search's Newton's method takes it,
+in a form that stays finite where $P_i$ or $1 - P_i$ underflows. At a maximum inside the range the
+log-likelihood curves downward, so $\mathcal{J}_j$ is not negative there; at a bound it can be, as
+for a correct answer to an item with $c_i > 0$ far above the bound, where the log-likelihood curves
+upward, and the standard error is then $\infty$, as it is wherever the information is 0. The
+argument `se` chooses $1 / \sqrt{I(\hat\theta)}$ instead. The standard error from $\mathcal{J}_j$
+has no published source yet; the
+[sources wanted](https://github.com/douglasrizzo/irtlib/blob/dev/backlog/discovery/sources-wanted.md)
+list it, and the measurement below is the reason for the default.
+
+On random 3PL and 4PL tests of 10, 20 and 40 items, slopes from 0.5 to 2.5, difficulties from the
+standard normal distribution, guessing parameters from 0.1 to 0.3 and, on the 4PL, upper asymptotes
+from 0.9 to 1, twelve of each, at the abilities $-2$, $-1$, 0, 1 and 2, over every response
+pattern of 10 items weighted by its probability and 3,000 drawn patterns of 20 and 40, both
+standard errors gave intervals $\hat\theta \pm 1.96\,SE$ that covered the ability 95% to 96% of
+the time among the finite estimates. They differ pattern by pattern.
+Where $\mathcal{J}_j$ fell below 0.8 times $I$, a likelihood flatter than the items predict, on 4%
+to 12% of the estimates, the intervals from $I$ covered 90% to 95% and those from $\mathcal{J}_j$
+95% to 97%; where it exceeded 1.25 times $I$, on 6% to 44%, they covered 98% to 99% and 96% to
+98.5% (measured 2026-12-10).
 
 **The search.** Where an item answered has $c_i > 0$ or $d_i < 1$, the likelihood can have several
 maxima: under the 3PL the likelihood equation may have several roots {cite:p}`Chang1996{p. 223}`, and
@@ -85,12 +119,14 @@ discrimination need, the search stops at the best ability found and warns.
   both for an examinee who answered no item (`R/fscores.internal.R:94-96, 185`). It searches the other
   responses with R's `nlm` from the EAP estimate, up to an ability of $\pm 20$ (`R/fscores.R:305`;
   `R/fscores.internal.R:687`), takes the standard error from `nlm`'s numerical Hessian, the observed
-  information (`R/fscores.internal.R:1072-1101`), which is $I$ for items with $c_i = 0$ and $d_i = 1$,
-  and turns an estimate whose standard error exceeds 30 into an infinity
+  information (`R/fscores.internal.R:1072-1101`), irtlib's default, which the parity tests match on
+  3PL and 4PL items, and turns an estimate whose standard error exceeds 30 into an infinity
   (`R/fscores.internal.R:1094-1096`), which irtlib does not do.
-- **catR 3.17** sets bounds by default: its default `constantPatt = NULL` estimates responses all
-  correct or all incorrect by maximum likelihood too {cite:p}`Magis2022{p. 115}`, which returns the end
-  of its `range` that the score points to (`R/thetaEst.R:9-10, 100-109`). Where the likelihood has a
+- **catR 3.17** takes the standard error from the test information (`R/semTheta.R:42, 78-81`),
+  irtlib's `se="fisher"`, with which the parity tests compare it. It sets bounds by default: its
+  default `constantPatt = NULL` estimates responses all correct or all incorrect by maximum
+  likelihood too {cite:p}`Magis2022{p. 115}`, which returns the end of its `range` that the score
+  points to (`R/thetaEst.R:9-10, 100-109`). Where the likelihood has a
   local minimum inside the range, catR's `thetaEst` solves the likelihood equation with `uniroot`
   (`R/thetaEst.R:100-102`), which can converge to that minimum, while irtlib maximizes the
   likelihood: the parity tests keep those cases as expected failures
@@ -119,6 +155,11 @@ discrimination need, the search stops at the best ability found and warns.
   - `1e-6`
   - The search's tolerance in ability.
   - catsim's ({doc}`ADR-0010 </adr/0010-ability-estimation-contract>`)
+* - `se`
+  - `"observed"`
+  - The information the standard error comes from, an {class}`~irtlib.ability.Information`.
+  - mirt's, with the measurement under Implementation; no source yet
+    ({doc}`ADR-0020 </adr/0020-observed-information>`)
 ```
 
 ## Guarantees
@@ -130,6 +171,8 @@ discrimination need, the search stops at the best ability found and warns.
    separate.
 4. An examinee who answered no item gets NaN, with standard error $\infty$, unless `fallback` is
    given.
+5. The standard error is never NaN: it is $\infty$ where the information at the estimate is not
+   positive.
 
 ## References
 
@@ -141,4 +184,6 @@ discrimination need, the search stops at the best ability found and warns.
 
 ```{eval-rst}
 .. autofunction:: irtlib.ability.maximum_likelihood
+
+.. autoclass:: irtlib.ability.Information
 ```

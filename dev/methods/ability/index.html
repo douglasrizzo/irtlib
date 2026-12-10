@@ -478,7 +478,9 @@ since the maximum likelihood and weighted likelihood searches, and MAP’s under
 every row of a matrix at once with the arithmetic of one row. On these pages, <span class="math notranslate nohighlight">\(L_j(\theta)\)</span> is the
 likelihood of examinee <span class="math notranslate nohighlight">\(j\)</span>’s responses <span class="math notranslate nohighlight">\(u_{ij}\)</span>, the product of <span class="math notranslate nohighlight">\(P_i^{u_{ij}} Q_i^{1 - u_{ij}}\)</span> over
 the items <span class="math notranslate nohighlight">\(i\)</span> it answered, and <span class="math notranslate nohighlight">\(I(\theta)\)</span> the test information of those items, both as
-<a class="reference internal" href="../models/item-response-functions.html"><span class="doc">Item Response Functions</span></a> defines them.</p>
+<a class="reference internal" href="../models/item-response-functions.html"><span class="doc">Item Response Functions</span></a> defines them; <span class="math notranslate nohighlight">\(\mathcal{J}_j(\theta)\)</span>, the negative
+second derivative of <span class="math notranslate nohighlight">\(\log L_j(\theta)\)</span>, is the observed information, which depends on the responses
+too (<a class="reference internal" href="ml.html"><span class="doc">Maximum Likelihood</span></a>).</p>
 <p>An item with a parameter that is NaN or infinite is an error that names the item. The guarantees on
 these pages hold for the parameters and priors a calibration gives. Values whose arithmetic can
 leave the range of a double, such as a discrimination above about <span class="math notranslate nohighlight">\(5.6 \times 10^{102}\)</span> or a normal
@@ -495,12 +497,12 @@ estimate may then be NaN or differ between a matrix and a row alone
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="ml.html"><span class="doc">Maximum Likelihood</span></a></p></td>
-<td><p><span class="math notranslate nohighlight">\(1/\sqrt{I(\hat\theta)}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1/\sqrt{\mathcal{J}_j(\hat\theta)}\)</span>, or <span class="math notranslate nohighlight">\(1/\sqrt{I(\hat\theta)}\)</span></p></td>
 <td><p><span class="math notranslate nohighlight">\(\pm\infty\)</span>, or the bound they point to</p></td>
 <td><p>NaN</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="map.html"><span class="doc">Maximum A Posteriori</span></a></p></td>
-<td><p><span class="math notranslate nohighlight">\(1/\sqrt{I(\hat\theta) - (\log\pi)''(\hat\theta)}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1/\sqrt{I(\hat\theta) - (\log\pi)''(\hat\theta)}\)</span>, or with <span class="math notranslate nohighlight">\(\mathcal{J}_j\)</span> in place of <span class="math notranslate nohighlight">\(I\)</span></p></td>
 <td><p>finite, within the bounds</p></td>
 <td><p>the prior’s mode</p></td>
 </tr>

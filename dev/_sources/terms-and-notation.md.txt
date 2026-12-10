@@ -68,11 +68,17 @@ item information $I_i(\theta)$
 test information $I(\theta)$
 : The sum of the information of a set of items. {func}`irtlib.irt.total_information`.
 
+observed information $\mathcal{J}_j(\theta)$
+: The negative second derivative of the log-likelihood of examinee $j$'s responses at $\theta$. Unlike
+  the test information, it depends on the responses; the two are equal when every item answered has
+  $c_i = 0$ and $d_i = 1$. {class}`irtlib.ability.Information`.
+
 standard error $SE(\hat{\theta})$
 : The uncertainty of an ability estimate, on the scale of $\theta$. Also called the *standard error
   of estimation* (SEE) or *standard error of measurement* (SEM). Each estimator computes it by its
-  own formula; for maximum likelihood it is $1/\sqrt{I(\hat{\theta})}$. In the API: the
-  `standard_errors` of an {class}`~irtlib.ability.AbilityEstimates`, and {func}`irtlib.irt.see`.
+  own formula; for maximum likelihood it is $1/\sqrt{\mathcal{J}_j(\hat{\theta})}$ by default. In
+  the API: the `standard_errors` of an {class}`~irtlib.ability.AbilityEstimates`, and
+  {func}`irtlib.irt.see`, from the test information.
 
 ## Responses
 
@@ -206,6 +212,7 @@ model comparison
 | $Q_i(\theta)$ | $1 - P_i(\theta)$, probability of an incorrect response | |
 | $I_i(\theta)$ | information of item $i$ | {func}`irtlib.irt.information` |
 | $I(\theta)$ | test information, $\sum_i I_i(\theta)$ | {func}`irtlib.irt.total_information` |
+| $\mathcal{J}_j(\theta)$ | observed information of examinee $j$'s responses, $-\partial^2 \log L_j(\theta) / \partial \theta^2$ | `se="observed"` |
 | $SE(\hat{\theta})$ | standard error of the ability estimate | `standard_errors` |
 | $u_{ij}$ | examinee $j$'s response to item $i$: 1 if correct, 0 if not | an entry of `responses` |
 | $N_i$, $s_i$ | number of examinees who answered item $i$, and number who answered it correctly | |

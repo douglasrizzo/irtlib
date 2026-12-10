@@ -839,9 +839,10 @@
 <span class="w">  </span><span class="sa">r</span><span class="sd">"""Plot each examinee's standard error against their estimate, with the standard error of the test.</span>
 
 <span class="sd">  Each examinee with a finite estimate and a finite standard error is an open circle; the others are left out. The</span>
-<span class="sd">  line is the standard error at each ability of an examinee who answered every item: the :doc:`/methods/ability/ml`</span>
-<span class="sd">  standard error or, with ``prior_sd``, the :doc:`/methods/ability/map` standard error under a normal prior of that</span>
-<span class="sd">  standard deviation. It spans the estimates and half a unit of ability past them on each side.</span>
+<span class="sd">  line is the standard error from the test information at each ability, for an examinee who answered every item: the</span>
+<span class="sd">  :doc:`/methods/ability/ml` standard error with ``se="fisher"`` or, with ``prior_sd``, the</span>
+<span class="sd">  :doc:`/methods/ability/map` standard error under a normal prior of that standard deviation. It spans the estimates</span>
+<span class="sd">  and half a unit of ability past them on each side.</span>
 
 <span class="sd">  .. plot::</span>
 <span class="sd">      :filename-prefix: precision</span>
