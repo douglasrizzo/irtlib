@@ -57,9 +57,8 @@ development lock file:
   users of a Python version that reaches its end of life in October 2027.
 - Python 3.13, SPEC 0's floor: little beyond 3.12 for this package's code, at the cost of the largest
   group of users.
-- Python 3.14, for free threading: the M-step solves for every item's parameters at once (ADR-0007),
-  which leaves threads no loop over items to share, so free threading gives no reason to exclude 3.12
-  and 3.13.
+- Python 3.14, for free threading: threaded code gains on free-threaded builds under any floor, and
+  the M-step, solving every item at once (ADR-0007), has no item loop.
 - An optional dependency for data frames: no feature needs one yet.
 - catsim as an optional extra for the benchmarks: it would be part of the published package's
   metadata, offered to users, for code that only contributors run.
