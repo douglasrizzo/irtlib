@@ -38,7 +38,7 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 
 <!-- backlog-index:start -->
 
-18 cards: 6 ready, 2 needs-research, 2 needs-decision, 4 blocked, 4 parked.
+18 cards: 5 ready, 3 needs-research, 2 needs-decision, 4 blocked, 4 parked.
 
 ## Waiting for the maintainer
 
@@ -52,7 +52,6 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 | Card | Area | Kind | Status | Effort | Blocked by | Raised by |
 |---|---|---|---|---|---|---|
 | [Find sources for the claims and defaults that have none on the shelf](discovery/sources-wanted.md) | discovery | research | needs-research | S |  | maintainer on 2026-11-27 |
-| [Investigate an observed information function](irt/observed-information.md) | irt | research | ready | S |  | catsim MEI review on 2026-12-03 |
 | [Publish releases to PyPI with trusted publishing](maintenance/pypi-publishing.md) | maintenance | maintenance | ready | M |  | setup of irtlib |
 | [Write the command line's guide](maintenance/docs-command-line.md) | maintenance | docs | blocked | M | [docs-guides](maintenance/docs-guides.md) | maintainer on 2026-12-02 |
 | [Write the guides](maintenance/docs-guides.md) | maintenance | docs | ready | L |  | maintainer on 2026-11-28; maintainer on 2026-12-02 |
@@ -67,6 +66,7 @@ Breaking an interface is fine when it gives the better design (`AGENTS.md`).
 | [Run the M-step's item updates in threads on free-threaded Python](estimation/free-threaded-m-step.md) | estimation | feature | ready | S |  | Python-floor measurement of 2026-11-26 |
 | [Should Markov chain Monte Carlo tune its proposals during the burn-in?](estimation/mcmc-proposal-tuning.md) | estimation | decision | needs-decision | S |  | Markov chain Monte Carlo PR on 2026-11-28; maintainer on 2026-12-02 |
 | [Should irtlib.jml offer penalized JML, JML with Warm abilities and JMLε?](estimation/jml-variants.md) | estimation | decision | blocked | S |  | joint maximum likelihood PR on 2026-11-27 |
+| [Should weighted_likelihood offer a standard error from the observed information?](estimation/wle-observed-standard-error.md) | estimation | decision | needs-research | S |  | observed information investigation on 2026-12-10 |
 | [Draw the documentation's figures](maintenance/docs-figures.md) | maintenance | docs | needs-decision | M |  | maintainer on 2026-11-28 |
 | [Make irtlib citable with CITATION.cff and Zenodo](maintenance/citation-zenodo.md) | maintenance | maintenance | blocked | XS | [pypi-publishing](maintenance/pypi-publishing.md) | setup of irtlib |
 | [Report coverage to Codecov](maintenance/codecov.md) | maintenance | maintenance | ready | XS |  | setup of irtlib |

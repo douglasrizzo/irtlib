@@ -939,6 +939,26 @@ def _one(value: float) -> FloatArray:
   return numpy.array([value])
 
 
+class Information(StrEnum):
+  """The information at an estimate that its standard error comes from.
+
+  :py:func:`maximum_likelihood` takes its inverse square root, and :py:func:`maximum_a_posteriori` first subtracts the
+  second derivative of the prior's log-density from it. ``"observed"`` is the negative second derivative of the
+  examinee's log-likelihood at the estimate, which depends on the responses; ``"fisher"`` is the test information there,
+  :py:func:`irtlib.irt.total_information`, which does not. The two are equal when every item answered has ``c = 0`` and
+  ``d = 1``. The :doc:`/methods/ability/ml` and :doc:`/methods/ability/map` pages give the formulas and their sources. A
+  member equals its value, so either can be passed where an information is expected.
+
+  Examples
+  --------
+  >>> Information("observed") is Information.OBSERVED
+  True
+  """
+
+  FISHER = "fisher"
+  OBSERVED = "observed"
+
+
 def maximum_a_posteriori(
   responses: npt.ArrayLike,
   items: FloatArray,
@@ -946,6 +966,7 @@ def maximum_a_posteriori(
   log_prior: LogPrior | None = None,
   bounds: tuple[float, float] = (THETA_MIN_EXTENDED, THETA_MAX_EXTENDED),
   tol: float = 1e-6,
+  se: Information | str = Information.FISHER,
 ) -> AbilityEstimates:
   """Return each examinee's MAP estimate, the mode of its posterior within the bounds, with its standard error.
 
@@ -969,6 +990,9 @@ def maximum_a_posteriori(
       The range the mode is searched in. Default is ``(THETA_MIN_EXTENDED, THETA_MAX_EXTENDED)``, [-6, 6].
   tol : float, optional
       The absolute tolerance of the refinement, in the ability scale. Default is 1e-6.
+  se : Information or str, optional
+      The information from which the standard error subtracts the second derivative of the prior's log-density, an
+      :py:class:`Information`. Default is ``"fisher"``.
 
   Returns
   -------
@@ -981,9 +1005,9 @@ def maximum_a_posteriori(
   TypeError
       If the responses are neither Booleans, integers nor floats.
   ValueError
-      If ``tol`` is not positive, ``bounds`` is not a finite interval, ``items`` is not an ``(n, 4)`` matrix of
-      finite numbers, ``responses`` is not a matrix with one column per item, a response is not 0, 1 or NaN, or the
-      log-posterior is not finite at any search point.
+      If ``tol`` is not positive, ``bounds`` is not a finite interval, ``se`` is not an :py:class:`Information`,
+      ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per item,
+      a response is not 0, 1 or NaN, or the log-posterior is not finite at any search point.
 
   Examples
   --------
@@ -996,18 +1020,19 @@ def maximum_a_posteriori(
   log_prior = _default_prior() if log_prior is None else log_prior
   bounds = _check_bounds(bounds)
   tol = _check_tol(tol)
+  se = Information(se)
   matrix, items = responses_and_items(responses, items)
   prior = _normal_prior_terms(log_prior)
   # one examinee keeps the search of one row, which a step of an adaptive test calls and which has less to set up
   if prior is not None and matrix.shape[0] > 1:
-    return _posterior_modes(matrix, items, prior, bounds, tol)
+    return _posterior_modes(matrix, items, prior, bounds, tol, se=se)
   return _estimates(
-    (*_posterior_mode(row_responses, row_items, log_prior, bounds, tol, prior=prior), ())
+    (*_posterior_mode(row_responses, row_items, log_prior, bounds, tol, prior=prior, se=se), ())
     for row_responses, row_items in _answered(matrix, items)
   )
 
 
-def _posterior_mode(
+def _posterior_mode(  # noqa: PLR0913 - the row and its items, the prior and its terms, the search's bounds and tolerance, the information
   responses: FloatArray,
   items: FloatArray,
   log_prior: LogPrior,
@@ -1015,6 +1040,7 @@ def _posterior_mode(
   tol: float,
   *,
   prior: _PriorTerms | None,
+  se: Information,
 ) -> tuple[float, float, int]:
   """Return one examinee's posterior mode, its standard error and the posterior evaluations it took.
 
@@ -1041,13 +1067,13 @@ def _posterior_mode(
   h = _CURVATURE_STEP
   below, at, above = log_prior(numpy.array([theta - h, theta, theta + h]))
   curvature = float((above - 2.0 * at + below) / h**2)
-  precision = irt.total_information(theta, items) - (curvature if math.isfinite(curvature) else 0.0)
-  se = 1.0 / math.sqrt(precision) if precision > 0.0 and math.isfinite(precision) else math.inf
-  return theta, se, evaluations
+  precision = _information(examinee, theta, se) - (curvature if math.isfinite(curvature) else 0.0)
+  standard_error = 1.0 / math.sqrt(precision) if precision > 0.0 and math.isfinite(precision) else math.inf
+  return theta, standard_error, evaluations
 
 
 def _posterior_modes(
-  matrix: FloatArray, items: FloatArray, prior: _PriorTerms, bounds: _Bounds, tol: float
+  matrix: FloatArray, items: FloatArray, prior: _PriorTerms, bounds: _Bounds, tol: float, *, se: Information
 ) -> AbilityEstimates:
   """Return what :py:func:`_posterior_mode` returns for each row, every row searched at once."""
   batch = _Rows.of(matrix, items)
@@ -1056,7 +1082,7 @@ def _posterior_modes(
   h = _CURVATURE_STEP
   below, at, above = prior.log_density(theta - h), prior.log_density(theta), prior.log_density(theta + h)
   curvature = (above - 2.0 * at + below) / h**2
-  precision = batch.total_information(theta, rows) - numpy.where(numpy.isfinite(curvature), curvature, 0.0)
+  precision = _rows_information(batch, theta, rows, se) - numpy.where(numpy.isfinite(curvature), curvature, 0.0)
   standard_errors = numpy.full(rows.size, math.inf)
   positive = (precision > 0.0) & numpy.isfinite(precision)
   standard_errors[positive] = 1.0 / numpy.sqrt(precision[positive])
@@ -1104,6 +1130,7 @@ def maximum_likelihood(
   bounds: tuple[float, float] | None = None,
   fallback: Callable[[FloatArray, FloatArray], AbilityEstimates] | None = None,
   tol: float = 1e-6,
+  se: Information | str = Information.OBSERVED,
 ) -> AbilityEstimates:
   """Return each examinee's maximum likelihood estimate, with its standard error.
 
@@ -1136,6 +1163,9 @@ def maximum_likelihood(
       Default is None, which keeps them.
   tol : float, optional
       The absolute tolerance of the search, in the ability scale. Default is 1e-6.
+  se : Information or str, optional
+      The information whose inverse square root is the standard error, an :py:class:`Information`; the standard error
+      is ``inf`` where it is not positive. Default is ``"observed"``.
 
   Returns
   -------
@@ -1149,17 +1179,20 @@ def maximum_likelihood(
       If the responses are neither Booleans, integers nor floats.
   ValueError
       If both ``bounds`` and ``fallback`` are given, ``bounds`` is not a finite interval, ``tol`` is not positive,
-      ``items`` is not an ``(n, 4)`` matrix of finite numbers, ``responses`` is not a matrix with one column per item,
-      a response is not 0, 1 or NaN, or the fallback does not return one estimate and one entry of ``warnings`` per row
-      it is given.
+      ``se`` is not an :py:class:`Information`, ``items`` is not an ``(n, 4)`` matrix of finite numbers,
+      ``responses`` is not a matrix with one column per item, a response is not 0, 1 or NaN, or the fallback does not
+      return one estimate and one entry of ``warnings`` per row it is given.
 
   Examples
   --------
   >>> import numpy
   >>> items = numpy.array([[1.0, -1.0, 0.0, 1.0], [1.5, 0.0, 0.2, 1.0], [0.8, 1.0, 0.0, 0.95]])
   >>> responses = numpy.array([[1, 0, numpy.nan], [1, 1, 1]])
-  >>> maximum_likelihood(responses, items).theta.round(4)
-  array([-0.6463,     inf])
+  >>> estimates = maximum_likelihood(responses, items)
+  >>> estimates.theta.round(4), estimates.standard_errors.round(4)
+  (array([-0.6463,     inf]), array([1.2031,    inf]))
+  >>> maximum_likelihood(responses, items, se="fisher").standard_errors.round(4)
+  array([1.4474,    inf])
   >>> maximum_likelihood(responses, items, bounds=(-4.0, 4.0)).theta.round(4)
   array([-0.6463,  4.    ])
   >>> estimates = maximum_likelihood(responses, items, fallback=expected_a_posteriori)
@@ -1171,13 +1204,14 @@ def maximum_likelihood(
     raise ValueError(msg)
   bounds = None if bounds is None else _check_bounds(bounds)
   tol = _check_tol(tol)
+  se = Information(se)
   matrix, items = responses_and_items(responses, items)
   # one examinee keeps the search of one row, which a step of an adaptive test calls and which has less to set up
   estimates = (
-    _likelihood_maxima(matrix, items, bounds, tol)
+    _likelihood_maxima(matrix, items, bounds, tol, se)
     if matrix.shape[0] > 1
     else _estimates(
-      _likelihood_maximum(row_responses, row_items, bounds, tol)
+      _likelihood_maximum(row_responses, row_items, bounds, tol, se)
       for row_responses, row_items in _answered(matrix, items)
     )
   )
@@ -1222,7 +1256,7 @@ def _with_fallback(estimates: AbilityEstimates, substitute: AbilityEstimates, re
 
 
 def _likelihood_maximum(
-  responses: FloatArray, items: FloatArray, bounds: _Bounds | None, tol: float
+  responses: FloatArray, items: FloatArray, bounds: _Bounds | None, tol: float, se: Information
 ) -> tuple[float, float, int, tuple[Warning, ...]]:
   """Return one examinee's maximum likelihood estimate, its standard error, evaluations and the search's warnings."""
   if not responses.size:
@@ -1235,7 +1269,7 @@ def _likelihood_maximum(
     if bounds is None:
       return (math.inf if all_correct else -math.inf), math.inf, 0, ()
     theta = bounds[1] if all_correct else bounds[0]
-    return theta, irt.see(theta, items), 0, ()
+    return theta, _inverse_root(_information(_Examinee.of(responses, items), theta, se)), 0, ()
   examinee = _Examinee.of(responses, items)
   unsettled: tuple[Warning, ...] = ()
   if bounds is None:
@@ -1249,10 +1283,13 @@ def _likelihood_maximum(
       concave=examinee.concave,
       n_points=examinee.search_points,
     )
-  return theta, irt.see(theta, items) if math.isfinite(theta) else math.inf, evaluations, unsettled
+  standard_error = _inverse_root(_information(examinee, theta, se)) if math.isfinite(theta) else math.inf
+  return theta, standard_error, evaluations, unsettled
 
 
-def _likelihood_maxima(matrix: FloatArray, items: FloatArray, bounds: _Bounds | None, tol: float) -> AbilityEstimates:
+def _likelihood_maxima(
+  matrix: FloatArray, items: FloatArray, bounds: _Bounds | None, tol: float, se: Information
+) -> AbilityEstimates:
   """Return what :py:func:`_likelihood_maximum` returns for each row, every row searched at once."""
   batch = _Rows.of(matrix, items)
   n_answered, n_correct = batch.answered.sum(axis=1), batch.correct.sum(axis=1)
@@ -1273,18 +1310,49 @@ def _likelihood_maxima(matrix: FloatArray, items: FloatArray, bounds: _Bounds | 
       for row, row_warnings in _settle_ends(batch, mixed, value, theta, evaluations, tol=tol).items():
         unsettled[row] = row_warnings
   return AbilityEstimates(
-    theta, _inverse_root_information(batch, theta), evaluations, numpy.zeros(theta.size, dtype=bool), tuple(unsettled)
+    theta,
+    _inverse_root_information(batch, theta, se),
+    evaluations,
+    numpy.zeros(theta.size, dtype=bool),
+    tuple(unsettled),
   )
 
 
-def _inverse_root_information(batch: _Rows, theta: FloatArray) -> FloatArray:
-  """Return what :py:func:`irtlib.irt.see` gives for each row at its estimate where finite, and ``inf`` elsewhere."""
+def _information(examinee: _Examinee, theta: float, se: Information) -> float:
+  """Return one examinee's information of the kind ``se`` at a finite ability, over the items it answered."""
+  match se:
+    case Information.FISHER:
+      return irt.total_information(theta, examinee.items)
+    case Information.OBSERVED:
+      return -examinee.derivatives(theta)[1]
+    case _:
+      assert_never(se)
+
+
+def _rows_information(batch: _Rows, theta: FloatArray, rows: IntArray, se: Information) -> FloatArray:
+  """Return what :py:func:`_information` returns for each of the rows at its own ability."""
+  match se:
+    case Information.FISHER:
+      return batch.total_information(theta, rows)
+    case Information.OBSERVED:
+      return -batch.derivatives(theta, rows)[1]
+    case _:
+      assert_never(se)
+
+
+def _inverse_root(information: float) -> float:
+  """Return the standard error from an information: its inverse square root, or ``inf`` where it is not positive."""
+  return math.sqrt(1.0 / information) if information > 0.0 else math.inf
+
+
+def _inverse_root_information(batch: _Rows, theta: FloatArray, se: Information) -> FloatArray:
+  """Return each row's :py:func:`_inverse_root` of its information at its estimate, ``inf`` where that is infinite."""
   standard_errors = numpy.full(theta.size, math.inf)
   finite = numpy.flatnonzero(numpy.isfinite(theta))
-  information = batch.total_information(theta[finite], finite)
+  information = _rows_information(batch, theta[finite], finite, se)
   # a subnormal information's reciprocal overflows to inf, the standard error a row alone gets with no warning
   with numpy.errstate(over="ignore"):
-    variance = numpy.divide(1.0, information, out=numpy.full(finite.size, math.inf), where=information.astype(bool))
+    variance = numpy.divide(1.0, information, out=numpy.full(finite.size, math.inf), where=information > 0.0)
   standard_errors[finite] = numpy.sqrt(variance)
   return standard_errors
 
@@ -1660,7 +1728,11 @@ def _weighted_likelihood_roots(matrix: FloatArray, items: FloatArray, bounds: _B
     )
     evaluations[row] += ranking_evaluations
   return AbilityEstimates(
-    theta, _inverse_root_information(batch, theta), evaluations, numpy.zeros(theta.size, dtype=bool), tuple(ranking)
+    theta,
+    _inverse_root_information(batch, theta, Information.FISHER),
+    evaluations,
+    numpy.zeros(theta.size, dtype=bool),
+    tuple(ranking),
   )
 
 
