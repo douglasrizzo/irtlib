@@ -462,7 +462,7 @@
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
 <p>Accepted 2026-11-26; catsim removed 2026-11-27; plot extra added 2026-11-28; license check added
-2026-11-29; files linked 2026-12-02</p>
+2026-11-29; files linked 2026-12-02; free threading reassessed 2026-12-10</p>
 </section>
 <section id="context">
 <h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
@@ -521,8 +521,8 @@ files it reads and writes are CSV and NumPy’s <code class="docutils literal no
 users of a Python version that reaches its end of life in October 2027.</p></li>
 <li><p>Python 3.13, SPEC 0’s floor: little beyond 3.12 for this package’s code, at the cost of the largest
 group of users.</p></li>
-<li><p>Python 3.14, for free threading: a thread-parallel M-step gains on free-threaded builds under any
-floor (<code class="docutils literal notranslate"><span class="pre">backlog/estimation/free-threaded-m-step.md</span></code>), so the floor need not exclude 3.12 and 3.13.</p></li>
+<li><p>Python 3.14, for free threading: threads gain on free-threaded builds whatever the floor, so free
+threading does not set it; the M-step has no item loop (ADR-0007).</p></li>
 <li><p>An optional dependency for data frames: no feature needs one yet.</p></li>
 <li><p>catsim as an optional extra for the benchmarks: it would be part of the published package’s
 metadata, offered to users, for code that only contributors run.</p></li>
