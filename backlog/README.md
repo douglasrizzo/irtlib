@@ -129,11 +129,11 @@ flowchart TB
   n3_3 --> n6_2
   n4_1 --> n6_2
   n4_2 --> n6_2
-  classDef ready fill:#d7f5d7,stroke:#3c8c3c
+  classDef ready fill:#d7f5d7,stroke:#3c8c3c,color:#1f2328
   class n1_3,n1_4,n1_6,n2_1,n3_1,n4_1,n4_2 ready
-  classDef needs_decision fill:#ffe9a8,stroke:#b08800
+  classDef needs_decision fill:#ffe9a8,stroke:#b08800,color:#1f2328
   class n1_5 needs_decision
-  classDef blocked fill:#eeeeee,stroke:#888888,stroke-dasharray:4 3
+  classDef blocked fill:#eeeeee,stroke:#888888,stroke-dasharray:4 3,color:#1f2328
   class n2_2,n2_3,n2_4,n3_2,n3_3,n3_4,n4_3,n5_1,n5_2,n5_3,n5_4,n5_5,n6_1,n6_2 blocked
 ```
 
