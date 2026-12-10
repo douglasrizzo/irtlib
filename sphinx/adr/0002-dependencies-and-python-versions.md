@@ -3,7 +3,7 @@
 ## Status
 
 Accepted 2026-11-26; catsim removed 2026-11-27; plot extra added 2026-11-28; license check added
-2026-11-29; files linked 2026-12-02; free threading reassessed 2026-12-07
+2026-11-29; files linked 2026-12-02; free threading reassessed 2026-12-10
 
 ## Context
 
