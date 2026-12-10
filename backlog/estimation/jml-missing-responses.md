@@ -23,10 +23,10 @@ missing is research: which examinees and items to leave out (Open Questions).
 `irtlib.mml.MMLCalibrator` instead (ADR-0006), because its sources write joint maximum likelihood
 for complete responses: an examinee's number correct out of every item (Wright & Douglas, 1977,
 p. 282). Yet with responses missing at random, ordinary conditional maximum likelihood "will likely
-fail" and marginal or joint maximum likelihood "will usually be preferred" (Robitzsch, 2021, p. 827),
-and responses missing by design "can be ignored for the purpose of maximum likelihood and Bayesian
-estimation of item and examinee parameters" (Mislevy & Stocking, 1989, p. 66). A comparison study on
-incomplete designs cannot include joint maximum likelihood.
+fail" and marginal or joint maximum likelihood "will usually be preferred" (Robitzsch, 2021,
+p. 827), and responses missing by design "can be ignored for the purpose of maximum likelihood and
+Bayesian estimation of item and examinee parameters" (Mislevy & Stocking, 1989, p. 66). A comparison
+study on incomplete designs cannot include joint maximum likelihood.
 
 ## Evidence
 
