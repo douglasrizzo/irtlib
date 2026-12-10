@@ -5,14 +5,21 @@ Markdown file under ``backlog/`` that starts with frontmatter. Any other Markdow
 the README and files whose name starts with ``_``, is listed as background. The script also checks
 that every relative link in the folder resolves. It exits with status 1 when a check fails or when
 it rewrote the index, so the hook fails until the change is staged.
+
+A project is a folder of milestone folders, ``<project>/<n>-<slug>/``, whose cards carry an ``id``,
+``<n>.<position>``, and a file name that starts with it. The index draws each project as a tree: a
+Mermaid graph of its milestones and of the ``blocked_by`` edges between its cards, and a table of
+its cards in order.
 """
 
 from __future__ import annotations
 
 import re
 import sys
+from collections import defaultdict
 from dataclasses import dataclass
 from enum import StrEnum
+from itertools import groupby
 from pathlib import Path
 
 BACKLOG = Path(__file__).resolve().parent
@@ -60,6 +67,20 @@ class Effort(StrEnum):
 PRIORITIES = ("1", "2", "3", "4")
 REQUIRED = ("title", "kind", "status", "priority", "effort")
 LISTS = ("blocked_by", "raised_by")
+OPTIONAL = (*LISTS, "id")
+
+_MILESTONE = re.compile(r"(?P<number>[1-9][0-9]*)-[a-z0-9]+(?:-[a-z0-9]+)*")
+_ID = re.compile(r"(?P<milestone>[1-9][0-9]*)\.[1-9][0-9]*")
+
+# The fill of a project card's node in the Mermaid graph, by status; the legend below the graph names them.
+_FILLS = {
+  Status.READY: "fill:#d7f5d7,stroke:#3c8c3c",
+  Status.NEEDS_DECISION: "fill:#ffe9a8,stroke:#b08800",
+  Status.NEEDS_RESEARCH: "fill:#dbe9ff,stroke:#3d6bb3",
+  Status.BLOCKED: "fill:#eeeeee,stroke:#888888,stroke-dasharray:4 3",
+  Status.PARKED: "fill:#eeeeee,stroke:#888888",
+}
+_LEGEND = "Green: ready. Yellow: waiting for the maintainer. Blue: needs research. Grey, dashed: blocked. Grey: parked."
 
 
 @dataclass(frozen=True)
@@ -74,6 +95,7 @@ class Card:
   effort: Effort
   blocked_by: tuple[str, ...]
   raised_by: tuple[str, ...]
+  id: str | None = None
 
   @property
   def area(self) -> str:
@@ -84,6 +106,21 @@ class Card:
   def link(self) -> str:
     """Return a Markdown link to the card, relative to the README."""
     return f"[{_cell(self.title)}]({self.path}.md)"
+
+  @property
+  def project(self) -> str | None:
+    """Return the project folder of a card in a milestone folder, None for any other card."""
+    return self.path.partition("/")[0] if self.id is not None else None
+
+  @property
+  def milestone(self) -> str:
+    """Return the name of the card's milestone folder, empty for a card outside a project."""
+    return self.path.split("/")[1] if self.id is not None else ""
+
+  @property
+  def order(self) -> tuple[int, ...]:
+    """Return the card's id as numbers, the order of the cards in a project; empty outside one."""
+    return tuple(int(part) for part in self.id.split(".")) if self.id is not None else ()
 
 
 class CardError(ValueError):
@@ -148,7 +185,7 @@ def card(path: str, fields: dict[str, str]) -> Card:
   if missing:
     msg = f"missing {', '.join(missing)}"
     raise CardError(msg)
-  unknown = sorted(set(fields) - set(REQUIRED) - set(LISTS))
+  unknown = sorted(set(fields) - set(REQUIRED) - set(OPTIONAL))
   if unknown:
     msg = f"unknown field {', '.join(unknown)}"
     raise CardError(msg)
@@ -175,7 +212,33 @@ def card(path: str, fields: dict[str, str]) -> Card:
     effort=_choice("effort", fields["effort"], Effort),
     blocked_by=blocked_by,
     raised_by=_list("raised_by", fields.get("raised_by", "[]")),
+    id=_card_id(path, fields.get("id")),
   )
+
+
+def _card_id(path: str, value: str | None) -> str | None:
+  """Return the id of a card in a project's milestone folder, after checking it against the path; None elsewhere."""
+  parts = path.split("/")
+  folder = _MILESTONE.fullmatch(parts[1]) if len(parts) >= 3 else None  # noqa: PLR2004 - project/milestone/card
+  if folder is not None and len(parts) > 3:  # noqa: PLR2004
+    msg = f"a project's card sits directly in its milestone folder {parts[1]}, not in a folder below it"
+    raise CardError(msg)
+  if folder is None:
+    if value is not None:
+      msg = "id is only for a card in a project's milestone folder, <project>/<n>-<slug>/"
+      raise CardError(msg)
+    return None
+  if value is None:
+    msg = f"a card in the milestone folder {parts[1]} needs an id, {folder['number']}.<position>"
+    raise CardError(msg)
+  found = _ID.fullmatch(value)
+  if found is None or found["milestone"] != folder["number"]:
+    msg = f"id is {value!r}; in the milestone folder {parts[1]} it must be {folder['number']}.<position>"
+    raise CardError(msg)
+  if not parts[2].startswith(f"{value}-"):
+    msg = f"the file name must start with the id and a hyphen, {value}-"
+    raise CardError(msg)
+  return value
 
 
 def broken_links(file: Path, text: str) -> list[str]:
@@ -231,7 +294,38 @@ def read(backlog: Path) -> tuple[list[Card], list[tuple[str, str]], list[str]]:
     for blocker in each.blocked_by
     if blocker not in paths
   )
-  return cards, background, errors
+  return cards, background, errors + _project_errors(cards)
+
+
+def _project_errors(cards: list[Card]) -> list[str]:
+  """Return the projects' layout errors: a shared id or milestone number, or a blocker not earlier in the project."""
+  errors: list[str] = []
+  places: dict[tuple[str, str], list[str]] = defaultdict(list)
+  folders: dict[tuple[str, str], set[str]] = defaultdict(set)
+  by_path = {each.path: each for each in cards}
+  for each in cards:
+    project = each.project
+    if project is None or each.id is None:
+      continue
+    places[project, each.id].append(each.path)
+    folders[project, each.milestone.partition("-")[0]].add(each.milestone)
+    # a blocker earlier in the order also rules out a cycle within the project
+    errors.extend(
+      f"backlog/{each.path}.md: blocked_by names {blocker}, which does not come before {each.id} in the project"
+      for blocker in each.blocked_by
+      if blocker in by_path and by_path[blocker].project == project and by_path[blocker].order >= each.order
+    )
+  errors.extend(
+    f"backlog/{project}: the id {card_id} is shared by {', '.join(found)}"
+    for (project, card_id), found in places.items()
+    if len(found) > 1
+  )
+  errors.extend(
+    f"backlog/{project}: the milestone folders {', '.join(sorted(names))} share the number {number}"
+    for (project, number), names in folders.items()
+    if len(names) > 1
+  )
+  return errors
 
 
 def _table(header: tuple[str, ...], rows: list[tuple[str, ...]]) -> list[str]:
@@ -243,8 +337,85 @@ def _table(header: tuple[str, ...], rows: list[tuple[str, ...]]) -> list[str]:
   ]
 
 
+def _blockers(each: Card, ids: dict[str, str]) -> str:
+  """Return the table cell linking a card's blockers: a card of its project by id, any other by its file name."""
+  return ", ".join(f"[{ids.get(path, path.rpartition('/')[2])}]({path}.md)" for path in each.blocked_by)
+
+
+def _milestone_title(folder: str) -> str:
+  """Return a milestone folder's title: ``2 · Linking coefficients`` for ``2-linking-coefficients``."""
+  number, _, slug = folder.partition("-")
+  words = slug.replace("-", " ")
+  return f"{number} · {words[:1].upper()}{words[1:]}"
+
+
+def _node(card_id: str) -> str:
+  """Return the name of a card's node in its project's Mermaid graph."""
+  return "n" + card_id.replace(".", "_")
+
+
+def _label(text: str) -> str:
+  """Return ``text`` as a quoted Mermaid label."""
+  return '"' + text.replace('"', "#quot;") + '"'
+
+
+def _project(name: str, title: str, cards: list[Card]) -> list[str]:
+  """Return a project's section: its milestones and cards as a Mermaid graph, then its cards in order."""
+  ordered = sorted(cards, key=lambda each: each.order)
+  ids = {each.path: str(each.id) for each in ordered}
+  counts = ", ".join(f"{n} {status}" for status in Status if (n := sum(each.status is status for each in ordered)))
+  summary = f"{len(ordered)} cards in [`{name}/`]({name}): {counts}."
+  open_now = [
+    f"[{ids[each.path]}]({each.path}.md)" for each in ordered if each.status not in {Status.BLOCKED, Status.PARKED}
+  ]
+  if open_now:
+    summary += f" Open now: {', '.join(open_now)}."
+  graph = ["```mermaid", "flowchart TB"]
+  rows: list[tuple[str, ...]] = []
+  for milestone, group in groupby(ordered, key=lambda each: each.milestone):
+    members = list(group)
+    graph.append(f"  subgraph m{milestone.partition('-')[0]}[{_label(_milestone_title(milestone))}]")
+    graph += [f"    {_node(ids[each.path])}[{_label(f'{ids[each.path]} {each.title}')}]" for each in members]
+    graph.append("  end")
+    rows.append((f"**{_cell(_milestone_title(milestone))}**", "", "", "", "", ""))
+    rows += [
+      (
+        f"[{ids[each.path]}]({each.path}.md) {_cell(each.title)}",
+        each.kind.value,
+        each.status.value,
+        str(each.priority),
+        each.effort.value,
+        _blockers(each, ids),
+      )
+      for each in members
+    ]
+  graph += [
+    f"  {_node(ids[blocker])} --> {_node(ids[each.path])}"
+    for each in ordered
+    for blocker in each.blocked_by
+    if blocker in ids
+  ]
+  for status, fill in _FILLS.items():
+    chosen = [_node(ids[each.path]) for each in ordered if each.status is status]
+    if chosen:
+      graph += [f"  classDef {status.name.lower()} {fill}", f"  class {','.join(chosen)} {status.name.lower()}"]
+  graph.append("```")
+  return [
+    f"## {title}",
+    "",
+    summary,
+    "",
+    *graph,
+    "",
+    _LEGEND,
+    "",
+    *_table(("Card", "Kind", "Status", "Priority", "Effort", "Blocked by"), rows),
+    "",
+  ]
+
+
 def render(cards: list[Card], background: list[tuple[str, str]]) -> str:
-  """Return the index: the cards waiting for a decision, the cards by priority, the parked cards and background."""
+  """Return the index: decisions waiting, each project's tree, the other cards by priority, parked, background."""
   ordered = sorted(cards, key=lambda each: (each.priority, each.area, each.title))
   counts = ", ".join(f"{sum(each.status is status for each in cards)} {status}" for status in Status)
   lines = [START, "", f"{len(cards)} cards: {counts}.", ""]
@@ -254,6 +425,12 @@ def render(cards: list[Card], background: list[tuple[str, str]]) -> str:
     lines += ["## Waiting for the maintainer", ""]
     lines += _table(("Card", "Area", "Priority"), [(each.link, each.area, str(each.priority)) for each in decisions])
     lines.append("")
+
+  headings = dict(background)
+  for project in sorted({each.project for each in cards if each.project is not None}):
+    members = [each for each in cards if each.project == project]
+    lines += _project(project, headings.get(f"{project}/README.md", project), members)
+  ordered = [each for each in ordered if each.project is None]
 
   for priority in map(int, PRIORITIES):
     rows = [each for each in ordered if each.priority == priority and each.status is not Status.PARKED]
