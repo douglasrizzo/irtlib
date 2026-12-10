@@ -72,13 +72,14 @@ OPTIONAL = (*LISTS, "id")
 _MILESTONE = re.compile(r"(?P<number>[1-9][0-9]*)-[a-z0-9]+(?:-[a-z0-9]+)*")
 _ID = re.compile(r"(?P<milestone>[1-9][0-9]*)\.[1-9][0-9]*")
 
-# The fill of a project card's node in the Mermaid graph, by status; the legend below the graph names them.
-_FILLS = {
-  Status.READY: "fill:#d7f5d7,stroke:#3c8c3c",
-  Status.NEEDS_DECISION: "fill:#ffe9a8,stroke:#b08800",
-  Status.NEEDS_RESEARCH: "fill:#dbe9ff,stroke:#3d6bb3",
-  Status.BLOCKED: "fill:#eeeeee,stroke:#888888,stroke-dasharray:4 3",
-  Status.PARKED: "fill:#eeeeee,stroke:#888888",
+# The style of a project card's node in the Mermaid graph, by status; the legend below the graph names them. Each
+# light fill comes with dark text, since a dark theme's light text does not read on it.
+_STYLES = {
+  Status.READY: "fill:#d7f5d7,stroke:#3c8c3c,color:#1f2328",
+  Status.NEEDS_DECISION: "fill:#ffe9a8,stroke:#b08800,color:#1f2328",
+  Status.NEEDS_RESEARCH: "fill:#dbe9ff,stroke:#3d6bb3,color:#1f2328",
+  Status.BLOCKED: "fill:#eeeeee,stroke:#888888,stroke-dasharray:4 3,color:#1f2328",
+  Status.PARKED: "fill:#eeeeee,stroke:#888888,color:#1f2328",
 }
 _LEGEND = "Green: ready. Yellow: waiting for the maintainer. Blue: needs research. Grey, dashed: blocked. Grey: parked."
 
@@ -395,10 +396,10 @@ def _project(name: str, title: str, cards: list[Card]) -> list[str]:
     for blocker in each.blocked_by
     if blocker in ids
   ]
-  for status, fill in _FILLS.items():
+  for status, style in _STYLES.items():
     chosen = [_node(ids[each.path]) for each in ordered if each.status is status]
     if chosen:
-      graph += [f"  classDef {status.name.lower()} {fill}", f"  class {','.join(chosen)} {status.name.lower()}"]
+      graph += [f"  classDef {status.name.lower()} {style}", f"  class {','.join(chosen)} {status.name.lower()}"]
   graph.append("```")
   return [
     f"## {title}",
