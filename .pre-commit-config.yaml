@@ -104,7 +104,7 @@ repos:
 
   # Spelling; [tool.typos] in pyproject.toml holds the domain words.
   - repo: https://github.com/crate-ci/typos
-    rev: v1.52.2
+    rev: v1.53.0
     hooks:
       - id: typos
         args: [--force-exclude]  # report only: a rewrite of an identifier would break the code
@@ -138,13 +138,13 @@ repos:
       - id: validate-pyproject
 
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.9  # the uv release of UV_VERSION in .github/workflows/ci.yml
+    rev: 0.14.0  # the uv release of UV_VERSION in .github/workflows/ci.yml
     hooks:
       - id: uv-lock
         name: Check uv.lock is up to date
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.39.0
+    rev: 0.40.0
     hooks:
       - id: check-github-workflows
         args: ["--verbose"]
